@@ -27,8 +27,9 @@ import QRCode from "npm:qrcode@1.5.4";
 const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const PROJECT_URL = "https://ijynoxlgcpsckrepbyhw.supabase.co";
 const BOT = "Lumora_connect_bot";
-const CHANNEL = "@thelumoraa";
-const CHANNEL_URL = "https://t.me/thelumoraa";
+// the channel people subscribe to. Testing on @Lumora_test1 for now; the real one is @thelumoraa
+const CHANNEL = "@Lumora_test1";
+const CHANNEL_URL = `https://t.me/${CHANNEL.slice(1)}`;
 const SITE = "https://neoflowsea.github.io/lumora-connect/v5-backend/";
 
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? PROJECT_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
@@ -70,13 +71,14 @@ async function inChannel(tgId: number): Promise<boolean | null> {
 type Lang = "ru" | "uz" | "en";
 const pickLang = (code?: string): Lang => (code?.startsWith("uz") ? "uz" : code?.startsWith("en") ? "en" : "ru");
 type Vars = Record<string, string | number>;
-const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+/** {name} -> value; {ch} is always the channel */
+const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(k === "ch" ? CHANNEL : (v[k] ?? "")));
 
 const TEXT: Record<string, Record<Lang, string>> = {
   hello: {
-    ru: "Это бот Lumora: IT case-соревнований по всему Узбекистану.\n\nЗдесь можно войти на сайт Lumora, подтвердить участие команды и пригласить друзей в канал @thelumoraa. Пригласите 3 друзей и получите QR-пропуск на ближайший хакатон.",
-    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\nBu yerda Lumora saytiga kirish, jamoa qatnashishini tasdiqlash va do'stlarni @thelumoraa kanaliga taklif qilish mumkin. 3 do'stingizni taklif qiling va eng yaqin xakatonga QR-ruxsatnoma oling.",
-    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\nHere you can sign in to the Lumora site, confirm your team and invite friends to @thelumoraa. Invite 3 friends and get a QR pass to the next hackathon.",
+    ru: "Это бот Lumora: IT case-соревнований по всему Узбекистану.\n\nЗдесь можно войти на сайт Lumora, подтвердить участие команды и пригласить друзей в канал {ch}. Пригласите 3 друзей и получите QR-пропуск на ближайший хакатон.",
+    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\nBu yerda Lumora saytiga kirish, jamoa qatnashishini tasdiqlash va do'stlarni {ch} kanaliga taklif qilish mumkin. 3 do'stingizni taklif qiling va eng yaqin xakatonga QR-ruxsatnoma oling.",
+    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\nHere you can sign in to the Lumora site, confirm your team and invite friends to {ch}. Invite 3 friends and get a QR pass to the next hackathon.",
   },
   loginAsk: {
     ru: "Вход на сайт Lumora.\n\nПодтвердите, только если вы сами сейчас нажали «Войти через Telegram» на сайте Lumora. Если нет, просто ничего не нажимайте.",
@@ -95,9 +97,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "This sign-in is already confirmed. To sign in again, tap the button on the site again.",
   },
   inviteText: {
-    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на @thelumoraa (если уже подписан, тоже засчитается).\n\nКогда 3 друга будут в канале, вы получите QR-пропуск на ближайший хакатон Lumora. Сейчас: {n} из 3.",
-    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va @thelumoraa ga obuna bo'ladi (oldin obuna bo'lgan bo'lsa ham hisoblanadi).\n\n3 do'stingiz kanalda bo'lganda, eng yaqin Lumora xakatoniga QR-ruxsatnoma olasiz. Hozir: {n} / 3.",
-    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to @thelumoraa (it counts if they're already subscribed too).\n\nWhen 3 friends are in the channel, you get a QR pass to the next Lumora hackathon. Now: {n} of 3.",
+    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на {ch} (если уже подписан, тоже засчитается).\n\nКогда 3 друга будут в канале, вы получите QR-пропуск на ближайший хакатон Lumora. Сейчас: {n} из 3.",
+    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi (oldin obuna bo'lgan bo'lsa ham hisoblanadi).\n\n3 do'stingiz kanalda bo'lganda, eng yaqin Lumora xakatoniga QR-ruxsatnoma olasiz. Hozir: {n} / 3.",
+    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to {ch} (it counts if they're already subscribed too).\n\nWhen 3 friends are in the channel, you get a QR pass to the next Lumora hackathon. Now: {n} of 3.",
   },
   shareText: {
     ru: "Lumora: IT case-соревнования в Узбекистане. Подписывайся на канал, там анонсы хакатонов",
@@ -109,9 +111,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
   passBtn: { ru: "Мой пропуск", uz: "Ruxsatnomam", en: "My pass" },
   siteBtn: { ru: "Открыть сайт", uz: "Saytni ochish", en: "Open the site" },
   friendHello: {
-    ru: "{who} приглашает вас в Lumora: однодневные IT case-соревнования по всему Узбекистану.\n\nПодпишитесь на канал @thelumoraa: там анонсы хакатонов, кейсы и результаты. Потом нажмите «Я подписался».",
-    uz: "{who} sizni Lumora'ga taklif qilmoqda: butun O'zbekiston bo'ylab bir kunlik IT case-musobaqalar.\n\n@thelumoraa kanaliga obuna bo'ling: xakaton e'lonlari, keyslar va natijalar o'sha yerda. Keyin «Obuna bo'ldim» tugmasini bosing.",
-    en: "{who} invites you to Lumora: one-day IT case competitions across Uzbekistan.\n\nSubscribe to @thelumoraa for hackathon news, cases and results. Then tap \"I subscribed\".",
+    ru: "{who} приглашает вас в Lumora: однодневные IT case-соревнования по всему Узбекистану.\n\nПодпишитесь на канал {ch}: там анонсы хакатонов, кейсы и результаты. Потом нажмите «Я подписался».",
+    uz: "{who} sizni Lumora'ga taklif qilmoqda: butun O'zbekiston bo'ylab bir kunlik IT case-musobaqalar.\n\n{ch} kanaliga obuna bo'ling: xakaton e'lonlari, keyslar va natijalar o'sha yerda. Keyin «Obuna bo'ldim» tugmasini bosing.",
+    en: "{who} invites you to Lumora: one-day IT case competitions across Uzbekistan.\n\nSubscribe to {ch} for hackathon news, cases and results. Then tap \"I subscribed\".",
   },
   friendThanks: {
     ru: "Спасибо, вы в канале Lumora. Хотите тоже QR-пропуск на хакатон? Пригласите 3 друзей: /invite",
@@ -190,9 +192,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "You're confirmed in team \"{team}\". {n} of at least {min} have confirmed. Send the link to the rest: {link}",
   },
   invite: {
-    ru: "Приглашение на {title}\n\nКоманда: {team}\nКогда: {when}\nГде: {where}{agenda}\n\nВсе детали и изменения будут в канале @thelumoraa и на сайте: {url}",
-    uz: "{title} ga taklifnoma\n\nJamoa: {team}\nQachon: {when}\nQayerda: {where}{agenda}\n\nBarcha tafsilotlar va o'zgarishlar @thelumoraa kanalida va saytda: {url}",
-    en: "Invitation to {title}\n\nTeam: {team}\nWhen: {when}\nWhere: {where}{agenda}\n\nAll details and changes will be in @thelumoraa and on the site: {url}",
+    ru: "Приглашение на {title}\n\nКоманда: {team}\nКогда: {when}\nГде: {where}{agenda}\n\nВсе детали и изменения будут в канале {ch} и на сайте: {url}",
+    uz: "{title} ga taklifnoma\n\nJamoa: {team}\nQachon: {when}\nQayerda: {where}{agenda}\n\nBarcha tafsilotlar va o'zgarishlar {ch} kanalida va saytda: {url}",
+    en: "Invitation to {title}\n\nTeam: {team}\nWhen: {when}\nWhere: {where}{agenda}\n\nAll details and changes will be in {ch} and on the site: {url}",
   },
   agenda: { ru: "\n\nРасписание:\n", uz: "\n\nJadval:\n", en: "\n\nSchedule:\n" },
   account: {
@@ -201,9 +203,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "Your Lumora account will show your team's place and results. You can create it with Telegram: {url}",
   },
   askLead: {
-    ru: "Привет! До {title} осталось несколько дней ({when}). Подтвердите участие команды «{team}».\n\n1. Нажмите «Подтвердить участие».\n2. Перешлите эту ссылку участникам: {link}\nКаждый открывает её в своём Telegram и подписывается на @thelumoraa.\n\nНужно минимум {min} человек. Если вас будет меньше, нажмите «Нас меньше {min}», и организаторы объединят вас с другой небольшой командой.",
-    uz: "Salom! {title} ga bir necha kun qoldi ({when}). «{team}» jamoasining qatnashishini tasdiqlang.\n\n1. «Qatnashishni tasdiqlash» tugmasini bosing.\n2. Bu havolani a'zolarga yuboring: {link}\nHar kim uni o'z Telegramida ochadi va @thelumoraa ga obuna bo'ladi.\n\nKamida {min} kishi kerak. Kamroq bo'lsangiz, «Bizdan {min} kishidan kam» tugmasini bosing, tashkilotchilar sizni boshqa kichik jamoa bilan birlashtiradi.",
-    en: "Hi! {title} is in a few days ({when}). Please confirm team \"{team}\".\n\n1. Tap \"Confirm our place\".\n2. Send this link to your members: {link}\nEach of them opens it in their own Telegram and subscribes to @thelumoraa.\n\nYou need at least {min} people. If you'll be fewer, tap \"We're fewer than {min}\" and the organizers will merge you with another small team.",
+    ru: "Привет! До {title} осталось несколько дней ({when}). Подтвердите участие команды «{team}».\n\n1. Нажмите «Подтвердить участие».\n2. Перешлите эту ссылку участникам: {link}\nКаждый открывает её в своём Telegram и подписывается на {ch}.\n\nНужно минимум {min} человек. Если вас будет меньше, нажмите «Нас меньше {min}», и организаторы объединят вас с другой небольшой командой.",
+    uz: "Salom! {title} ga bir necha kun qoldi ({when}). «{team}» jamoasining qatnashishini tasdiqlang.\n\n1. «Qatnashishni tasdiqlash» tugmasini bosing.\n2. Bu havolani a'zolarga yuboring: {link}\nHar kim uni o'z Telegramida ochadi va {ch} ga obuna bo'ladi.\n\nKamida {min} kishi kerak. Kamroq bo'lsangiz, «Bizdan {min} kishidan kam» tugmasini bosing, tashkilotchilar sizni boshqa kichik jamoa bilan birlashtiradi.",
+    en: "Hi! {title} is in a few days ({when}). Please confirm team \"{team}\".\n\n1. Tap \"Confirm our place\".\n2. Send this link to your members: {link}\nEach of them opens it in their own Telegram and subscribes to {ch}.\n\nYou need at least {min} people. If you'll be fewer, tap \"We're fewer than {min}\" and the organizers will merge you with another small team.",
   },
   mergeAsk: {
     ru: "Вас будет меньше {min}? Организаторы могут объединить вас с другой небольшой командой, чтобы вы всё равно участвовали. Вы и ваши участники согласны?",
