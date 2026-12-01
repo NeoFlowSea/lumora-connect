@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BadgeCheck, Briefcase, Building2, CalendarDays, ExternalLink, LayoutGrid, LogOut, ScrollText, Users as UsersIcon } from "lucide-react";
+import { BadgeCheck, Briefcase, Building2, CalendarDays, ExternalLink, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
 import { LangSwitch } from "../components/LangSwitch";
 import { NotificationBell } from "../app/Notifications";
@@ -8,7 +8,7 @@ import { useSession } from "../api/hooks";
 import { t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
-export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "opportunities" | "audit";
+export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "checkin" | "opportunities" | "audit";
 
 const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] = [
   { key: "overview", icon: LayoutGrid, href: "#/admin" },
@@ -16,6 +16,7 @@ const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] =
   { key: "companies", icon: Building2, href: "#/admin/companies" },
   { key: "users", icon: UsersIcon, href: "#/admin/users" },
   { key: "events", icon: CalendarDays, href: "#/admin/events" },
+  { key: "checkin", icon: QrCode, href: "#/admin/checkin" },
   { key: "opportunities", icon: Briefcase, href: "#/admin/opportunities" },
   { key: "audit", icon: ScrollText, href: "#/admin/audit" },
 ];

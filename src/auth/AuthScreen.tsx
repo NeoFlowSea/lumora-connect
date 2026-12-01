@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { ArrowLeft, Building2, GraduationCap } from "lucide-react";
 import type { OrgKind } from "../api/types";
-import { startSocialSignIn, type PendingSignUp, type SocialProvider } from "../api/social";
+import { botLoginPoll, botLoginStart, forgetBotLogin, rememberSignIn, startSocialSignIn, type BotLogin, type PendingSignUp } from "../api/social";
 import { useLang } from "../i18n";
 import { ErrorNote, Field, Input, Select, Spinner } from "../components/form";
 import { go } from "../lib/router";
@@ -62,20 +62,71 @@ function GoogleMark() {
  */
 function SocialButtons({ next, check }: { next: string; check?: () => { error: string } | { signUp: PendingSignUp } }) {
   const { t } = useLang();
-  const [busy, setBusy] = useState<SocialProvider | null>(null);
+  const [busy, setBusy] = useState<"google" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Telegram: a sign-in request made in advance, so the button is a plain link that opens the bot at once
+  const [req, setReq] = useState<BotLogin | null>(null);
+  const [waiting, setWaiting] = useState(false);
 
-  async function go(provider: SocialProvider) {
-    setError(null);
-    let signUp: PendingSignUp | null = null;
-    if (check) {
-      const r = check();
-      if ("error" in r) return setError(r.error);
-      signUp = r.signUp;
+  useEffect(() => {
+    let live = true;
+    botLoginStart().then((r) => live && setReq(r));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // after "Telegram", ask every 2 seconds whether the person confirmed in the bot
+  useEffect(() => {
+    if (!waiting || !req) return;
+    let live = true;
+    let timer = 0;
+    const tick = async () => {
+      const r = await botLoginPoll(req);
+      if (!live) return;
+      if (r === "ok") return; // signed in: App moves on
+      if (r === "expired") {
+        setWaiting(false);
+        setError(t("auth.social.expired"));
+        forgetBotLogin();
+        setReq(await botLoginStart(false));
+        return;
+      }
+      timer = window.setTimeout(tick, 2000);
+    };
+    timer = window.setTimeout(tick, 1500);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [waiting, req, t]);
+
+  /** sign-up form data, null on the sign-in screen, false when the form has an error */
+  function signUpData(): PendingSignUp | null | false {
+    if (!check) return null;
+    const r = check();
+    if ("error" in r) {
+      setError(r.error);
+      return false;
     }
-    setBusy(provider);
-    const err = await startSocialSignIn(provider, next, signUp);
-    // on success the browser is already leaving for the provider
+    return r.signUp;
+  }
+
+  function telegram(e: MouseEvent) {
+    setError(null);
+    const signUp = signUpData();
+    if (signUp === false || !req) return e.preventDefault();
+    rememberSignIn(next, signUp);
+    setWaiting(true);
+  }
+
+  async function google() {
+    setError(null);
+    const signUp = signUpData();
+    if (signUp === false) return;
+    setBusy("google");
+    const err = await startSocialSignIn(next, signUp);
+    // on success the browser is already leaving for Google
     if (err) {
       setBusy(null);
       setError(t("auth.social.unavailable"));
@@ -86,10 +137,25 @@ function SocialButtons({ next, check }: { next: string; check?: () => { error: s
     "flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border px-5 text-[15px] font-semibold transition-colors disabled:opacity-70";
   return (
     <div className="grid gap-3">
-      <button type="button" disabled={!!busy} onClick={() => go("telegram")} className={`${cls} border-[#2AABEE]/40 bg-[#2AABEE]/10 text-ink hover:bg-[#2AABEE]/20`}>
-        {busy === "telegram" ? <Spinner /> : <TelegramMark />} {t("auth.social.telegram")}
-      </button>
-      <button type="button" disabled={!!busy} onClick={() => go("google")} className={`${cls} border-line bg-white text-[#1f1f1f] hover:bg-white/90`}>
+      <a
+        href={req?.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-disabled={!req}
+        onClick={telegram}
+        className={`${cls} border-[#2AABEE]/40 bg-[#2AABEE]/10 text-ink hover:bg-[#2AABEE]/20 ${req ? "" : "pointer-events-none opacity-70"}`}
+      >
+        {req && !waiting ? <TelegramMark /> : <Spinner />} {t("auth.social.telegram")}
+      </a>
+      {waiting && (
+        <div className="rounded-lg border border-[#2AABEE]/40 bg-[#2AABEE]/10 p-4 text-[14px]" role="status">
+          <p>{t("auth.social.waiting")}</p>
+          <a href={req?.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center font-semibold text-sky hover:underline">
+            {t("auth.social.reopen")}
+          </a>
+        </div>
+      )}
+      <button type="button" disabled={!!busy} onClick={google} className={`${cls} border-line bg-white text-[#1f1f1f] hover:bg-white/90`}>
         {busy === "google" ? <Spinner /> : <GoogleMark />} {t("auth.social.google")}
       </button>
       <ErrorNote>{error}</ErrorNote>

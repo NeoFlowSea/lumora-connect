@@ -892,6 +892,18 @@ const admin = {
   },
 };
 
+/** a QR pass for entry on the day of a hackathon (the bot gives it for inviting 3 friends) */
+export type PassInfo = {
+  code: string;
+  name: string;
+  username: string | null;
+  event: string | null;
+  eventId?: string | null;
+  team?: string | null;
+  issuedAt: string;
+  checkedInAt: string | null;
+};
+
 /* Telegram connected through the Lumora bot (supabase/functions/tg-bot) */
 const telegram = {
   /** the signed-in person's connected Telegram, if any */
@@ -920,5 +932,40 @@ export function myMemberRows(userId: string): TeamMember[] {
   return d.teamMembers.filter((m) => !m.declinedAt && !m.isLead && (m.userId === userId || (!!m.username && names.has(m.username))));
 }
 
-export const api = { auth, users, swipe, opportunities, hackathons, notifications, admin, telegram };
+/* admin: passes and entry on the day */
+Object.assign(admin, {
+  async passLookup(code: string): Promise<PassInfo> {
+    meAdmin();
+    const { data, error } = await supabase.rpc("pass_lookup", { c: code });
+    if (error) throw apiError(error.message);
+    return data as PassInfo;
+  },
+  async passCheckin(code: string): Promise<PassInfo> {
+    meAdmin();
+    const { data, error } = await supabase.rpc("pass_checkin", { c: code });
+    if (error) throw apiError(error.message);
+    return data as PassInfo;
+  },
+  async passes(): Promise<PassInfo[]> {
+    meAdmin();
+    const { data, error } = await supabase.rpc("passes_list");
+    if (error) throw apiError(error.message);
+    return (data ?? []) as PassInfo[];
+  },
+});
+
+export const api = {
+  auth,
+  users,
+  swipe,
+  opportunities,
+  hackathons,
+  notifications,
+  admin: admin as typeof admin & {
+    passLookup(code: string): Promise<PassInfo>;
+    passCheckin(code: string): Promise<PassInfo>;
+    passes(): Promise<PassInfo[]>;
+  },
+  telegram,
+};
 export type Api = typeof api;

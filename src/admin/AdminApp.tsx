@@ -8,13 +8,14 @@ import { Audit } from "./Audit";
 import { EventsList } from "./events/EventsList";
 import { EventEditor } from "./events/EventEditor";
 import { EventTeams } from "./events/EventTeams";
+import { Checkin } from "./Checkin";
 import { useLang } from "../i18n";
 
 /* Admin area for #/admin/<section>. path is the hash path after "admin". */
 export function AdminApp({ path }: { path: string[] }) {
   useLang(); // every admin screen below re-renders when the language changes
   const [first, second, third] = path;
-  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "opportunities", "audit"];
+  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "checkin", "opportunities", "audit"];
   const section: AdminSection = known.includes(first as AdminSection) ? (first as AdminSection) : "overview";
 
   let page;
@@ -33,6 +34,9 @@ export function AdminApp({ path }: { path: string[] }) {
       break;
     case "audit":
       page = <Audit />;
+      break;
+    case "checkin":
+      page = <Checkin />;
       break;
     case "events":
       if (!second) page = <EventsList />;
