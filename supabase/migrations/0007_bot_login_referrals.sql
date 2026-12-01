@@ -55,14 +55,35 @@ begin
   end if;
 end $$;
 
--- email accounts only from the bot; everyone else signs in with Google or the bot
+-- Email accounts only from the bot; everyone else signs in with Google or the bot.
+-- The bot's placeholder address is tg<id>-<check>@telegram.invalid, where <check> comes from the
+-- bot token, so nobody can guess it. Supabase inserts the account first and confirms it right
+-- after, so a bot account gets its profile when it is confirmed (handle_user_confirmed).
+-- Any other email sign-up is refused; a guessed placeholder signed up publicly stays
+-- unconfirmed (no mail can reach .invalid) and never gets a profile.
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if coalesce(new.raw_app_meta_data ->> 'provider', '') = 'email' and coalesce(new.raw_app_meta_data ->> 'lumora_bot', '') <> 'true' then
+  if coalesce(new.raw_app_meta_data ->> 'provider', '') = 'email' then
+    if coalesce(new.email, '') ilike 'tg%@telegram.invalid' then
+      return new;
+    end if;
     raise exception 'emailSignupClosed';
   end if;
   perform create_profile(new.id, new.email, new.email_confirmed_at is not null, coalesce(new.raw_user_meta_data, '{}'::jsonb));
+  return new;
+end $$;
+
+create or replace function public.handle_user_confirmed() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.email_confirmed_at is not null and old.email_confirmed_at is null then
+    if not exists (select 1 from profiles where id = new.id) and coalesce(new.email, '') ilike 'tg%@telegram.invalid' then
+      perform create_profile(new.id, new.email, true, coalesce(new.raw_user_meta_data, '{}'::jsonb));
+    else
+      update profiles set data = jsonb_set(data, '{emailConfirmed}', 'true') where id = new.id and kind <> 'admin';
+    end if;
+  end if;
   return new;
 end $$;
 

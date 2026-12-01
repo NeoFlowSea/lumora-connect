@@ -468,7 +468,8 @@ async function accountFor(tgId: number, username: string | null, name: string): 
     if (username) await db.from("tg_links").update({ username }).eq("tg_id", tgId);
     return { email: data.user.email };
   }
-  const email = `tg${tgId}@telegram.invalid`;
+  // a placeholder nobody can guess (the check comes from the bot token); ".invalid" never gets mail
+  const email = `tg${tgId}-${(await sha256(`lumora-email:${TOKEN}:${tgId}`)).slice(0, 10)}@telegram.invalid`;
   const { data: created, error } = await db.auth.admin.createUser({
     email,
     email_confirm: true,
