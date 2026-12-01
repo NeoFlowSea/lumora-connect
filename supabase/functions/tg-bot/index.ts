@@ -30,6 +30,8 @@ const BOT = "Lumora_connect_bot";
 // the channel people subscribe to. Testing on @Lumora_test1 for now; the real one is @thelumoraa
 const CHANNEL = "@Lumora_test1";
 const CHANNEL_URL = `https://t.me/${CHANNEL.slice(1)}`;
+/** friends in the channel through someone's link that earn them a QR pass (texts say {need}) */
+const FRIENDS_NEEDED = 2;
 const SITE = "https://neoflowsea.github.io/lumora-connect/v5-backend/";
 
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? PROJECT_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
@@ -71,14 +73,14 @@ async function inChannel(tgId: number): Promise<boolean | null> {
 type Lang = "ru" | "uz" | "en";
 const pickLang = (code?: string): Lang => (code?.startsWith("uz") ? "uz" : code?.startsWith("en") ? "en" : "ru");
 type Vars = Record<string, string | number>;
-/** {name} -> value; {ch} is always the channel */
-const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(k === "ch" ? CHANNEL : (v[k] ?? "")));
+/** {name} -> value; {ch} is always the channel, {need} the number of friends for a pass */
+const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(k === "ch" ? CHANNEL : k === "need" ? FRIENDS_NEEDED : (v[k] ?? "")));
 
 const TEXT: Record<string, Record<Lang, string>> = {
   hello: {
-    ru: "Это бот Lumora: IT case-соревнований по всему Узбекистану.\n\nЗдесь можно войти на сайт Lumora, подтвердить участие команды и пригласить друзей в канал {ch}. Пригласите 3 друзей и получите QR-пропуск на ближайший хакатон.",
-    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\nBu yerda Lumora saytiga kirish, jamoa qatnashishini tasdiqlash va do'stlarni {ch} kanaliga taklif qilish mumkin. 3 do'stingizni taklif qiling va eng yaqin xakatonga QR-ruxsatnoma oling.",
-    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\nHere you can sign in to the Lumora site, confirm your team and invite friends to {ch}. Invite 3 friends and get a QR pass to the next hackathon.",
+    ru: "Это бот Lumora: IT case-соревнований по всему Узбекистану.\n\nЗдесь можно войти на сайт Lumora, подтвердить участие команды и пригласить друзей в канал {ch}. Когда {need} друга подпишутся по вашей ссылке, вы получите QR-пропуск на ближайший хакатон.",
+    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\nBu yerda Lumora saytiga kirish, jamoa qatnashishini tasdiqlash va do'stlarni {ch} kanaliga taklif qilish mumkin. {need} do'stingizni taklif qiling va eng yaqin xakatonga QR-ruxsatnoma oling.",
+    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\nHere you can sign in to the Lumora site, confirm your team and invite friends to {ch}. Invite {need} friends and get a QR pass to the next hackathon.",
   },
   loginAsk: {
     ru: "Вход на сайт Lumora.\n\nПодтвердите, только если вы сами сейчас нажали «Войти через Telegram» на сайте Lumora. Если нет, просто ничего не нажимайте.",
@@ -97,9 +99,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "This sign-in is already confirmed. To sign in again, tap the button on the site again.",
   },
   inviteText: {
-    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на {ch} (если уже подписан, тоже засчитается).\n\nКогда 3 друга будут в канале, вы получите QR-пропуск на ближайший хакатон Lumora. Сейчас: {n} из 3.",
-    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi (oldin obuna bo'lgan bo'lsa ham hisoblanadi).\n\n3 do'stingiz kanalda bo'lganda, eng yaqin Lumora xakatoniga QR-ruxsatnoma olasiz. Hozir: {n} / 3.",
-    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to {ch} (it counts if they're already subscribed too).\n\nWhen 3 friends are in the channel, you get a QR pass to the next Lumora hackathon. Now: {n} of 3.",
+    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на {ch} (если уже подписан, тоже засчитается).\n\nКогда {need} друга будут в канале, вы получите QR-пропуск на ближайший хакатон Lumora. Сейчас: {n} из {need}.",
+    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi (oldin obuna bo'lgan bo'lsa ham hisoblanadi).\n\n{need} do'stingiz kanalda bo'lganda, eng yaqin Lumora xakatoniga QR-ruxsatnoma olasiz. Hozir: {n} / {need}.",
+    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to {ch} (it counts if they're already subscribed too).\n\nWhen {need} friends are in the channel, you get a QR pass to the next Lumora hackathon. Now: {n} of {need}.",
   },
   shareText: {
     ru: "Lumora: IT case-соревнования в Узбекистане. Подписывайся на канал, там анонсы хакатонов",
@@ -116,9 +118,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "{who} invites you to Lumora: one-day IT case competitions across Uzbekistan.\n\nSubscribe to {ch} for hackathon news, cases and results. Then tap \"I subscribed\".",
   },
   friendThanks: {
-    ru: "Спасибо, вы в канале Lumora. Хотите тоже QR-пропуск на хакатон? Пригласите 3 друзей: /invite",
-    uz: "Rahmat, siz Lumora kanalidasiz. Siz ham xakatonga QR-ruxsatnoma olishni xohlaysizmi? 3 do'stingizni taklif qiling: /invite",
-    en: "Thanks, you're in the Lumora channel. Want a QR pass to a hackathon too? Invite 3 friends: /invite",
+    ru: "Спасибо, вы в канале Lumora. Хотите тоже QR-пропуск на хакатон? Нужно, чтобы {need} друга подписались по вашей ссылке: /invite",
+    uz: "Rahmat, siz Lumora kanalidasiz. Siz ham xakatonga QR-ruxsatnoma olishni xohlaysizmi? {need} do'stingizni taklif qiling: /invite",
+    en: "Thanks, you're in the Lumora channel. Want a QR pass to a hackathon too? Invite {need} friends: /invite",
   },
   ownLink: {
     ru: "Это ваша собственная ссылка. Отправьте её друзьям: /invite",
@@ -126,9 +128,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "This is your own link. Send it to your friends: /invite",
   },
   friendPlus: {
-    ru: "+1: {friend} теперь в канале Lumora по вашей ссылке. Друзей в канале: {n} из 3.",
-    uz: "+1: {friend} havolangiz orqali Lumora kanalida. Kanaldagi do'stlar: {n} / 3.",
-    en: "+1: {friend} joined the Lumora channel with your link. Friends in the channel: {n} of 3.",
+    ru: "+1: {friend} теперь в канале Lumora по вашей ссылке. Друзей в канале: {n} из {need}.",
+    uz: "+1: {friend} havolangiz orqali Lumora kanalida. Kanaldagi do'stlar: {n} / {need}.",
+    en: "+1: {friend} joined the Lumora channel with your link. Friends in the channel: {n} of {need}.",
   },
   passCaption: {
     ru: "Ваш QR-пропуск на {event}.\nКод: {code}\n\nПокажите его на входе в день хакатона. Не пересылайте его другим: пропуск именной.",
@@ -136,14 +138,14 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "Your QR pass to {event}.\nCode: {code}\n\nShow it at the entrance on the day of the hackathon. Don't forward it: the pass is personal.",
   },
   passEarned: {
-    ru: "3 друга в канале, спасибо! Вот ваш пропуск.",
-    uz: "Kanalda 3 do'st, rahmat! Mana ruxsatnomangiz.",
-    en: "3 friends in the channel, thank you! Here is your pass.",
+    ru: "{need} друга в канале, спасибо! Вот ваш пропуск.",
+    uz: "Kanalda {need} do'st, rahmat! Mana ruxsatnomangiz.",
+    en: "{need} friends in the channel, thank you! Here is your pass.",
   },
   passNotYet: {
-    ru: "Пропуска пока нет. Друзей в канале по вашей ссылке: {n} из 3. Ссылка для друзей: /invite",
-    uz: "Hozircha ruxsatnoma yo'q. Havolangiz orqali kanaldagi do'stlar: {n} / 3. Do'stlar uchun havola: /invite",
-    en: "No pass yet. Friends in the channel with your link: {n} of 3. Your link for friends: /invite",
+    ru: "Пропуска пока нет. Друзей в канале по вашей ссылке: {n} из {need}. Ссылка для друзей: /invite",
+    uz: "Hozircha ruxsatnoma yo'q. Havolangiz orqali kanaldagi do'stlar: {n} / {need}. Do'stlar uchun havola: /invite",
+    en: "No pass yet. Friends in the channel with your link: {n} of {need}. Your link for friends: /invite",
   },
   nextEvent: { ru: "ближайший хакатон Lumora", uz: "eng yaqin Lumora xakatoni", en: "the next Lumora hackathon" },
   expired: {
@@ -563,7 +565,7 @@ async function passFor(tgId: number, ev: Event | null) {
 }
 
 async function maybeIssuePass(tgId: number, lang: Lang, n: number) {
-  if (n < 3) return false;
+  if (n < FRIENDS_NEEDED) return false;
   const ev = await nextEvent();
   if (await passFor(tgId, ev)) return false;
   const { data: me } = await db.from("ref_codes").select("name, username").eq("tg_id", tgId).maybeSingle();
@@ -580,7 +582,7 @@ async function showInvite(from: From & { first_name?: string; last_name?: string
   const n = await friendsInChannel(from.id);
   const link = refLink(code);
   const share = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(tx("shareText", lang))}`;
-  await say(chatId, tx("inviteText", lang, { link, n: Math.min(n, 3) }), [[{ text: tx("shareBtn", lang), url: share }]]);
+  await say(chatId, tx("inviteText", lang, { link, n: Math.min(n, FRIENDS_NEEDED) }), [[{ text: tx("shareBtn", lang), url: share }]]);
   await maybeIssuePass(from.id, lang, n);
 }
 
@@ -592,7 +594,7 @@ async function showPass(from: From & { first_name?: string; last_name?: string }
   await refCodeFor(from);
   const n = await friendsInChannel(from.id);
   if (await maybeIssuePass(from.id, lang, n)) return;
-  return say(chatId, tx("passNotYet", lang, { n: Math.min(n, 3) }), [[{ text: tx("inviteBtn", lang), callback_data: "inv" }]]);
+  return say(chatId, tx("passNotYet", lang, { n: Math.min(n, FRIENDS_NEEDED) }), [[{ text: tx("inviteBtn", lang), callback_data: "inv" }]]);
 }
 
 /** a friend opened someone's invite link, or pressed "I subscribed" */
@@ -612,7 +614,7 @@ async function friendCame(code: string, from: From & { first_name?: string; last
   if (error) return;
   const refLang = pickLang(ref.lang);
   const n = await friendsInChannel(ref.tg_id);
-  await say(ref.tg_id, tx("friendPlus", refLang, { friend: who({ username: from.username, name: fullName(from) }), n: Math.min(n, 3) }));
+  await say(ref.tg_id, tx("friendPlus", refLang, { friend: who({ username: from.username, name: fullName(from) }), n: Math.min(n, FRIENDS_NEEDED) }));
   await maybeIssuePass(ref.tg_id, refLang, n);
 }
 
