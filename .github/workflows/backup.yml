@@ -99,6 +99,10 @@ jobs:
           # "-- Dumped ..." comments, so those are left out; the same data then gives the same hash
           grep -v -E '^\\(un)?restrict |^-- Dumped (from|by) ' lumora.sql | sha256sum | cut -d' ' -f1 > dump/hash
           echo "lines that differ run to run, left out of the fingerprint: $(grep -c -E '^\\(un)?restrict ' lumora.sql)"
+          # what changed is easier to see per part: fingerprints only, no data
+          for f in dump/1-roles.sql dump/2-schema.sql; do echo "part $f $(grep -v -E '^\\(un)?restrict |^-- Dumped' "$f" | sha256sum | cut -c1-12)"; done
+          awk '/^COPY /{t=$2} t{print > ("dump/t_" t)} /^\\\.$/{t=""}' dump/3-data.sql
+          for f in dump/t_*; do echo "table ${f#dump/t_} rows $(($(wc -l < "$f")-2)) $(sha256sum "$f" | cut -c1-12)"; done
           echo "HASH=$(cat dump/hash)" >> "$GITHUB_ENV"
           wc -c lumora.sql
 
@@ -114,6 +118,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         id: changed
         run: |
+          echo "last copy: $(cat last/hash 2>/dev/null | cut -c1-12 || echo none), now: ${HASH:0:12}"
           if [ -f last/hash ] && [ "$(cat last/hash)" = "$HASH" ]; then
             echo "Nothing changed since the last copy: not saving a new one."
             echo "yes=false" >> "$GITHUB_OUTPUT"
