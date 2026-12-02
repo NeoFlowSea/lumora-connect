@@ -5,7 +5,7 @@ import { staff, type DeskTeam, type PoolPerson } from "../api/staff";
 import { useAction, useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Input, Select, Skeleton, Spinner, inputCls } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
-import { locale, t } from "../i18n";
+import { fmtDate, t } from "../i18n";
 import { go, useRoute } from "../lib/router";
 
 /* #/admin/checkin: the registration desk on the day of a hackathon (admins and volunteers).
@@ -15,7 +15,7 @@ import { go, useRoute } from "../lib/router";
      adds people to another team.
    Database side: supabase/migrations/0008 (desk_* functions). */
 
-const time = (iso: string) => new Date(iso).toLocaleString(locale(), { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+const time = (iso: string) => fmtDate(new Date(iso), { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
 const PASS = /^[A-Z2-9]{8}$/;
 
 export function Checkin() {

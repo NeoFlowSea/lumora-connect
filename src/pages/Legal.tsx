@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Info } from "lucide-react";
-import { locale, registerArea, useLang } from "../i18n";
+import { fmtDate, registerArea, useLang } from "../i18n";
 import { legal } from "../i18n/dict/legal";
 
 // the legal texts load with this page
@@ -39,7 +39,7 @@ function Body({ text }: { text: string }) {
 export function Legal({ kind }: { kind: "privacy" | "terms" }) {
   const { t } = useLang();
   const other = kind === "privacy" ? "terms" : "privacy";
-  const date = UPDATED.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+  const date = fmtDate(UPDATED, { day: "numeric", month: "long", year: "numeric" });
 
   useEffect(() => {
     const prev = document.title;

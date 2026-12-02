@@ -1,5 +1,5 @@
 import { Trophy } from "lucide-react";
-import { locale, useLang } from "../i18n";
+import { fmtDate, useLang } from "../i18n";
 import { lumora, photo } from "../content/lumora";
 import { Fade, Rise, Section, SectionHead } from "./parts";
 import { Stable } from "../i18n/Stable";
@@ -7,7 +7,7 @@ import { Stable } from "../i18n/Stable";
 /* Real winning projects from Lumora rounds, with photos from the event. Devpost style. */
 export function Projects() {
   const { t } = useLang();
-  const date = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+  const date = (iso: string) => fmtDate(new Date(`${iso}T12:00`), { day: "numeric", month: "long", year: "numeric" });
   return (
     <Section id="talent" className="border-t border-line">
       <Fade>

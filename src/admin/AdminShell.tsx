@@ -1,3 +1,4 @@
+import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
@@ -26,6 +27,7 @@ const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] =
 export function AdminShell({ section, children }: { section: AdminSection; children: ReactNode }) {
   useLang();
   const user = useSession(); // re-renders on every DB change, so the counts below stay fresh
+  const hidden = useHideOnScroll();
   if (!user || user.kind !== "admin") return null;
   const s = statsNow();
   // volunteers run the check-in desk and see nothing else
@@ -39,7 +41,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
 
   return (
     <div className="min-h-[100svh] bg-cloud">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-paper">
+      <header className={`fixed inset-x-0 top-0 z-40 border-b border-line bg-paper ${hideCls(hidden)}`}>
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 md:gap-3 md:px-8">
           <button onClick={() => go("#/admin")} aria-label={t("admin.shell.home")} className="flex min-h-11 shrink-0 items-center">
             <Wordmark size={30} />

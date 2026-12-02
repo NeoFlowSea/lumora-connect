@@ -1,5 +1,5 @@
 /* Formatting helpers for postings, shared by the jobs browser, job page, company page and dashboard. */
-import { locale, t, tp } from "../../i18n";
+import { fmtDate, locale, t, tp } from "../../i18n";
 import { localNow } from "../../api";
 import type { Opportunity, OpportunityLevel, OpportunityType, Schedule, VerificationProof, WorkFormat } from "../../api/types";
 
@@ -72,7 +72,7 @@ export function deadlineSoon(deadline: string, within = 7): string | null {
 
 export function dateText(day: string) {
   if (!day) return "";
-  return new Date(`${day.slice(0, 10)}T12:00:00`).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+  return fmtDate(new Date(`${day.slice(0, 10)}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });
 }
 
 export function proofLabel(p: VerificationProof) {

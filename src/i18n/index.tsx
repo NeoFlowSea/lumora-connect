@@ -63,6 +63,30 @@ export function setLang(l: Lang) {
 }
 
 /** "en-GB" style locale for dates and numbers */
+/* Browsers write Uzbek dates badly ("2026 M12 6"), so Uzbek dates are built here:
+   "6-dekabr 2026-yil", "6-dek 2026", "6-dekabr, 10:00". Russian and English use the browser. */
+const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const UZ_SHORT = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+const UZ_DAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+
+/** a date with day, month, year and time as asked, in the current language */
+export function fmtDate(value: Date | string | number, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }): string {
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  if (current !== "uz") return d.toLocaleString(locale(), o);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const long = o.month === "long";
+  const month = o.month ? (long ? UZ_MONTHS : UZ_SHORT)[d.getMonth()] : "";
+  let out = o.day && month ? `${d.getDate()}-${month}` : month || (o.day ? String(d.getDate()) : "");
+  if (o.year) out = out ? `${out} ${d.getFullYear()}${long ? "-yil" : ""}` : `${d.getFullYear()}-yil`;
+  if (o.weekday) out = `${UZ_DAYS[d.getDay()]}, ${out}`;
+  if (o.hour) out = `${out ? `${out}, ` : ""}${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return out;
+}
+
+/** day, month, year and time: for full timestamps in tooltips */
+export const FULL_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" };
+
 export function locale(l: Lang = current): string {
   return l === "ru" ? "ru-RU" : l === "uz" ? "uz-Latn-UZ" : "en-GB";
 }

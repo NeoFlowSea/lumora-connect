@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 import { api } from "../../api";
 import { useAction } from "../../api/hooks";
 import type { CompanyProfile, TalentProfile } from "../../api/types";
-import { locale, useLang } from "../../i18n";
+import { fmtDate, useLang } from "../../i18n";
 import { ErrorNote, Spinner } from "../../components/form";
 import { btn, useToast } from "../../components/ui";
 import { go } from "../../lib/router";
@@ -37,7 +37,7 @@ export function AccountCard({ user }: { user: TalentProfile | CompanyProfile }) 
             <TelegramStatus />
           </Row>
         </div>
-        <Row label={t("profile.account.since")}>{new Date(user.createdAt).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" })}</Row>
+        <Row label={t("profile.account.since")}>{fmtDate(new Date(user.createdAt), { day: "numeric", month: "long", year: "numeric" })}</Row>
       </div>
 
       <div className="mt-5 border-t border-line pt-5">

@@ -3,12 +3,12 @@ import { staff } from "../api/staff";
 import { useApi } from "../api/hooks";
 import { Card, Skeleton } from "../components/form";
 import { Pill } from "../components/ui";
-import { locale, t } from "../i18n";
+import { fmtDate, t } from "../i18n";
 
 /* Admin overview: is everything running? The database (adm_status), the bot (its public health
    check, which also sends anything left in its queue) and the numbers behind them. */
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
+const when = (iso: string | null) => (iso ? fmtDate(new Date(iso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 
 export function SystemStatus() {
   const db = useApi(() => staff.status(), []);

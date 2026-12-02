@@ -1,3 +1,4 @@
+import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
@@ -50,6 +51,7 @@ export function defaultTab(user: User): string {
 export function AppShell({ tab, children }: { tab: string; children: ReactNode }) {
   const user = useSession();
   useLang();
+  const hidden = useHideOnScroll();
   if (!user) return null;
   const tabs = tabsFor(user);
 
@@ -60,7 +62,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
 
   return (
     <div className="min-h-[100svh] bg-cloud">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-xl">
+      <header className={`fixed inset-x-0 top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-xl ${hideCls(hidden)}`}>
         <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-5 md:gap-6 md:px-8">
           <button onClick={() => go("#/")} aria-label={t("common.nav.backToSite")} className="shrink-0">
             <Wordmark size={30} />
@@ -123,7 +125,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
       </header>
 
       {user.kind === "company" && user.status !== "approved" && (
-        <div className="fixed inset-x-0 top-16 z-30 border-b border-accent/30 bg-accent/10 px-5 py-2 text-center text-[12px] text-accent backdrop-blur md:text-[13px]">
+        <div className={`fixed inset-x-0 top-16 z-30 border-b border-accent/30 bg-accent/10 px-5 py-2 text-center text-[12px] text-accent backdrop-blur transition-transform duration-300 ease-out md:text-[13px] ${hidden ? "-translate-y-16" : ""}`}>
           {user.status === "pending" ? t("app.shell.pending") : t("app.shell.rejected", { note: user.statusNote || "—" })}
         </div>
       )}

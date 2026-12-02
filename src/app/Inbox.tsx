@@ -5,7 +5,7 @@ import { useAction, useApi, useSession } from "../api/hooks";
 import type { Match, Message, User } from "../api/types";
 import { Empty, ErrorNote, Skeleton, Spinner, ago } from "../components/form";
 import { btn } from "../components/ui";
-import { locale, t, useLang } from "../i18n";
+import { FULL_DATE, fmtDate, locale, t, useLang } from "../i18n";
 import { go } from "../lib/router";
 import { Avatar, Verified } from "./parts/common";
 
@@ -28,7 +28,7 @@ function stamp(iso: string) {
   const sameDay = new Date().toDateString() === d.toDateString();
   return sameDay
     ? d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString(locale(), { day: "numeric", month: "short" });
+    : fmtDate(d, { day: "numeric", month: "short" });
 }
 
 export function Inbox({ matchId }: { matchId?: string }) {
@@ -209,7 +209,7 @@ function Conversation({ match, meId }: { match: MatchRow; meId: string }) {
                       className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3.5 py-2 text-[15px] leading-snug [overflow-wrap:anywhere] md:max-w-[75%] ${
                         mine ? "rounded-br-md bg-blue text-white" : "rounded-bl-md border border-line bg-paper/60 text-ink"
                       }`}
-                      title={new Date(m.at).toLocaleString(locale())}
+                      title={fmtDate(new Date(m.at), FULL_DATE)}
                     >
                       {m.text}
                     </div>

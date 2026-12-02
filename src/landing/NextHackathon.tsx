@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CalendarDays, MapPin, Trophy, Users } from "lucide-react";
-import { locale, useLang } from "../i18n";
+import { fmtDate, locale, useLang } from "../i18n";
 import { lumora, photo } from "../content/lumora";
 import { Countdown } from "../components/Countdown";
 import { Fade, wrap } from "./parts";
@@ -46,7 +46,7 @@ export function NextHackathon({ allRounds = false }: { allRounds?: boolean }) {
    announced them. Registration goes to the Lumora Telegram channel until a form link exists. */
 function NextRound() {
   const r = lumora.nextRound;
-  const date = new Date(`${r.date}T12:00`).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+  const date = fmtDate(new Date(`${r.date}T12:00`), { day: "numeric", month: "long", year: "numeric" });
   return (
     // the one card on the page that is about something still to come: larger, with an orange outline
     <div className="rounded-xl bg-surface p-6 text-ink shadow-[0_24px_60px_-20px_rgba(3,10,30,0.75)] ring-2 ring-accent md:p-10">
@@ -85,7 +85,7 @@ function PastRounds({ initialAll }: { initialAll: boolean }) {
   const [all, setAll] = useState(initialAll);
   const rounds = all ? lumora.rounds : lumora.rounds.slice(0, 6);
   const n = (v: number) => v.toLocaleString(locale());
-  const date = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
+  const date = (iso: string) => fmtDate(new Date(`${iso}T12:00`), { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className={`${wrap} mt-14 md:mt-20`}>

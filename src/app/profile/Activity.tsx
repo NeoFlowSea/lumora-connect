@@ -4,7 +4,7 @@ import { api, statusLabel } from "../../api";
 import type { ApplicationWithOpportunity } from "../../api";
 import { useAction, useApi } from "../../api/hooks";
 import type { ApplicationStatus, TalentProfile } from "../../api/types";
-import { locale, useLang } from "../../i18n";
+import { fmtDate, useLang } from "../../i18n";
 import { Empty, ErrorNote, Skeleton, Spinner, ago, when } from "../../components/form";
 import { Modal, btn, useToast } from "../../components/ui";
 import { go } from "../../lib/router";
@@ -57,7 +57,7 @@ export function HackathonHistory({ u }: { u: TalentProfile }) {
                         {b.teamName ? `, ${t("profile.history.team", { team: b.teamName })}` : ""}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[12px] text-mist">{new Date(b.awardedAt).toLocaleDateString(locale(), { month: "short", year: "numeric" })}</span>
+                    <span className="shrink-0 text-[12px] text-mist">{fmtDate(new Date(b.awardedAt), { month: "short", year: "numeric" })}</span>
                   </li>
                 ))}
               </ul>

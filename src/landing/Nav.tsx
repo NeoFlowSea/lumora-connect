@@ -1,3 +1,4 @@
+import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Building2, Handshake, House, Info, Mail, Menu, Trophy, X } from "lucide-react";
@@ -18,6 +19,8 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
   const { t } = useLang();
   const user = useSession();
   const [open, setOpen] = useState(false);
+  // hides while scrolling down, back on any scroll up; stays while the phone menu is open
+  const hidden = useHideOnScroll(open);
 
   useEffect(() => {
     if (!open) return;
@@ -38,10 +41,10 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
     { k: "home.nav.lumora", href: "#/", icon: House, on: page === "" },
     { k: "home.nav.about", href: "#/about", icon: Info, on: page === "about" },
     { k: "home.nav.hackathons", href: "#/hackathons", icon: Trophy, on: page === "hackathons" },
-    { k: "home.nav.connect", href: "#/connect", icon: Handshake, on: page === "connect" || page === "company" },
-    // jobs live inside Lumora Connect, not in the Lumora site menu
     { k: "home.nav.partners", href: "#/partners", icon: Building2, on: page === "partners" },
     { k: "home.nav.contact", href: "#/contacts", icon: Mail, on: page === "contacts" },
+    // Lumora Connect last: a separate product (jobs live inside it, not in this menu)
+    { k: "home.nav.connect", href: "#/connect", icon: Handshake, on: page === "connect" || page === "company" },
   ];
 
   const signedIn = !!user;
@@ -56,7 +59,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
 
   return (
     // one solid colour from the first frame; it does not change on scroll
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-paper">
+    <header className={`fixed inset-x-0 top-0 z-40 border-b border-line bg-paper ${hideCls(hidden)}`}>
       <div className={`${wrap} flex h-16 items-center gap-4 md:h-18 xl:gap-4`}>
         <a href="#/" onClick={(e) => follow(e, "#/")} aria-label={t("common.brand")} className="flex min-h-11 shrink-0 items-center">
           {/* the mark alone: the nav already says "Lumora" next to it */}

@@ -3,7 +3,7 @@ import { ScrollText } from "lucide-react";
 import { api } from "../api";
 import { useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Skeleton, ago } from "../components/form";
-import { locale, t } from "../i18n";
+import { FULL_DATE, fmtDate, t } from "../i18n";
 import { AdminHeader, FilterChip } from "./AdminShell";
 
 const filters = ["", "event", "company", "user", "badge", "opportunity", "admin"];
@@ -56,7 +56,7 @@ export function Audit() {
           <ul className="divide-y divide-line">
             {rows.map((a) => (
               <li key={a.id} className="grid min-w-0 gap-1.5 px-4 py-3 md:px-5 lg:grid-cols-[130px_160px_170px_minmax(0,1fr)] lg:items-center lg:gap-4">
-                <span className="text-[12px] text-mist" title={new Date(a.at).toLocaleString(locale())}>
+                <span className="text-[12px] text-mist" title={fmtDate(new Date(a.at), FULL_DATE)}>
                   {ago(a.at)}
                 </span>
                 <span className="truncate text-[13px] font-semibold">{a.actorName}</span>

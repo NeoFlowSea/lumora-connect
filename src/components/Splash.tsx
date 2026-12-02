@@ -59,7 +59,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[100] overflow-hidden" aria-hidden="true">
-      {/* slanted strips */}
+      {/* slanted strips; they overlap by 4px, so no seams show between them */}
       {Array.from({ length: STRIPS }).map((_, i) => (
         <motion.div
           key={i}
@@ -68,7 +68,6 @@ export function Splash({ onDone }: { onDone: () => void }) {
             left: `calc(${(100 / STRIPS) * i}% - 2px)`,
             width: `calc(${100 / STRIPS}% + 4px)`,
             transformOrigin: "bottom left",
-            boxShadow: "0 0 0 1px var(--color-logo)",
           }}
           initial={{ x: 0, skewX: 0 }}
           animate={wiping ? { x: "120vw", skewX: -18 } : { x: 0, skewX: 0 }}
@@ -107,8 +106,8 @@ export function Splash({ onDone }: { onDone: () => void }) {
           phase === "logo"
             ? { x: 0, y: 0, scale: 0, opacity: 0, filter: "blur(0px)", color: "#ffffff" }
             : phase === "fade"
-              ? { x: px * 1.3, y: py * 1.3 - 24, scale: 1.5, opacity: 0, filter: "blur(6px)", color: "#ff8a3d" }
-              : { x: px, y: py, scale: 1, opacity: 0.9, filter: "blur(0px)", color: wiping ? "#ff8a3d" : "#ffffff" };
+              ? { x: px * 1.3, y: py * 1.3 - 24, scale: 1.5, opacity: 0, filter: "blur(6px)", color: "#cfe0ff" }
+              : { x: px, y: py, scale: 1, opacity: 0.9, filter: "blur(0px)", color: wiping ? "#cfe0ff" : "#ffffff" };
         return (
           <motion.span
             key={i}

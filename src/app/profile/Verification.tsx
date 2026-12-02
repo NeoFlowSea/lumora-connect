@@ -4,7 +4,7 @@ import { api } from "../../api";
 import type { Completeness } from "../../api";
 import { useAction } from "../../api/hooks";
 import type { CompanyProfile, TalentProfile, VerificationLevel, VerificationProof } from "../../api/types";
-import { locale, useLang } from "../../i18n";
+import { fmtDate, useLang } from "../../i18n";
 import { ErrorNote, Input, Spinner, Textarea } from "../../components/form";
 import { btn, useToast } from "../../components/ui";
 import { go } from "../../lib/router";
@@ -15,7 +15,7 @@ import { scrollToSection, Tag } from "./kit";
 
 /* Right column of the profile page: who you are at a glance, completeness, and the verification request. */
 
-const date = (iso: string) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }) : "");
+const date = (iso: string) => (iso ? fmtDate(new Date(iso), { day: "numeric", month: "long", year: "numeric" }) : "");
 
 export function LevelTag({ level }: { level: VerificationLevel }) {
   const { t } = useLang();

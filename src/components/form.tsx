@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { locale, t } from "../i18n";
+import { fmtDate, t } from "../i18n";
 
 /* Shared form and state primitives. Use these in every screen so inputs,
    cards, empty and error states look the same everywhere. */
@@ -137,13 +137,13 @@ export function ago(iso: string): string {
   if (s < 86400) return t("common.time.hAgo", { n: Math.floor(s / 3600) });
   const d = Math.floor(s / 86400);
   if (d < 30) return t(d === 1 ? "common.time.dayAgo" : "common.time.daysAgo", { n: d });
-  return new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
+  return fmtDate(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** "20 December 2026, 10:00" from "2026-12-20T10:00", in the interface language */
 export function when(local: string, withTime = true): string {
   if (!local) return "";
   const d = new Date(local);
-  const date = d.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
+  const date = fmtDate(d, { day: "numeric", month: "long", year: "numeric" });
   return withTime ? `${date}, ${local.slice(11, 16)}` : date;
 }

@@ -5,7 +5,7 @@ import { useAction, useApi } from "../api/hooks";
 import type { CompanyProfile, TalentProfile } from "../api/types";
 import { Card, Empty, ErrorNote, Field, Skeleton, Spinner, Textarea, ago } from "../components/form";
 import { Modal, Pill, btn, useToast } from "../components/ui";
-import { locale, t, trackLabel } from "../i18n";
+import { fmtDate, t, trackLabel } from "../i18n";
 import { Avatar } from "../app/parts/common";
 import { AdminHeader } from "./AdminShell";
 
@@ -14,7 +14,7 @@ import { AdminHeader } from "./AdminShell";
 
 type Person = TalentProfile | CompanyProfile;
 
-const fullDate = (iso: string) => (iso ? new Date(iso).toLocaleString(locale(), { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+const fullDate = (iso: string) => (iso ? fmtDate(new Date(iso), { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
 
 /** make a proof value clickable when it is a link we can open safely */
 function ProofValue({ proof, value }: { proof: string; value: string }) {
