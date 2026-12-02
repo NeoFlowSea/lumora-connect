@@ -32,7 +32,7 @@ const CHANNEL = "@Lumora_test1";
 const CHANNEL_URL = `https://t.me/${CHANNEL.slice(1)}`;
 /** friends in the channel through someone's link that earn them a QR pass (texts say {need}) */
 const FRIENDS_NEEDED = 2;
-const SITE = "https://neoflowsea.github.io/lumora-connect/v5-backend/";
+const SITE = "https://neoflowsea.github.io/lumora-connect/";
 
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? PROJECT_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
   auth: { persistSession: false, autoRefreshToken: false },

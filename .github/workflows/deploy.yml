@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
-# main is published at the site root. Every design/<name> branch is built too
-# and published next to it at /<name>/, so variants can be compared side by side.
+# One site: main, published at the root on every push to main.
+# Old version addresses (/v4/, /v5/, /v5-backend/ and others) redirect to the root and keep the
+# #/... part of the link. The old versions themselves are kept as git tags archive/<name>.
 
 on:
   push:
@@ -22,24 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Build design branches into subfolders
+      - name: Old addresses lead to the site
         run: |
-          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/design/); do
-            name="${ref#origin/design/}"
-            echo "Building $ref into /$name/"
-            git worktree add "../preview-$name" "$ref"
-            (cd "../preview-$name" && npm ci && npm run build)
+          for name in v4 v5 v5-backend v4-intro light landing final-polish; do
             mkdir -p "dist/$name"
-            cp -r "../preview-$name/dist/." "dist/$name/"
+            printf '%s' '<!doctype html><meta charset="utf-8"><title>Lumora</title><meta name="robots" content="noindex"><script>location.replace("../"+location.hash)</script><a href="../">Lumora</a>' > "dist/$name/index.html"
           done
       - uses: actions/upload-pages-artifact@v3
         with:

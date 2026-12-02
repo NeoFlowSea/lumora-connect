@@ -1,10 +1,11 @@
 # Lumora Connect
 
-Lumora Connect is the talent network of Lumora IT case competitions in Uzbekistan: students and young tech talent find internships, programs and jobs, companies find verified talent, and a mutual right swipe is a match. Lumora runs one-day IT case competitions across Uzbek cities. This repo is the front-end preview: the backend is a mock API that runs in the browser (`src/api`, localStorage). Each visitor has their own data. Demo logins are listed only in README.md, never on the site.
+Lumora Connect is the talent network of Lumora IT case competitions in Uzbekistan: students and young tech talent find internships, programs and jobs, companies find verified talent, and a mutual right swipe is a match. Lumora runs one-day IT case competitions across Uzbek cities. The site runs on a real backend: Supabase (Postgres, Auth, Realtime, Edge Function `tg-bot` for the Telegram bot `@Lumora_connect_bot`). Notes for later live in `TODO.md`.
 
 ## Priority
 - The owner's direct instructions in chat come first. When the owner asks for something that goes against a rule in this file or in a project skill, do what the owner asked and mention in one line which rule it overrides.
-- The published /v4/ (branch `design/v4`, commit `ecd8daa`) is frozen: never push to `design/v4`. This version lives on `design/v5` and is published at /v5/.
+- One version: `main`, published at the site root. Old versions (/v4/, /v5/, the light and landing variants) were archived on 2 Dec 2026 as git tags `archive/<name>`; their addresses redirect to the root. Restore one by checking out its tag.
+- The database is live and shared by everyone: change it only through a new file in `supabase/migrations/`, adding before removing. There is no separate test database.
 
 ## Structure
 - Intro splash (`src/components/Splash.tsx`): blue screen with the white shield, then strips wipe right. Shown once per visit; timers sit in a ref with a hard stop.
@@ -17,7 +18,7 @@ Lumora Connect is the talent network of Lumora IT case competitions in Uzbekista
 - App (`src/app/*`): talent tabs Swipe, Jobs, Events, Profile; company tabs Swipe, Dashboard, Events, Profile; plus Inbox, notifications and talent pages `#/app/talent/:id`. Own profile in `src/app/profile/*` with completeness and verification.
 - Admin (`src/admin/*`, lazy-loaded): overview, verification queue, companies, users, events (editor, teams, results), opportunities, audit.
 - Hash routes in `src/lib/router.ts`, guards in `src/App.tsx`.
-- Mock backend (`src/api`): `types.ts` domain model, `seed.ts` sample data and `DEMO_ACCOUNTS`, `db.ts` localStorage store with change events, `index.ts` async API with permission checks, `crypto.ts` salted password hashes, `hooks.ts` (`useApi`, `useAction`, `useSession`). Shared primitives in `src/components/form.tsx` and `src/components/ui.tsx`.
+- Backend (`src/api`): `supabase.ts` client, `db.ts` in-memory cache filled from Supabase and kept fresh by Realtime (`getDb()` reads synchronously), `index.ts` the API (reads from the cache, every write is a database function), `social.ts` sign-in through the bot or Google, `hooks.ts` (`useApi`, `useAction`, `useSession`). Database schema, access rules and functions: `supabase/migrations/`. Bot: `supabase/functions/tg-bot/index.ts` (deployed in the Supabase dashboard; its `CHANNEL` is the test channel `@Lumora_test1` until the owner says otherwise). Shared primitives in `src/components/form.tsx` and `src/components/ui.tsx`.
 - Real Lumora facts, past rounds, winning projects and photos: `src/content/lumora.ts`, `public/photos`. Sample people, companies, postings and upcoming events carry `demo: true` and show a "Demo profile" / "Sample" tag. Never attribute sample people to real rounds; never post fake jobs under real company names. Exception the team asked for: past rounds with no published data carry stand-in participant counts and winner names, listed per round in `placeholder` in `lumora.ts`; replace them with real data when known.
 - `src/data.ts` holds the track list.
 
@@ -25,7 +26,7 @@ Lumora Connect is the talent network of Lumora IT case competitions in Uzbekista
 Uzbek (Latin), Russian and English. `src/i18n/index.tsx` has `t("area.key", vars)`, `tp()` for plurals, `useLang()`, `locale()` and `trackLabel()`. Dictionaries are per area in `src/i18n/dict/<area>.ts`, each with en, ru and uz. Every visible string goes through them, including API errors and notifications (`api.ts`).
 
 ## Stack
-Vite + React 18 + TypeScript, Tailwind v4 (`@import "tailwindcss"` in `src/index.css`, tokens in `@theme`), Framer Motion, Lenis, lucide-react, self-hosted fonts via @fontsource. `base: "./"` in vite.config so the build works on GitHub Pages. Deploy workflow in `.github/workflows/deploy.yml`: `main` goes to the site root, every `design/<name>` branch to `/<name>/`.
+Vite + React 18 + TypeScript, Tailwind v4 (`@import "tailwindcss"` in `src/index.css`, tokens in `@theme`), Framer Motion, Lenis, lucide-react, self-hosted fonts via @fontsource. `base: "./"` in vite.config so the build works on GitHub Pages. Deploy workflow in `.github/workflows/deploy.yml`: every push to `main` publishes the site root.
 
 ## Design rules
 - Palette 60/30/10: navy `#0F2557` page background (60), blue `#3D7BFA` sections, cards, icons (30), orange `#FF8A3D` (hover `#F2752B`) only for the one main action per screen, active tab, key numbers (10). Exception the owner asked for: the hackathon Register buttons are dark green `#15803D` (hover `#166534`, token `go`) with white text. Tokens live in `@theme` in `src/index.css`; text is `ink` `#F4F7FF` and `mist` `#A9B7D8`.
