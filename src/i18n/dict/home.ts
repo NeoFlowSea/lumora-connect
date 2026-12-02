@@ -80,12 +80,18 @@ export const home = {
     // about
     "about.title": "Built to turn student skill into real work.", // [site]
     "about.lead": "Many students learn technology without a serious place to apply it.", // [site]
-    "about.whyTitle": "Why Lumora exists", // [site]
-    "about.why": "Technology education becomes meaningful when students can use it.", // [site]
-    "about.whyMore": "Lumora connects ambitious students with problems from the technology industry.", // [site*]
+    "about.whyTitle": "What Lumora is",
+    "about.why": "A student organization that runs one-day IT case competitions across Uzbekistan.",
+    "about.whyMore": "Universities teach theory, and companies need people who can solve a real problem. At a Lumora round a team gets a case from a company in the morning, builds a working prototype by the evening and defends it before the jury. Students get practice, a project for their portfolio and contacts; companies get fresh solutions and see who they would like to hire.",
     "about.teamTitle": "Organized by students.", // [site]
     "about.teamText": "Built across teams.", // [site]
     "about.citiesTitle": "Where Lumora runs", // [new]
+    "map.lead": "Marks show where we have held rounds: {rounds} rounds in {regions} regions.",
+    "map.hintTitle": "Point at a region",
+    "map.hint": "You will see which rounds took place there and photos from them. Or pick a region:",
+    "map.soon": "No round here yet. Want one in your city? Write to us.",
+    "map.more": "and {n} more",
+    "map.credit": "Borders: © OpenStreetMap contributors",
     "about.regions": "{n} regions connected through one competition.", // [site*]
     "about.role.ceo": "Chief Executive Officer", // [site]
     "about.role.coo": "Chief Operating Officer",
@@ -245,12 +251,18 @@ export const home = {
 
     "about.title": "Чтобы навыки студентов превращались в настоящую работу.",
     "about.lead": "Многие студенты изучают технологии, но им негде применить их всерьёз.",
-    "about.whyTitle": "Зачем существует Lumora",
-    "about.why": "Технологическое образование обретает смысл, когда студент может его применить.",
-    "about.whyMore": "Lumora связывает целеустремлённых студентов с задачами из технологической индустрии.",
+    "about.whyTitle": "Что такое Lumora",
+    "about.why": "Студенческая организация, которая проводит однодневные IT case-соревнования по всему Узбекистану.",
+    "about.whyMore": "В университетах учат теории, а компаниям нужны люди, которые умеют решать реальные задачи. На раунде Lumora команда утром получает кейс от компании, к вечеру делает работающий прототип и защищает его перед жюри. Студенты получают практику, проект в портфолио и знакомства, компании — свежие решения и людей, которых хочется нанять.",
     "about.teamTitle": "Организуют студенты.",
     "about.teamText": "Строят команды вместе.",
     "about.citiesTitle": "Где проходит Lumora",
+    "map.lead": "Метки — там, где уже прошли раунды: {rounds} раундов в {regions} регионах.",
+    "map.hintTitle": "Наведите на регион",
+    "map.hint": "Покажем, какие раунды там прошли, и фото с них. Или выберите регион:",
+    "map.soon": "Здесь раундов пока не было. Хотите у себя в городе? Напишите нам.",
+    "map.more": "и ещё {n}",
+    "map.credit": "Границы: © участники OpenStreetMap",
     "about.regions": "{n} регионов в одном соревновании.",
     "about.role.ceo": "Генеральный директор (CEO)",
     "about.role.coo": "Операционный директор (COO)",
@@ -404,12 +416,18 @@ export const home = {
 
     "about.title": "Talaba mahoratini haqiqiy ishga aylantirish uchun.",
     "about.lead": "Ko'p talabalar texnologiyani o'rganadi, lekin uni jiddiy qo'llaydigan joyi yo'q.",
-    "about.whyTitle": "Lumora nega bor",
-    "about.why": "Texnologik ta'lim talaba uni qo'llay olganda ma'noga ega bo'ladi.",
-    "about.whyMore": "Lumora intiluvchan talabalarni texnologiya sohasidagi muammolar bilan bog'laydi.",
+    "about.whyTitle": "Lumora nima",
+    "about.why": "Butun O'zbekiston bo'ylab bir kunlik IT case-musobaqalar o'tkazadigan talabalar tashkiloti.",
+    "about.whyMore": "Universitetlarda nazariya o'rgatiladi, kompaniyalarga esa haqiqiy vazifani yecha oladigan odamlar kerak. Lumora raundida jamoa ertalab kompaniyadan keys oladi, kechgacha ishlaydigan prototip yaratadi va uni hakamlar oldida himoya qiladi. Talabalar amaliyot, portfolio uchun loyiha va tanishlar oladi, kompaniyalar esa yangi yechimlar va ishga olmoqchi bo'lgan odamlarni topadi.",
     "about.teamTitle": "Talabalar tashkil qiladi.",
     "about.teamText": "Jamoalar birgalikda quradi.",
     "about.citiesTitle": "Lumora qayerda o'tadi",
+    "map.lead": "Belgilar raundlar o'tgan joylarda: {regions} ta viloyatda {rounds} ta raund.",
+    "map.hintTitle": "Viloyat ustiga olib boring",
+    "map.hint": "U yerda qaysi raundlar o'tganini va ulardan suratlarni ko'rasiz. Yoki viloyatni tanlang:",
+    "map.soon": "Bu yerda hali raund bo'lmagan. Shahringizda o'tkazmoqchimisiz? Bizga yozing.",
+    "map.more": "va yana {n} ta",
+    "map.credit": "Chegaralar: © OpenStreetMap ishtirokchilari",
     "about.regions": "Bitta musobaqada {n} ta hudud.",
     "about.role.ceo": "Bosh ijrochi direktor (CEO)",
     "about.role.coo": "Operatsion direktor (COO)",

@@ -10,6 +10,7 @@ import { NextHackathon } from "./NextHackathon";
 import { Faq } from "./Faq";
 import { SitePage } from "./SitePage";
 import { HeroPhotos } from "./HeroPhotos";
+import { RegionMap } from "./RegionMap";
 import { Fade, Rise, Section, SectionHead, isExternal, onAnchor, spotMove, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 
@@ -172,17 +173,8 @@ export function About({ more = false, team = true, head = true }: { more?: boole
             </div>
           )}
 
-          <div onMouseMove={spotMove} className={card}>
-            <h3 className="text-[20px]"><Stable k="home.about.citiesTitle" /></h3>
-            {/* every region by name, instead of "14 regions connected" */}
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {lumora.regions.map((r) => (
-                <li key={r} className="rounded-md border border-line px-2.5 py-1 text-[14px]">
-                  <Stable k={`home.region.${r}`} />
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* every region on a map; hover shows the rounds and photos from there */}
+          <RegionMap />
         </div>
       </Fade>
     </Section>
