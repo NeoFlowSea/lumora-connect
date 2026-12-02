@@ -43,9 +43,51 @@ jobs:
         with:
           version: latest
 
-      - name: Dump the database
+      # People paste the connection string in many shapes: with quotes, "DATABASE_URL=" in front,
+      # the [ ] of [YOUR-PASSWORD] left around the password, or a password with @ # / ? in it.
+      # Clean it up and percent-encode the password, saying what was fixed but never the string.
+      - name: Read the connection string
         if: steps.secrets.outputs.ready == 'true'
         run: |
+          python3 - <<'PY'
+          import os, re, urllib.parse
+          raw = os.environ["DB_URL"]
+          s = raw.strip().strip('"').strip("'").strip()
+          notes = []
+          if s != raw: notes.append("removed spaces or quotes around it")
+          m = re.match(r"^(?:[A-Z_]+=)?\s*(?:psql\s+)?", s)
+          if m and m.group(0): s = s[m.end():].strip().strip('"').strip("'"); notes.append("removed a prefix before postgresql://")
+          if not re.match(r"^postgres(ql)?://", s):
+              print("::error::The secret does not start with postgresql:// . Copy the Session pooler URI from Supabase > Connect > Direct.")
+              raise SystemExit(1)
+          scheme, rest = s.split("://", 1)
+          if "@" not in rest:
+              print("::error::No @ in the string: the user, password and host are missing.")
+              raise SystemExit(1)
+          cred, host = rest.rsplit("@", 1)  # the last @ separates the password from the host
+          user, _, pw = cred.partition(":")
+          if "YOUR-PASSWORD" in pw:
+              print("::error::The string still says [YOUR-PASSWORD]: put the database password in its place.")
+              raise SystemExit(1)
+          if pw.startswith("[") and pw.endswith("]"): pw = pw[1:-1]; notes.append("removed [ ] around the password")
+          enc = urllib.parse.quote(urllib.parse.unquote(pw), safe="")
+          if enc != pw: notes.append("encoded special characters in the password")
+          if "pooler.supabase.com" not in host: notes.append("note: this is not the Session pooler host; GitHub may not reach a direct connection")
+          clean = f"{scheme}://{user}:{enc}@{host}"
+          # hide the password and the whole string in every log line from here on (the repository is public)
+          for secret in {pw, enc, urllib.parse.unquote(pw), clean}:
+              if secret: print(f"::add-mask::{secret}")
+          print("Connection string looks fine" + (": " + "; ".join(notes) if notes else ""))
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"DB_CLEAN={clean}\n")
+          PY
+
+      - name: Dump the database
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DB_URL: ${{ env.DB_CLEAN }}
+        run: |
+          echo "::add-mask::$DB_URL"
           mkdir -p dump
           supabase db dump --db-url "$DB_URL" -f dump/1-roles.sql --role-only
           supabase db dump --db-url "$DB_URL" -f dump/2-schema.sql
