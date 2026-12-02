@@ -6,7 +6,6 @@ import { lumora, photo, teamPhoto } from "../content/lumora";
 import { btn } from "../components/ui";
 import { sectionLink } from "../lib/router";
 import { Proof } from "./Proof";
-import { Projects } from "./Projects";
 import { NextHackathon } from "./NextHackathon";
 import { Faq } from "./Faq";
 import { SitePage } from "./SitePage";
@@ -14,30 +13,57 @@ import { HeroPhotos } from "./HeroPhotos";
 import { Fade, Rise, Section, SectionHead, isExternal, onAnchor, spotMove, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 
-/* Lumora home, #/. About Lumora as an organisation, built from the same pieces as the Connect landing:
-   hero, real numbers and partners, about, how a round works, winning projects, the next round and
-   past rounds, Lumora Connect, FAQ, contacts. Each part links to its own page (src/landing/pages.tsx),
-   which reuses the sections below. Facts come from src/content/lumora.ts. */
+/* Lumora home, #/. Short on purpose: what Lumora is, real numbers and partners, the next round with
+   registration, and three ways into the detailed pages (src/landing/pages.tsx: About, Hackathons,
+   Contacts), which carry everything else and reuse the sections below. Facts: src/content/lumora.ts. */
 export function Home({ to }: { to?: string }) {
   return (
     <SitePage to={to}>
       <HomeHero />
       <Proof />
-      <About more />
-      <Format more />
-      <Projects />
       <NextHackathon />
-      <ConnectBand />
-      <LumoraFaq />
-      <Contact more />
+      <Explore />
     </SitePage>
+  );
+}
+
+/** the detailed pages, one line each about what is there */
+function Explore() {
+  useLang();
+  const pages = [
+    { key: "about", href: "#/about" },
+    { key: "hackathons", href: "#/hackathons" },
+    { key: "contact", href: "#/contacts" },
+  ];
+  return (
+    <Section id="explore" className="border-t border-line">
+      <Fade>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {pages.map((p, i) => (
+            <Rise key={p.key} i={i} className="min-w-0">
+              <a href={p.href} className="flex h-full flex-col rounded-xl border border-line bg-surface p-6 transition-colors hover:border-sky md:p-7">
+                <span className="text-[20px] font-semibold">
+                  <Stable k={`home.nav.${p.key}`} />
+                </span>
+                <span className="mt-2 text-[15px] leading-relaxed text-mist">
+                  <Stable k={`home.explore.${p.key}`} />
+                </span>
+                <span className="mt-auto pt-5 text-[15px] font-semibold text-sky">
+                  <Stable k="home.more" />
+                </span>
+              </a>
+            </Rise>
+          ))}
+        </ul>
+      </Fade>
+    </Section>
   );
 }
 
 /* Same layout as the Connect hero: kicker, headline, text and two doors, a photo where the deck is. */
 function HomeHero() {
   useLang();
-  const join = sectionLink("hackathons", "hackathons");
+  const join = `#/app/hackathons/${lumora.nextRound.id}?register=1`;
   return (
     <section id="top" className="pt-24 md:pt-32">
       <div className={`${wrap} grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-10`}>

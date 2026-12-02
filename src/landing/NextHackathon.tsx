@@ -71,7 +71,7 @@ function NextRound() {
       </div>
       {/* dark green, across the whole card */}
       <a
-        href={`#/app/hackathons/${r.id}`}
+        href={`#/app/hackathons/${r.id}?register=1`}
         className="mt-8 flex min-h-14 w-full items-center justify-center rounded-lg bg-go px-8 text-[18px] font-semibold text-white transition-colors hover:bg-go-deep"
       >
         <Stable k="home.hero.register" />

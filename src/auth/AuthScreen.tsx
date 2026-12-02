@@ -3,11 +3,11 @@ import { ArrowLeft, Building2, GraduationCap } from "lucide-react";
 import type { OrgKind } from "../api/types";
 import { botLoginPoll, botLoginStart, forgetBotLogin, rememberSignIn, startSocialSignIn, type BotLogin, type PendingSignUp } from "../api/social";
 import { useLang } from "../i18n";
-import { ErrorNote, Field, Input, Select, Spinner } from "../components/form";
+import { ErrorNote, Field, Input, Spinner } from "../components/form";
 import { go } from "../lib/router";
 import { CitySelect, Segmented } from "../onboarding/fields";
-import { TRACKS, trackLabel } from "../onboarding/options";
 import { AuthLayout, Consent } from "./parts";
+import { CONNECT_LAUNCHED } from "../lib/access";
 
 /* #/login and #/register. There are no passwords: people sign in with Telegram or Google.
    Sign-up stays short: account type, a few fields and consent, then the provider. The choices
@@ -169,9 +169,11 @@ function SocialButtons({ next, check }: { next: string; check?: () => { error: s
 function LoginForm({ next }: { next?: string }) {
   const { t } = useLang();
   const back = next && next.startsWith("#/") ? `#/login?next=${encodeURIComponent(next)}` : "#/login";
+  // came from "Register" on a hackathon: say why the sign-in is needed
+  const forTeam = !!next && next.includes("register=1");
   return (
     <>
-      <Heading title={t("auth.login.title")} text={t("auth.login.text")} />
+      <Heading title={forTeam ? t("auth.login.teamTitle") : t("auth.login.title")} text={forTeam ? t("auth.login.teamText") : t("auth.login.text")} />
       <SocialButtons next={back} />
       <p className="mt-6 text-[14px] text-mist">
         {t("auth.login.new")}{" "}
@@ -185,8 +187,10 @@ function LoginForm({ next }: { next?: string }) {
 
 /* ---------- sign up ---------- */
 
-function RegisterFlow({ type }: { type?: AccountType }) {
+function RegisterFlow({ type: asked }: { type?: AccountType }) {
   const { t } = useLang();
+  // company accounts come with Lumora Connect; until then everyone signs up as a student
+  const type = CONNECT_LAUNCHED ? asked : "talent";
   if (!type) {
     return (
       <>
@@ -206,15 +210,25 @@ function RegisterFlow({ type }: { type?: AccountType }) {
   }
   return (
     <>
-      <button type="button" onClick={() => go("#/register")} className="-ml-1 mb-4 inline-flex min-h-11 items-center gap-1.5 px-1 text-[14px] font-semibold text-mist hover:text-ink">
-        <ArrowLeft size={16} /> {t("auth.register.changeType")}
-      </button>
+      {CONNECT_LAUNCHED && (
+        <button type="button" onClick={() => go("#/register")} className="-ml-1 mb-4 inline-flex min-h-11 items-center gap-1.5 px-1 text-[14px] font-semibold text-mist hover:text-ink">
+          <ArrowLeft size={16} /> {t("auth.register.changeType")}
+        </button>
+      )}
       <Heading
-        step={t("auth.register.step", { n: 2 })}
+        step={CONNECT_LAUNCHED ? t("auth.register.step", { n: 2 }) : undefined}
         title={type === "talent" ? t("auth.register.talentTitle") : t("auth.register.companyTitle")}
         text={type === "talent" ? t("auth.register.talentText") : t("auth.register.companyText")}
       />
       {type === "talent" ? <TalentForm /> : <CompanyForm />}
+      {!CONNECT_LAUNCHED && (
+        <p className="mt-6 text-[14px] text-mist">
+          {t("auth.register.have")}{" "}
+          <a href="#/login" className={linkCls}>
+            {t("auth.register.signIn")}
+          </a>
+        </p>
+      )}
     </>
   );
 }
@@ -235,33 +249,31 @@ function TypeCard({ icon, title, text, onClick }: { icon: ReactNode; title: stri
   );
 }
 
+/* The minimum for an account: a real name and consent. City is optional; the track and the rest
+   of the profile are filled in later, in the profile. */
 function TalentForm() {
   const { t } = useLang();
-  const [f, setF] = useState({ name: "", cat: TRACKS[0], city: "", consent: false });
+  const [f, setF] = useState({ name: "", city: "", consent: false });
   const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
 
   const check = () => {
     if (!f.name.trim()) return { error: t("api.noName") };
-    if (!f.city.trim()) return { error: t("api.noCity") };
     if (!f.consent) return { error: t("api.noConsent") };
-    return { signUp: { type: "talent", name: f.name.trim(), cat: f.cat, city: f.city, consent: true } as PendingSignUp };
+    return { signUp: { type: "talent", name: f.name.trim(), cat: "", city: f.city, consent: true } as PendingSignUp };
   };
 
   return (
     <div className="grid gap-4">
-      <Field label={t("auth.field.fullName")}>
+      <Field label={t("auth.field.fullName")} hint={t("profile.field.realNameHint")}>
         <Input required autoComplete="name" value={f.name} onChange={(e) => set("name")(e.target.value)} placeholder={t("auth.field.fullNamePh")} maxLength={80} />
       </Field>
-      <Field label={t("auth.field.track")} hint={t("auth.field.trackHint")}>
-        <Select value={f.cat} onChange={(e) => set("cat")(e.target.value)} options={TRACKS.map((c) => ({ value: c, label: trackLabel(c) }))} />
-      </Field>
       <div className="grid gap-1.5">
-        <span className="text-[13px] font-medium text-mist">{t("auth.field.city")}</span>
+        <span className="text-[13px] font-medium text-mist">{t("auth.field.cityOptional")}</span>
         <CitySelect value={f.city} onChange={set("city")} />
       </div>
       <Consent checked={f.consent} onChange={set("consent")} />
       <p className="mt-1 text-[14px] font-semibold">{t("auth.social.finish")}</p>
-      <SocialButtons next="#/onboarding" check={check} />
+      <SocialButtons next="#/app/hackathons" check={check} />
     </div>
   );
 }

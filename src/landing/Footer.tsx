@@ -4,29 +4,33 @@ import { Wordmark } from "../components/Logo";
 import { isExternal, onAnchor, wrap } from "./parts";
 import { sectionLink } from "../lib/router";
 import { Stable } from "../i18n/Stable";
+import { useSession } from "../api/hooks";
+import { canSeeConnect } from "../lib/access";
 
 /* Every link goes to a real route, a section of the home or Connect page, or a real Lumora channel. */
 export function Footer() {
   const { t } = useLang();
+  const connect = canSeeConnect(useSession());
   const columns: { h: string; l: [string, string][] }[] = [
     {
       h: t("landing.footer.students"),
       l: [
         [t("landing.footer.createProfile"), "#/register?type=talent"],
-        [t("common.nav.jobs"), "#/jobs"],
+        ...(connect ? ([[t("common.nav.jobs"), "#/jobs"]] as [string, string][]) : []),
         [t("landing.footer.nextRound"), sectionLink("hackathons", "hackathons")],
         [t("landing.footer.projects"), sectionLink("hackathons", "talent")],
       ],
     },
-    {
+    // companies come with Lumora Connect
+    ...(!connect ? [] : [{
       h: t("landing.footer.companies"),
       l: [
         [t("landing.footer.registerCompany"), "#/register?type=company"],
         [t("landing.footer.howCompanies"), sectionLink("connect", "for-companies")],
         [t("landing.footer.faq"), sectionLink("connect", "faq")],
         [t("common.nav.signIn"), "#/login"],
-      ],
-    },
+      ] as [string, string][],
+    }]),
     {
       h: t("home.footer.lumora"),
       l: [

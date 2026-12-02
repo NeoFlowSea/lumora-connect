@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, CalendarDays, Check, Clock, Copy, ExternalLink, Globe, MapPin, Plus, Trophy, Users, X } from "lucide-react";
 import { api, localNow, myMemberRows, statusLabel } from "../api";
 import { useAction, useApi, useSession } from "../api/hooks";
@@ -8,7 +8,7 @@ import { Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner, Textarea, wh
 import { Modal, Pill, btn, useToast } from "../components/ui";
 import { lumora, photo } from "../content/lumora";
 import { getLang, locale, t, tp, trackLabel, useLang } from "../i18n";
-import { go } from "../lib/router";
+import { go, useRoute } from "../lib/router";
 
 /* #/app/hackathons and #/app/hackathons/:id
    Upcoming events first, then the archive of real Lumora rounds. Upcoming events and
@@ -120,6 +120,8 @@ export function HackathonsTab({ focusId }: { focusId?: string } = {}) {
   const mine = useApi(() => api.hackathons.myTeams(), [user?.id]);
   const counts = useApi(() => api.hackathons.teamCounts(), []);
   const [registerFor, setRegisterFor] = useState<Hackathon | null>(null);
+  const { query } = useRoute();
+  const autoOpened = useRef(false);
 
   const { upcoming, past, samples } = useMemo(() => {
     const all = list.data ?? [];
@@ -136,6 +138,15 @@ export function HackathonsTab({ focusId }: { focusId?: string } = {}) {
     for (const x of mine.data ?? []) m[x.hackathonId] = x;
     return m;
   }, [mine.data]);
+
+  // "Register" on the Lumora site leads here with ?register=1: open the team form straight away
+  useEffect(() => {
+    if (autoOpened.current || query.register !== "1" || !focusId || !list.data || !mine.data || user?.kind !== "talent") return;
+    const h = list.data.find((x) => x.id === focusId);
+    if (!h || mine.data.some((x) => x.hackathonId === h.id) || regState(h, counts.data?.[h.id] ?? 0) !== "open") return;
+    autoOpened.current = true;
+    setRegisterFor(h);
+  }, [query.register, focusId, list.data, mine.data, counts.data, user?.kind]);
 
   if (!user || user.kind === "admin") return null;
   const isTalent = user.kind === "talent";
@@ -793,9 +804,13 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
   const user = useSession();
   const toast = useToast();
   const link = useTelegramLink();
-  const reg = useAction(api.hackathons.registerTeam);
+  const reg = useAction(async (input: Parameters<typeof api.hackathons.registerTeam>[1], name: string) => {
+    if (name && name !== me?.name) await api.users.updateMe({ name });
+    return api.hackathons.registerTeam(h.id, input);
+  });
   const [done, setDone] = useState(false);
   const me = user?.kind === "talent" ? user : null;
+  const [leadName, setLeadName] = useState(me?.name ?? "");
   const [f, setF] = useState({ teamName: "", track: h.tracks[0] ?? "", contact: "", github: me?.github ?? "", portfolio: me?.portfolio ?? "", motivation: "", phone: "" });
   const [rows, setRows] = useState<TeamMemberInput[]>(() => Array.from({ length: Math.max(0, Math.min(h.teamMin, h.teamMax) - 1) }, () => ({ name: "", username: "" })));
   const [consent, setConsent] = useState(false);
@@ -807,7 +822,7 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const r = await reg.run(h.id, { ...f, members: rows, consent });
+    const r = await reg.run({ ...f, members: rows, consent }, leadName.trim());
     if (r) {
       setDone(true);
       toast(t("app.hack.toastRegistered"));
@@ -851,9 +866,13 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
         <span className="text-[13px] font-medium text-mist">{t("app.hack.membersCount", { n: filled, max: h.teamMax })}</span>
         <p className="text-[13px] text-mist">{t("app.team.formHint")}</p>
         <div className="flex gap-2">
-          <Input disabled value={`${me?.name ?? ""}${link?.username ? ` · @${link.username}` : ""}`} aria-label={t("app.hack.you")} />
+          <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+            <Input required value={leadName} onChange={(e) => setLeadName(e.target.value)} placeholder={t("app.team.namePh")} aria-label={t("app.team.yourName")} maxLength={80} />
+            <Input disabled value={link?.username ? `@${link.username}` : t("app.tg.noUsernameShort")} aria-label={t("app.team.yourUsername")} />
+          </div>
           <span className="w-11 shrink-0" aria-hidden />
         </div>
+        <span className="-mt-1 text-[12px] text-mist">{t("app.team.youHint")}</span>
         <MemberRows rows={rows} setRows={setRows} max={h.teamMax - 1} />
       </div>
       {h.registrationFields.github && (

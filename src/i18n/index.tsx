@@ -37,10 +37,8 @@ function detect(): Lang {
   } catch {
     /* ignore */
   }
-  const nav = (navigator.language || "en").toLowerCase();
-  if (nav.startsWith("uz")) return "uz";
-  if (nav.startsWith("ru")) return "ru";
-  return "en";
+  // Uzbek for everyone who has not picked a language yet; the switch in the header changes it
+  return "uz";
 }
 
 let current: Lang = detect();

@@ -10,12 +10,20 @@ import type { User } from "../api/types";
 import { go } from "../lib/router";
 import { t, useLang } from "../i18n";
 import { LangSwitch } from "../components/LangSwitch";
+import { CONNECT_LAUNCHED } from "../lib/access";
 
 export type TabDef = { key: string; k: string; label: string; icon: typeof Layers };
 
 /* labels are short on purpose: four of them share a 375px tab bar */
 
 export function tabsFor(user: User): TabDef[] {
+  // until Lumora Connect opens, the app is hackathons and the profile
+  if (!CONNECT_LAUNCHED) {
+    return [
+      { key: "hackathons", k: "common.nav.events", label: t("common.nav.events"), icon: Trophy },
+      { key: "profile", k: "common.nav.profile", label: t("common.nav.profile"), icon: UserIcon },
+    ];
+  }
   if (user.kind === "company") {
     return [
       { key: "swipe", k: "common.nav.swipe", label: t("common.nav.swipe"), icon: Layers },
@@ -33,6 +41,7 @@ export function tabsFor(user: User): TabDef[] {
 }
 
 export function defaultTab(user: User): string {
+  if (!CONNECT_LAUNCHED) return "hackathons";
   if (user.kind === "company" && user.status !== "approved") return "dashboard";
   return "swipe";
 }
@@ -89,6 +98,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
             >
               <Home size={19} />
             </button>
+            {CONNECT_LAUNCHED && (
             <button
               onClick={() => go("#/app/inbox")}
               aria-label={t("common.nav.inbox")}
@@ -96,6 +106,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
             >
               <MessageCircle size={19} />
             </button>
+            )}
             <NotificationBell />
             <LangSwitch className="hidden sm:inline-flex" />
             <LangSwitch compact className="sm:hidden" />
@@ -118,7 +129,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
       <main className={`mx-auto max-w-[1240px] px-5 pb-28 md:px-8 md:pb-16 ${user.kind === "company" && user.status !== "approved" ? "pt-32" : "pt-24"}`}>{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-        <div className="grid grid-cols-4">
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map((t) => {
             const on = t.key === tab;
             return (

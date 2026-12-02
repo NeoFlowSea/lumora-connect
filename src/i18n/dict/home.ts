@@ -119,6 +119,9 @@ export const home = {
     // [new] footer
     // pages
     "more": "Learn more", // [new]
+    "explore.about": "Who runs Lumora, the core team and the cities we have been to.",
+    "explore.hackathons": "How a round works, the next round, past rounds, winning projects and answers to common questions.",
+    "explore.contact": "Partnership, organizing a round in your city and the Lumora channels.",
     "about.kicker": "About Lumora", // [new]
     "about.teamLine": "The team that finds the cases and the halls, runs every round on the day, and records it for the channel.", // [site]
     "about.core": "Core team", // [site]
@@ -248,6 +251,9 @@ export const home = {
     "connect.cta": "Открыть Lumora Connect",
 
     "more": "Подробнее",
+    "explore.about": "Кто делает Lumora, команда и города, где мы уже были.",
+    "explore.hackathons": "Как проходит раунд, ближайший хакатон, прошлые раунды, проекты победителей и ответы на вопросы.",
+    "explore.contact": "Партнёрство, раунд в вашем городе и каналы Lumora.",
     "about.kicker": "О Lumora",
     "about.teamLine": "Команда, которая находит кейсы и площадки, проводит каждый этап на месте и снимает его для канала.",
     "about.core": "Основная команда",
@@ -377,6 +383,9 @@ export const home = {
     "connect.cta": "Lumora Connect'ni ochish",
 
     "more": "Batafsil",
+    "explore.about": "Lumora'ni kim qiladi, jamoa va biz bo'lgan shaharlar.",
+    "explore.hackathons": "Raund qanday o'tadi, eng yaqin xakaton, o'tgan raundlar, g'olib loyihalar va savollarga javoblar.",
+    "explore.contact": "Hamkorlik, shahringizda raund va Lumora kanallari.",
     "about.kicker": "Lumora haqida",
     "about.teamLine": "Keys va zallarni topadigan, har bir bosqichni joyida o'tkazadigan va kanal uchun yozib oladigan jamoa.",
     "about.core": "Asosiy jamoa",

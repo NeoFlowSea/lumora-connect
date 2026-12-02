@@ -109,10 +109,14 @@ export async function finishSocialSignIn(): Promise<void> {
   const s = p.signUp;
   if (s) {
     await supabase.rpc("choose_kind", { new_kind: s.type, org_kind: s.type === "company" ? s.orgKind : "company", consent: s.consent });
-    const patch: Record<string, unknown> = { city: s.city };
+    const patch: Record<string, unknown> = {};
     if (s.name.trim()) patch.name = s.name.trim();
-    if (s.type === "talent") Object.assign(patch, { cat: s.cat, region: s.city });
+    if (s.city) patch.city = s.city;
+    if (s.type === "talent") {
+      if (s.cat) patch.cat = s.cat;
+      if (s.city) patch.region = s.city;
+    }
     await supabase.rpc("update_me", { patch });
   }
-  window.location.hash = s ? "#/onboarding" : p.next;
+  window.location.hash = p.next;
 }

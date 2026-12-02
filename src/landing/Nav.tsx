@@ -7,6 +7,7 @@ import { LangSwitch } from "../components/LangSwitch";
 import { btn } from "../components/ui";
 import { go, useRoute } from "../lib/router";
 import { onAnchor, wrap } from "./parts";
+import { canSeeConnect } from "../lib/access";
 import { Stable } from "../i18n/Stable";
 
 /* Site header for the Lumora home, Lumora Connect and the public pages.
@@ -40,7 +41,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
     { k: "home.nav.connect", href: "#/connect", icon: Handshake, on: page === "connect" || page === "company" },
     { k: "home.tabs.jobs", href: "#/jobs", icon: Briefcase, on: page === "jobs" },
     { k: "home.nav.contact", href: "#/contacts", icon: Mail, on: page === "contacts" },
-  ];
+  ].filter((l) => l.href !== "#/jobs" || canSeeConnect(user));
 
   const signedIn = !!user;
   const main = signedIn

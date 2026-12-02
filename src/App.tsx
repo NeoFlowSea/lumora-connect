@@ -21,6 +21,8 @@ import { Onboarding } from "./onboarding/Onboarding";
 import { PublicFrame } from "./pages/PublicFrame";
 import { NotFound } from "./pages/NotFound";
 import { Legal } from "./pages/Legal";
+import { ComingSoon } from "./pages/ComingSoon";
+import { canSeeConnect } from "./lib/access";
 import { useReady, useSession } from "./api/hooks";
 import { go, legacyAnchor, useRoute } from "./lib/router";
 
@@ -65,7 +67,6 @@ export default function App() {
       if (!user) go(`#/login?next=${encodeURIComponent(window.location.hash)}`);
       else if ((section === "app" || section === "onboarding") && user.kind === "admin" && !(sub === "talent" && extra)) go("#/admin");
       else if (section === "admin" && user.kind !== "admin") go(`#/app/${defaultTab(user)}`);
-      else if (section === "app" && user.kind !== "admin" && !user.onboarded) go("#/onboarding");
       else if (section === "app" && sub && !tabsFor(user).some((t) => t.key === sub) && !APP_EXTRA.includes(sub)) go(`#/app/${defaultTab(user)}`);
       // the app's jobs and company pages are the public ones, shown inside the shell
       else if (section === "app" && sub === "jobs") go(extra ? `#/jobs/${extra}` : "#/jobs");
@@ -74,13 +75,17 @@ export default function App() {
     if ((section === "login" || section === "register") && user) {
       const next = query.next && query.next.startsWith("#/") ? query.next : null;
       if (user.kind === "admin") go(next ?? "#/admin");
-      else if (!user.onboarded) go("#/onboarding");
       else go(next ?? `#/app/${defaultTab(user)}`);
     }
   }, [ready, section, sub, extra, user, query.next]);
 
+  // Lumora Connect is not open yet: its pages say "coming soon" (src/lib/access.ts)
+  const connectPage = (section === "connect" && !sub) || section === "jobs" || (section === "company" && !!sub);
+
   let page;
-  if (!section) {
+  if (connectPage && !canSeeConnect(user)) {
+    page = <ComingSoon />;
+  } else if (!section) {
     page = <Home to={query.to} />;
   } else if (section === "connect" && !sub) {
     page = <Landing to={query.to} />;
@@ -129,7 +134,7 @@ export default function App() {
         </div>
       </PublicFrame>
     );
-  } else if (section === "app" && user && user.kind !== "admin" && user.onboarded) {
+  } else if (section === "app" && user && user.kind !== "admin") {
     const tab = sub ?? defaultTab(user);
     page = (
       <AppShell tab={tab === "talent" ? (user.kind === "company" ? "swipe" : "profile") : tab}>
