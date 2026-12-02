@@ -375,7 +375,7 @@ export function Swipe() {
               <button
                 onClick={() => topRef.current?.fly(1)}
                 disabled={!cards.length}
-                className="grid h-14 w-14 place-items-center rounded-full bg-accent text-paper transition-transform hover:scale-105 active:scale-95 disabled:opacity-40 md:h-16 md:w-16"
+                className="grid h-14 w-14 place-items-center rounded-full bg-accent text-on-accent transition-transform hover:scale-105 active:scale-95 disabled:opacity-40 md:h-16 md:w-16"
                 aria-label={t("jobs.swipe.likeLabel")}
                 title={t("jobs.swipe.likeKey")}
               >
@@ -440,7 +440,7 @@ export function Swipe() {
               initial={{ scale: 0.6 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 16 }}
-              className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent text-paper"
+              className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent text-on-accent"
             >
               <Handshake size={36} />
             </motion.div>

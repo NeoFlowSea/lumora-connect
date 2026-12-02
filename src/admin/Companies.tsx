@@ -147,7 +147,7 @@ function CompanyRow({ c }: { c: CompanyProfile }) {
           {c.demo && <Pill tone="line">{t("common.status.demo")}</Pill>}
         </div>
         <div className="truncate text-[12px] text-mist">{[kindLabel(c), c.industry, c.city].filter(Boolean).join(", ")}</div>
-        {c.status === "rejected" && c.statusNote && <div className="mt-0.5 break-words text-[12px] text-[#ffb3b3]">{t("admin.companies.rejectedNote", { note: c.statusNote })}</div>}
+        {c.status === "rejected" && c.statusNote && <div className="mt-0.5 break-words text-[12px] text-bad-ink">{t("admin.companies.rejectedNote", { note: c.statusNote })}</div>}
       </div>
       <Pill tone={tone}>{t(`common.status.${c.status}`)}</Pill>
       <button

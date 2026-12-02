@@ -118,7 +118,7 @@ function RequestCard({ u, onDecline }: { u: Person; onDecline: () => void }) {
       </dl>
 
       {missing.length > 0 ? (
-        <p className="mt-3 rounded-lg bg-bad/10 px-3 py-2 text-[13px] text-[#ffb3b3]">
+        <p className="mt-3 rounded-lg bg-bad/10 px-3 py-2 text-[13px] text-bad-ink">
           {t("admin.verify.missing", { list: missing.map((i) => t(`admin.check.${i.key}`)).join(", ") })}
         </p>
       ) : (

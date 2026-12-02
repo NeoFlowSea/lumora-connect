@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
 import { BadgeCheck, Briefcase, Building2, CalendarDays, ExternalLink, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
@@ -51,6 +52,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
             <span className="hidden rounded-md border border-line px-2 py-0.5 text-[12px] font-semibold text-mist xl:inline">
               {t(user.level === "super" ? "admin.level.super" : "admin.level.moderator")}
             </span>
+            <ThemeToggle />
             <LangSwitch className="hidden sm:inline-flex" />
             <NotificationBell />
             <a href="#/" className="hidden min-h-11 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold text-mist transition-colors hover:bg-tint hover:text-ink md:flex">
@@ -117,7 +119,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
 
 function CountBadge({ n }: { n: number }) {
   return (
-    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[12px] font-bold leading-none text-paper" aria-label={t("admin.shell.waiting", { n })}>
+    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[12px] font-bold leading-none text-on-accent" aria-label={t("admin.shell.waiting", { n })}>
       {n}
     </span>
   );

@@ -75,7 +75,7 @@ export function SaveBar({ show, pending, error, onSave, onDiscard }: { show: boo
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-medium text-ink">{t("profile.save.unsaved")}</p>
               {error && (
-                <p role="alert" className="text-[13px] text-[#ffb3b3]">
+                <p role="alert" className="text-[13px] text-bad-ink">
                   {error}
                 </p>
               )}
@@ -191,7 +191,7 @@ export function Tag({ tone = "line", children }: { tone?: "line" | "good" | "bad
   const cls = {
     line: "border border-line text-mist",
     good: "bg-good/15 text-good",
-    bad: "bg-bad/15 text-[#ffb3b3]",
+    bad: "bg-bad/15 text-bad-ink",
     tint: "bg-tint text-sky",
     accent: "bg-accent/15 text-accent",
   }[tone];

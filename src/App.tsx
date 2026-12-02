@@ -2,26 +2,29 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Splash } from "./components/Splash";
 import { ToastProvider } from "./components/ui";
 import { Loading } from "./components/form";
-import { Landing } from "./landing/Landing";
 import { Home } from "./landing/Home";
 import { AboutPage, ContactsPage, HackathonsPage } from "./landing/pages";
 import { PartnersPage } from "./landing/Partners";
 import { AppShell, defaultTab, tabsFor } from "./app/AppShell";
-import { Swipe } from "./app/Swipe";
-import { HackathonsTab } from "./app/HackathonsTab";
-import { ProfileTab } from "./app/ProfileTab";
-import { Dashboard } from "./app/Dashboard";
-import { Inbox } from "./app/Inbox";
-import { NotificationsPage } from "./app/Notifications";
-import { JobsBrowser } from "./app/JobsBrowser";
-import { JobPage } from "./app/JobPage";
-import { CompanyPage } from "./app/CompanyPage";
-import { TalentPage } from "./app/TalentPage";
-import { AuthScreen } from "./auth/AuthScreen";
-import { Onboarding } from "./onboarding/Onboarding";
 import { PublicFrame } from "./pages/PublicFrame";
 import { NotFound } from "./pages/NotFound";
-import { Legal } from "./pages/Legal";
+
+/* The Lumora site pages load with the first visit; everything else (Connect, the app, sign-in,
+   onboarding, legal pages) loads when it is opened, so the first visit downloads much less. */
+const Landing = lazy(() => import("./landing/Landing").then((m) => ({ default: m.Landing })));
+const Swipe = lazy(() => import("./app/Swipe").then((m) => ({ default: m.Swipe })));
+const HackathonsTab = lazy(() => import("./app/HackathonsTab").then((m) => ({ default: m.HackathonsTab })));
+const ProfileTab = lazy(() => import("./app/ProfileTab").then((m) => ({ default: m.ProfileTab })));
+const Dashboard = lazy(() => import("./app/Dashboard").then((m) => ({ default: m.Dashboard })));
+const Inbox = lazy(() => import("./app/Inbox").then((m) => ({ default: m.Inbox })));
+const NotificationsPage = lazy(() => import("./app/Notifications").then((m) => ({ default: m.NotificationsPage })));
+const JobsBrowser = lazy(() => import("./app/JobsBrowser").then((m) => ({ default: m.JobsBrowser })));
+const JobPage = lazy(() => import("./app/JobPage").then((m) => ({ default: m.JobPage })));
+const CompanyPage = lazy(() => import("./app/CompanyPage").then((m) => ({ default: m.CompanyPage })));
+const TalentPage = lazy(() => import("./app/TalentPage").then((m) => ({ default: m.TalentPage })));
+const AuthScreen = lazy(() => import("./auth/AuthScreen").then((m) => ({ default: m.AuthScreen })));
+const Onboarding = lazy(() => import("./onboarding/Onboarding").then((m) => ({ default: m.Onboarding })));
+const Legal = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Legal })));
 import { ComingSoon } from "./pages/ComingSoon";
 import { canSeeConnect } from "./lib/access";
 import { useReady, useSession } from "./api/hooks";
@@ -165,7 +168,7 @@ export default function App() {
 
   return (
     <ToastProvider>
-      {page}
+      <Suspense fallback={<div className="grid min-h-[100svh] place-items-center bg-paper"><Loading /></div>}>{page}</Suspense>
       {intro && <Splash onDone={() => setIntro(false)} />}
     </ToastProvider>
   );

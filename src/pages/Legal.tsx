@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 import { Info } from "lucide-react";
-import { locale, useLang } from "../i18n";
+import { locale, registerArea, useLang } from "../i18n";
+import { legal } from "../i18n/dict/legal";
+
+// the legal texts load with this page
+registerArea("legal", legal);
 
 /* Privacy policy and terms of use. Text lives in src/i18n/dict/legal.ts as
    "<kind>.<n>.h" (heading) and "<kind>.<n>.b" (body). In a body, a blank line

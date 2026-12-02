@@ -170,7 +170,7 @@ export function JobsBrowser() {
           />
           <button onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className={`${btn.ghost} px-4 md:hidden`}>
             <SlidersHorizontal size={16} /> {t("jobs.browser.filters")}
-            {active > 0 && <span className="rounded-md bg-accent px-1.5 text-[12px] font-semibold text-paper">{active}</span>}
+            {active > 0 && <span className="rounded-md bg-accent px-1.5 text-[12px] font-semibold text-on-accent">{active}</span>}
           </button>
         </div>
       </div>

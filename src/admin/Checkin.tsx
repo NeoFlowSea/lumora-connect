@@ -234,7 +234,7 @@ function TeamCard({ team, busy, run }: { team: DeskTeam; busy: boolean; run: (f:
                 checked={!!m.arrivedAt}
                 disabled={busy}
                 onChange={(e) => run(() => staff.arrive([m.id], e.target.checked))}
-                className="h-5 w-5 shrink-0 cursor-pointer accent-[#3d7bfa]"
+                className="h-5 w-5 shrink-0 cursor-pointer accent-blue"
               />
               <span className="min-w-0 break-words">
                 {m.name || `@${m.username}`}
@@ -305,7 +305,7 @@ function Pool({
             {pool.map((p) => (
               <li key={p.id}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px]">
-                  <input type="checkbox" checked={ids.includes(p.id)} onChange={() => toggle(p.id)} className="h-5 w-5 shrink-0 cursor-pointer accent-[#3d7bfa]" />
+                  <input type="checkbox" checked={ids.includes(p.id)} onChange={() => toggle(p.id)} className="h-5 w-5 shrink-0 cursor-pointer accent-blue" />
                   <span className="min-w-0 break-words">
                     {p.name || `@${p.username}`}
                     <span className="block text-[12px] text-mist">

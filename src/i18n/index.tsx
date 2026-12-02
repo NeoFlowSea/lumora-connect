@@ -5,8 +5,6 @@ import { auth } from "./dict/auth";
 import { profile } from "./dict/profile";
 import { jobs } from "./dict/jobs";
 import { app } from "./dict/app";
-import { admin } from "./dict/admin";
-import { legal } from "./dict/legal";
 import { api } from "./dict/api";
 import { home } from "./dict/home";
 
@@ -25,7 +23,12 @@ export const LANGS: { code: Lang; label: string; short: string }[] = [
 type Dict = Record<string, string>;
 type Area = { en: Dict; ru: Dict; uz: Dict };
 
-const areas: Record<string, Area> = { common, landing, home, auth, profile, jobs, app, admin, legal, api };
+const areas: Record<string, Area> = { common, landing, home, auth, profile, jobs, app, api };
+
+/** areas that load with their own screens (admin, legal) register themselves here */
+export function registerArea(name: string, area: Area) {
+  areas[name] = area;
+}
 
 const KEY = "lumora-lang";
 const listeners = new Set<() => void>();

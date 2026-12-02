@@ -167,7 +167,7 @@ function TalentView({ p }: { p: TalentProfile }) {
                   .reverse()
                   .map((b) => (
                     <li key={b.id} className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
-                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${b.place === 1 ? "bg-accent text-paper" : "bg-tint text-sky"}`}>
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${b.place === 1 ? "bg-accent text-on-accent" : "bg-tint text-sky"}`}>
                         <Trophy size={18} />
                       </span>
                       <div className="min-w-0">

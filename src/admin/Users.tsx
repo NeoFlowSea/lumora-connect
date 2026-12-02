@@ -298,7 +298,7 @@ function UserRow({ u, isSuper, isMe, onAward, onDelete }: { u: User; isSuper: bo
                           onClick={async () => {
                             if (await revoke.run(b.id)) toast(t("admin.users.revokedToast"));
                           }}
-                          className="min-h-11 px-1 text-[13px] font-semibold text-[#ffb3b3] hover:underline disabled:opacity-60 md:min-h-0"
+                          className="min-h-11 px-1 text-[13px] font-semibold text-bad-ink hover:underline disabled:opacity-60 md:min-h-0"
                         >
                           {t("admin.users.revoke")}
                         </button>
@@ -329,7 +329,7 @@ function UserRow({ u, isSuper, isMe, onAward, onDelete }: { u: User; isSuper: bo
               </button>
             )}
             {isSuper && !isMe && (
-              <button onClick={onDelete} className={`${rowBtn} border border-line text-[#ffb3b3] hover:border-bad`}>
+              <button onClick={onDelete} className={`${rowBtn} border border-line text-bad-ink hover:border-bad`}>
                 <Trash2 size={15} /> {t("admin.users.delete")}
               </button>
             )}

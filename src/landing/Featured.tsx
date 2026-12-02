@@ -58,7 +58,7 @@ function JobCard({ o }: { o: OpportunityWithCompany }) {
         </div>
         {o.demo && <SampleTag />}
       </div>
-      <h3 className="mt-4 line-clamp-2 text-[18px] leading-snug tracking-[-0.01em] group-hover:text-white">{o.title}</h3>
+      <h3 className="mt-4 line-clamp-2 text-[18px] leading-snug tracking-[-0.01em] group-hover:text-sky">{o.title}</h3>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-mist">
         <span className="inline-flex items-center gap-1">
           <MapPin size={13} /> {place}

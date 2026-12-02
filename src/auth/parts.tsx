@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { Fragment, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { ExternalLink, Eye, EyeOff, Inbox } from "lucide-react";
 import { api } from "../api";
@@ -24,6 +25,7 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
             <a href="#/" className="hidden text-[14px] font-medium text-mist hover:text-ink sm:inline">
               {t("common.nav.backToSite")}
             </a>
+            <ThemeToggle />
             <LangSwitch />
           </div>
         </header>
@@ -58,7 +60,7 @@ function SidePanel() {
     <aside className="sticky top-0 hidden h-[100svh] flex-col border-l border-line bg-surface lg:flex">
       <figure className="relative m-0 min-h-0 flex-1 overflow-hidden">
         <img src={photo("school21-group", 800)} alt={lumora.photos["school21-group"]} className="h-full w-full object-cover" />
-        <figcaption className="absolute bottom-0 left-0 right-0 bg-[#0b1d46]/85 px-8 py-3 text-[12px] text-mist">{t("auth.side.caption")}</figcaption>
+        <figcaption className="absolute bottom-0 left-0 right-0 bg-black/60 px-8 py-3 text-[12px] text-white/90">{t("auth.side.caption")}</figcaption>
       </figure>
       <div className="px-8 py-8 xl:px-10">
         <p className="max-w-[44ch] text-[20px] font-semibold leading-snug text-ink">{lumora.slogans.postcode[lang]}</p>
@@ -148,7 +150,7 @@ export function Consent({ checked, onChange }: { checked: boolean; onChange: (v:
   );
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-mist">
-      <input type="checkbox" required checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#3d7bfa]" />
+      <input type="checkbox" required checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-blue" />
       <span>{rich(t("auth.consent"), { terms: link("#/terms", t("auth.consentTerms")), privacy: link("#/privacy", t("auth.consentPrivacy")) })}</span>
     </label>
   );

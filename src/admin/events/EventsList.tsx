@@ -145,7 +145,7 @@ export function EventsList() {
                             del.setError(null);
                             setToDelete(h);
                           }}
-                          className={`${btn.sm} min-h-11 border border-bad/40 text-[#ffb3b3] hover:bg-bad/10 md:min-h-9`}
+                          className={`${btn.sm} min-h-11 border border-bad/40 text-bad-ink hover:bg-bad/10 md:min-h-9`}
                         >
                           <Trash2 size={13} /> {t("common.action.delete")}
                         </button>

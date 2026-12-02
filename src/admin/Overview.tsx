@@ -57,7 +57,7 @@ export function Overview() {
             onClick={() => go(w.href)}
             className={`flex min-w-0 items-center gap-4 rounded-xl border p-4 text-left transition-colors hover:border-sky md:p-5 ${w.n > 0 ? "border-accent/50 bg-surface" : "border-line bg-surface"}`}
           >
-            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${w.n > 0 ? "bg-accent text-paper" : "bg-tint text-sky"}`}>
+            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${w.n > 0 ? "bg-accent text-on-accent" : "bg-tint text-sky"}`}>
               <w.icon size={20} />
             </span>
             <span className="min-w-0 flex-1">

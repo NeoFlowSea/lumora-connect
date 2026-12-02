@@ -26,7 +26,7 @@ const stateCls: Record<OpenState, string> = {
   open: "bg-good/15 text-good",
   closed: "border border-line text-mist",
   expired: "border border-line text-mist",
-  hidden: "bg-bad/15 text-[#ffb3b3]",
+  hidden: "bg-bad/15 text-bad-ink",
 };
 
 function CompanyDashboard({ company }: { company: CompanyProfile }) {
@@ -136,14 +136,14 @@ function CompanyDashboard({ company }: { company: CompanyProfile }) {
                       <Dots className="mt-1 text-[13px] text-mist" parts={[cityLabel(o.city), salaryText(o), o.deadline ? t("jobs.dash.until", { date: dateText(o.deadline) }) : null]} />
                     </div>
                     {o.hidden && (
-                      <div className="flex items-start gap-2 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-[13px] text-[#ffb3b3]">
+                      <div className="flex items-start gap-2 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-[13px] text-bad-ink">
                         <EyeOff size={14} className="mt-0.5 shrink-0" />
                         <span>{o.hiddenReason ? t("jobs.dash.hiddenReason", { reason: o.hiddenReason }) : t("jobs.dash.hidden")}</span>
                       </div>
                     )}
                     <button onClick={() => review(o.id)} disabled={!n} className="inline-flex min-h-11 items-center gap-2 self-start text-[14px] font-semibold text-sky disabled:text-mist">
                       <Users size={15} /> {tp("jobs.fact.applicantsN", n)}
-                      {fresh > 0 && <span className="rounded-md bg-accent px-1.5 text-[12px] font-semibold text-paper">{t("jobs.dash.newN", { n: fresh })}</span>}
+                      {fresh > 0 && <span className="rounded-md bg-accent px-1.5 text-[12px] font-semibold text-on-accent">{t("jobs.dash.newN", { n: fresh })}</span>}
                     </button>
                     <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
                       <button onClick={() => setEditing(o)} className={`${btn.sm} min-h-11 border border-line hover:bg-tint`}>
@@ -155,7 +155,7 @@ function CompanyDashboard({ company }: { company: CompanyProfile }) {
                       <a href={`#/jobs/${o.id}`} className={`${btn.sm} min-h-11 border border-line hover:bg-tint`}>
                         <Eye size={14} /> {t("jobs.dash.view")}
                       </a>
-                      <button onClick={() => setRemoving(o)} aria-label={t("common.action.delete")} className={`${btn.sm} ml-auto min-h-11 min-w-11 border border-line text-[#ffb3b3] hover:bg-bad/10`}>
+                      <button onClick={() => setRemoving(o)} aria-label={t("common.action.delete")} className={`${btn.sm} ml-auto min-h-11 min-w-11 border border-line text-bad-ink hover:bg-bad/10`}>
                         <Trash2 size={14} />
                       </button>
                     </div>
@@ -235,7 +235,7 @@ function StatusCard({ company }: { company: CompanyProfile }) {
   return (
     <Card className={`grid gap-5 ${pending ? "border-accent/40" : "border-bad/40"}`}>
       <div className="flex items-start gap-4">
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${pending ? "bg-accent/15 text-accent" : "bg-bad/15 text-[#ffb3b3]"}`}>
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${pending ? "bg-accent/15 text-accent" : "bg-bad/15 text-bad-ink"}`}>
           {pending ? <Clock size={22} /> : <XCircle size={22} />}
         </span>
         <div className="min-w-0">
@@ -287,7 +287,7 @@ function RemoveModal({ posting, onClose }: { posting: OpportunityWithCompany | n
       {posting && (
         <div className="grid gap-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-bad/15 text-[#ffb3b3]">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-bad/15 text-bad-ink">
               <AlertTriangle size={18} />
             </span>
             <h2 className="text-[22px]">{t("jobs.dash.removeTitle")}</h2>

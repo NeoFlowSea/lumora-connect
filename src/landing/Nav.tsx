@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Building2, Handshake, House, Info, Mail, Menu, Trophy, X } from "lucide-react";
 import { useLang } from "../i18n";
@@ -73,6 +74,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle className="hidden md:grid" />
           <LangSwitch className="hidden xl:inline-flex" />
           {!signedIn && (
             <button onClick={onOpenApp} className="hidden min-h-11 rounded-lg px-3 text-[15px] font-semibold text-ink transition-colors hover:bg-tint xl:block">
@@ -106,6 +108,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
             ))}
           </nav>
           <div className={`${wrap} flex flex-wrap items-center justify-between gap-3 border-t border-line py-4`}>
+            <ThemeToggle />
             <LangSwitch />
             <div className="flex flex-wrap gap-2">
               {!signedIn && (

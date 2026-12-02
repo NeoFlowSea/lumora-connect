@@ -165,7 +165,7 @@ function ApplicantCard({ a, onChange }: { a: ApplicationWithTalent; onChange: (t
           </button>
         )}
         {a.status !== "rejected" && (
-          <button onClick={() => onChange("rejected")} className={`${btn.sm} min-h-11 border border-line text-[#ffb3b3] hover:bg-bad/10`}>
+          <button onClick={() => onChange("rejected")} className={`${btn.sm} min-h-11 border border-line text-bad-ink hover:bg-bad/10`}>
             {t("jobs.dash.reject")}
           </button>
         )}

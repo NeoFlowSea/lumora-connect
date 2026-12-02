@@ -241,7 +241,7 @@ function Conversation({ match, meId }: { match: MatchRow; meId: string }) {
             onClick={submit}
             disabled={!text.trim() || send.pending}
             aria-label={t("app.inbox.send")}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-accent text-paper transition-colors hover:bg-accent-deep disabled:opacity-50"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-accent text-on-accent transition-colors hover:bg-accent-deep disabled:opacity-50"
           >
             {send.pending ? <Spinner /> : <Send size={17} />}
           </button>

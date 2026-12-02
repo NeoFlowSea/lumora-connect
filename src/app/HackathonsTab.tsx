@@ -400,7 +400,7 @@ function Podium({ names }: { names: string[] }) {
     <ol className="grid gap-1.5">
       {names.map((n, i) => (
         <li key={n + i} className="flex min-w-0 items-center gap-2.5 text-[14px]">
-          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-[12px] font-semibold ${i === 0 ? "bg-accent text-paper" : "bg-tint text-sky"}`}>{i + 1}</span>
+          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-[12px] font-semibold ${i === 0 ? "bg-accent text-on-accent" : "bg-tint text-sky"}`}>{i + 1}</span>
           <span className="min-w-0 break-words">{n}</span>
         </li>
       ))}
@@ -487,7 +487,7 @@ function AwardList({ awards }: { awards: Award[] }) {
     <ul className="grid gap-2">
       {awards.map(({ b, who }) => (
         <li key={b.id} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-paper/50 px-3 py-2.5">
-          <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold ${b.place === 1 ? "bg-accent text-paper" : "bg-tint text-sky"}`}>
+          <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold ${b.place === 1 ? "bg-accent text-on-accent" : "bg-tint text-sky"}`}>
             <Trophy size={12} /> {placeTitle(b.title)}
           </span>
           <span className="min-w-0 flex-1 break-words text-[14px] font-semibold">{b.teamName}</span>
@@ -916,7 +916,7 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
         </div>
       )}
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-mist">
-        <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#3d7bfa]" />
+        <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-blue" />
         <span>{t("app.team.consent")}</span>
       </label>
       <ErrorNote>{reg.error}</ErrorNote>
@@ -1071,7 +1071,7 @@ function TeamPanel({ team, h, canCancel, onCancel }: { team: TeamRegistration; h
                 checked={!!team.mergeOk}
                 disabled={merge.pending}
                 onChange={(e) => merge.run(e.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#3d7bfa]"
+                className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-blue"
               />
               <span>{t("app.team.mergeOk", { min })}</span>
             </label>

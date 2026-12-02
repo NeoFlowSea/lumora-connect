@@ -129,7 +129,7 @@ export function VerificationCard({ user, check, dirty }: { user: TalentProfile |
         <div className="mt-3 grid gap-4">
           <p className="text-[14px] text-mist">{t(`profile.verify.why.${user.kind}`)}</p>
           {v.note && (
-            <p className="rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-[13px] text-[#ffb3b3]">{t("profile.verify.declined", { note: v.note })}</p>
+            <p className="rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-[13px] text-bad-ink">{t("profile.verify.declined", { note: v.note })}</p>
           )}
           {!check.ready ? (
             <p className="rounded-lg bg-paper/50 px-3 py-2.5 text-[14px] text-mist">{t("profile.verify.notReady", { n: missing })}</p>
@@ -139,7 +139,7 @@ export function VerificationCard({ user, check, dirty }: { user: TalentProfile |
                 <legend className="mb-1.5 text-[13px] font-medium text-mist">{t("profile.verify.choose")}</legend>
                 {proofs.map((p) => (
                   <label key={p} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${proof === p ? "border-sky bg-tint" : "border-line hover:border-sky"}`}>
-                    <input type="radio" name="proof" value={p} checked={proof === p} onChange={() => setProof(p)} className="mt-1 h-4 w-4 shrink-0 accent-[#3d7bfa]" />
+                    <input type="radio" name="proof" value={p} checked={proof === p} onChange={() => setProof(p)} className="mt-1 h-4 w-4 shrink-0 accent-blue" />
                     <span className="min-w-0">
                       <span className="block text-[14px] font-semibold text-ink">{t(`profile.proof.${p}`)}</span>
                       <span className="block text-[13px] text-mist">{t(`profile.proof.${p}Text`)}</span>

@@ -1,14 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="uz" data-palette="lumora" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lumora Connect</title>
-    <meta name="description" content="Lumora Connect links hackathon winners and young tech talent in Uzbekistan with companies offering internships, programs and jobs." />
-    <meta name="theme-color" content="#0f2557" />
-    <meta property="og:title" content="Lumora Connect" />
-    <meta property="og:description" content="Internships, programs and jobs for students who solve real tech cases at Lumora competitions across Uzbekistan." />
-    <meta property="og:image" content="./photos/school21-group-1600.webp" />
+    <title>Lumora — IT case-musobaqalar</title>
+    <meta name="description" content="Butun O'zbekiston bo'ylab bir kunlik IT case-musobaqalar: jamoa tuzing, bir kunda MVP yarating va hakamlarga namoyish qiling. Однодневные IT case-соревнования по всему Узбекистану." />
+    <meta name="theme-color" content="#f5f7fc" />
+    <script>
+      /* light or dark before the page draws (src/theme/theme.ts keeps it in step) */
+      try { if (localStorage.getItem("lumora-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+    </script>
+    <!-- link previews (Telegram, Instagram, LinkedIn): the image needs a full address -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lumora" />
+    <meta property="og:url" content="https://neoflowsea.github.io/lumora-connect/" />
+    <meta property="og:title" content="Lumora — IT case-musobaqalar O'zbekiston bo'ylab" />
+    <meta property="og:description" content="Jamoa tuzing, bir kunda MVP yarating va hakamlarga namoyish qiling. 50+ musobaqa, 2 700+ talaba, 14 hudud." />
+    <meta property="og:image" content="https://neoflowsea.github.io/lumora-connect/photos/school21-group-1600.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:alt" content="Lumora round at School 21, Tashkent" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   </head>
   <body>

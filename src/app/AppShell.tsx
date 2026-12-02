@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Stable } from "../i18n/Stable";
@@ -108,6 +109,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
             </button>
             )}
             <NotificationBell />
+            <ThemeToggle />
             <LangSwitch className="hidden sm:inline-flex" />
             <LangSwitch compact className="sm:hidden" />
             <span className="ml-1 hidden max-w-[160px] truncate rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-mist lg:block" title={user.email}>

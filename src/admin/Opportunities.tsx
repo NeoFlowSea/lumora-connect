@@ -66,7 +66,7 @@ function OpportunityRow({
             <Pill tone="line">{t(`admin.opps.type.${o.type.replace(" ", "")}`)}</Pill>
             {o.demo && <Pill tone="line">{t("common.status.demo")}</Pill>}
             {o.hidden && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-bad/15 px-2 py-0.5 text-[12px] font-semibold text-[#ffb3b3]">
+              <span className="inline-flex items-center gap-1 rounded-md bg-bad/15 px-2 py-0.5 text-[12px] font-semibold text-bad-ink">
                 <EyeOff size={12} /> {t("admin.opps.hidden")}
               </span>
             )}
@@ -81,7 +81,7 @@ function OpportunityRow({
             <a href={`#/jobs/${o.id}`} className="text-sky hover:underline">{t("admin.opps.view")}</a>
           </div>
           {o.hidden && o.hiddenReason && (
-            <p className="mt-2 break-words rounded-lg bg-bad/10 px-3 py-2 text-[13px] text-[#ffb3b3]">{t("admin.opps.reasonShown", { reason: o.hiddenReason })}</p>
+            <p className="mt-2 break-words rounded-lg bg-bad/10 px-3 py-2 text-[13px] text-bad-ink">{t("admin.opps.reasonShown", { reason: o.hiddenReason })}</p>
           )}
           <p className="mt-2 line-clamp-2 max-w-[80ch] text-[13px] text-mist">{o.desc}</p>
         </div>
@@ -102,7 +102,7 @@ function OpportunityRow({
             </button>
           )}
           {isSuper && (
-            <button onClick={onDelete} className={`${btn.sm} min-h-11 border border-line text-[#ffb3b3] hover:border-bad md:min-h-9`}>
+            <button onClick={onDelete} className={`${btn.sm} min-h-11 border border-line text-bad-ink hover:border-bad md:min-h-9`}>
               <Trash2 size={15} /> {t("common.action.delete")}
             </button>
           )}

@@ -55,13 +55,13 @@ function NextRound() {
       </span>
       <h3 className="mt-4 text-[clamp(32px,4.4vw,54px)] font-bold leading-[1.05] tracking-[-0.03em]">Lumora × {r.partner}</h3>
       <div className="mt-5 flex flex-wrap gap-2.5 text-[16px] font-medium md:text-[17px]">
-        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/5 px-3.5">
+        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
           <CalendarDays size={18} aria-hidden className="text-sky" /> {date}
         </span>
-        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/5 px-3.5">
+        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
           <MapPin size={18} aria-hidden className="text-sky" /> {r.venue}, <Stable k={`home.city.${r.city}`} />
         </span>
-        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/5 px-3.5">
+        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
           <Users size={18} aria-hidden className="text-sky" /> <Stable k="landing.next.team" vars={{ min: r.teamMin, max: r.teamMax }} />
         </span>
       </div>

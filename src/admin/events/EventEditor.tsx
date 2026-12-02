@@ -265,7 +265,7 @@ export function EventEditor({ id }: { id?: string }) {
               {podium.length === 0 && <p className="text-[13px] text-mist">{t("admin.editor.podiumEmpty")}</p>}
               {podium.map((name, i) => (
                 <div key={i} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2 sm:grid-cols-[44px_minmax(0,1fr)_auto]">
-                  <span className={`grid h-11 place-items-center rounded-lg text-[13px] font-semibold ${i === 0 ? "bg-accent text-paper" : "bg-tint text-sky"}`}>{i + 1}</span>
+                  <span className={`grid h-11 place-items-center rounded-lg text-[13px] font-semibold ${i === 0 ? "bg-accent text-on-accent" : "bg-tint text-sky"}`}>{i + 1}</span>
                   <Input aria-label={t("admin.editor.podiumPlace", { n: i + 1 })} value={name} placeholder={t("admin.editor.teamNamePh")} onChange={(e) => set("podium", podium.map((x, j) => (j === i ? e.target.value : x)))} />
                   <div className="col-span-2 flex gap-2 sm:col-span-1">
                     <button type="button" aria-label={t("admin.editor.moveUp")} disabled={i === 0} onClick={() => set("podium", move(podium, i, -1))} className={iconBtn}>

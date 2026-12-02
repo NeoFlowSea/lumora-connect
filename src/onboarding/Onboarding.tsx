@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { api, completeness } from "../api";
 import { useAction, useSession } from "../api/hooks";
@@ -60,6 +61,7 @@ export function Onboarding() {
         <div className="mx-auto flex h-16 max-w-[760px] items-center justify-between gap-3 px-4 sm:px-6">
           <Wordmark size={28} />
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
             <LangSwitch />
           </div>
         </div>

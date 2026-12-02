@@ -38,7 +38,7 @@ export function JobCard({
       {showCompany && <Avatar name={o.company.name} src={o.company.logo} size={44} shape="square" />}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 text-[16px] font-semibold leading-snug group-hover:text-white">{o.title}</h3>
+          <h3 className="line-clamp-2 text-[16px] font-semibold leading-snug group-hover:text-sky">{o.title}</h3>
           {status ? <AppStatusPill status={status} /> : <span className="shrink-0 rounded-md border border-line px-2 py-0.5 text-[12px] text-mist">{typeLabel(o.type)}</span>}
         </div>
         {showCompany && (

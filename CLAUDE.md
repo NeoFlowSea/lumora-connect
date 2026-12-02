@@ -9,7 +9,7 @@ Lumora Connect is the talent network of Lumora IT case competitions in Uzbekista
 
 ## Structure
 - Intro splash (`src/components/Splash.tsx`): blue screen with the white shield, then strips wipe right. Shown once per visit; timers sit in a ref with a hard stop.
-- Lumora pages `#/about`, `#/hackathons`, `#/contacts` (`src/landing/pages.tsx`), each a full version of a home section. Core team photos in `public/photos/team`.
+- Lumora pages `#/about`, `#/hackathons`, `#/partners` (for sponsors, `src/landing/Partners.tsx`), `#/contacts` (`src/landing/pages.tsx`), each a full version of a home section. Core team photos in `public/photos/team`.
 - Lumora home `#/` (`src/landing/Home.tsx`): about Lumora as an organisation, short version of each page. Hero, numbers and partners, about, how a case competition works, winning projects, next hackathon and past rounds, Lumora Connect, FAQ, contacts. Texts in the `home` dictionary area.
 - Lumora Connect landing `#/connect` (`src/landing/Landing.tsx`): dual-door hero with a calm card deck and job search, real numbers and partners, featured jobs, how it works, real winning projects, next hackathon (the only glitch heading), slogans, FAQ, final CTA.
 - Both pages sit in `src/landing/SitePage.tsx` (background, header, footer, phone tab bar `SiteTabs.tsx`). Section links are `#/?to=<id>` and `#/connect?to=<id>` (`sectionLink()` in `src/lib/router.ts`); old anchors like `#talent` are redirected to the Connect page.
@@ -32,9 +32,9 @@ Uzbek (Latin), Russian and English. `src/i18n/index.tsx` has `t("area.key", vars
 Vite + React 18 + TypeScript, Tailwind v4 (`@import "tailwindcss"` in `src/index.css`, tokens in `@theme`), Framer Motion, Lenis, lucide-react, self-hosted fonts via @fontsource. `base: "./"` in vite.config so the build works on GitHub Pages. Deploy workflow in `.github/workflows/deploy.yml`: every push to `main` publishes the site root.
 
 ## Design rules
-- Palette 60/30/10: navy `#0F2557` page background (60), blue `#3D7BFA` sections, cards, icons (30), orange `#FF8A3D` (hover `#F2752B`) only for the one main action per screen, active tab, key numbers (10). Exception the owner asked for: the hackathon Register buttons are dark green `#15803D` (hover `#166534`, token `go`) with white text. Tokens live in `@theme` in `src/index.css`; text is `ink` `#F4F7FF` and `mist` `#A9B7D8`.
-- Logo: white shield with a `#3D7BFA` mark on a `#3D7BFA` rounded tile, exactly like `Logo.jpg` (traced paths live in `src/components/Logo.tsx`).
-- Fonts: Onest for all text and headings (`font-display`, `font-body`). Rubik Glitch (`font-glitch`) only on the landing "Next Lumora hackathon" heading. Press Start 2P (`font-pixel`) only for countdown digits. Heading base styles sit in `@layer base` so these utilities win.
+- Palette (since 3 Dec 2026): from the logo. Light is the default: page `paper` #F5F7FC, cards `surface` white, the logo blue #1E4FA3 for the main action (`accent`, text `on-accent`), strong bands (`blue-deep`) and links (`sky`); text `ink` #0F1B33 and `mist` #56627C. Dark mode is a viewer switch (sun/moon in every header). Hackathon Register buttons stay dark green `go` #15803D. Values: `@theme` in `src/index.css` (light) and `src/theme/palettes.css` (dark, and `classic` = the navy design before Dec 2026, also kept as git tag `design-navy-2026-12`). To switch the whole site back to navy set `PALETTE` in `src/theme/theme.ts`. Use tokens only: no hex colours or `text-white`/`bg-white` in components, except white text on blue or green fills and photo captions.
+- Logo: white shield with the logo-blue mark (`--color-logo`) on a blue rounded tile, like `Logo.jpg` (traced paths live in `src/components/Logo.tsx`).
+- Fonts: Onest for all text and headings (`font-display`, `font-body`). Press Start 2P (`font-pixel`) only for countdown digits. (Rubik Glitch is no longer loaded.) Heading base styles sit in `@layer base` so these utilities win.
 - No glow shadows, blurred blobs, dotted grids or gradient text. Radius scale: controls `rounded-lg`, cards `rounded-xl`, modals `rounded-2xl`, tags `rounded-md`, avatars `rounded-full`.
 - Sentence case, no all-caps labels, no arrows in button text. Text at least 12px, tap targets at least 44px on phones.
 - Respect `prefers-reduced-motion`. Keep everything usable at 375px with no horizontal scroll (bottom tab bar on phones).

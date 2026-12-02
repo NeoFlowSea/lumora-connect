@@ -15,7 +15,7 @@ const linkCls = "font-semibold text-sky underline-offset-4 hover:text-ink hover:
 
 function Notice({ tone, title, children }: { tone: "good" | "bad" | "info"; title: string; children?: ReactNode }) {
   const Icon = tone === "good" ? CheckCircle2 : tone === "bad" ? TriangleAlert : MailCheck;
-  const color = tone === "good" ? "text-good" : tone === "bad" ? "text-[#ffb3b3]" : "text-sky";
+  const color = tone === "good" ? "text-good" : tone === "bad" ? "text-bad-ink" : "text-sky";
   return (
     <div className="rounded-xl border border-line bg-surface p-5" role={tone === "bad" ? "alert" : "status"}>
       <div className="flex items-start gap-3">

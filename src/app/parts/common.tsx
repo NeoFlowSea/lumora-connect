@@ -65,7 +65,7 @@ export function Avatar({
       />
     );
   }
-  const fixed = tone ? { blue: "bg-blue text-white", accent: "bg-accent text-paper", paper: "bg-paper text-sky ring-1 ring-line" }[tone] : "";
+  const fixed = tone ? { blue: "bg-blue text-white", accent: "bg-accent text-on-accent", paper: "bg-paper text-sky ring-1 ring-line" }[tone] : "";
   const auto = tone ? undefined : TONES[hash(name) % TONES.length];
   return (
     <span
@@ -103,7 +103,7 @@ const appStatusCls: Record<ApplicationStatus, string> = {
   pending: "border border-line text-mist",
   shortlisted: "bg-tint text-sky",
   accepted: "bg-good/15 text-good",
-  rejected: "bg-bad/15 text-[#ffb3b3]",
+  rejected: "bg-bad/15 text-bad-ink",
 };
 
 export function AppStatusPill({ status }: { status: ApplicationStatus }) {

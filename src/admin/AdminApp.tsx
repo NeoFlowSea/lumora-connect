@@ -11,7 +11,11 @@ import { EventsList } from "./events/EventsList";
 import { EventEditor } from "./events/EventEditor";
 import { EventTeams } from "./events/EventTeams";
 import { Checkin } from "./Checkin";
-import { useLang } from "../i18n";
+import { registerArea, useLang } from "../i18n";
+import { admin as adminTexts } from "../i18n/dict/admin";
+
+// admin texts load with the admin screens, not with the public site
+registerArea("admin", adminTexts);
 
 /* Admin area for #/admin/<section>. path is the hash path after "admin". */
 export function AdminApp({ path }: { path: string[] }) {

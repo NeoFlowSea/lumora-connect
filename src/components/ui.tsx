@@ -49,10 +49,10 @@ export function Highlight({ children, delay = 0.2 }: { children: ReactNode; dela
 export const btn = {
   /* orange: only the one main action on a screen */
   primary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-[15px] font-semibold text-paper transition-colors hover:bg-accent-deep active:translate-y-px",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-[15px] font-semibold text-on-accent transition-colors hover:bg-accent-deep active:translate-y-px",
   /* blue: secondary actions */
   secondary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#3470ea] active:translate-y-px",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-blue-deep active:translate-y-px",
   ghost:
     "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-transparent px-5 py-2.5 text-[15px] font-semibold text-ink transition-colors hover:border-sky hover:bg-tint",
   sm: "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold",

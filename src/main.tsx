@@ -6,9 +6,11 @@ import "@fontsource/onest/400.css";
 import "@fontsource/onest/500.css";
 import "@fontsource/onest/600.css";
 import "@fontsource/onest/700.css";
-import "@fontsource/rubik-glitch/400.css";
 import "@fontsource/press-start-2p/400.css";
 import "./index.css";
+import { applyTheme } from "./theme/theme";
+
+applyTheme();
 
 // Load every script of the fonts up front. Otherwise the Cyrillic files arrive only when someone
 // switches to Russian, and for a moment the text shows in a fallback font with different widths.

@@ -238,7 +238,7 @@ function TypeCard({ icon, title, text, onClick }: { icon: ReactNode; title: stri
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-start gap-4 rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-sky hover:bg-[#1a3a7d]"
+      className="flex w-full items-start gap-4 rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-sky hover:bg-tint-2"
     >
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-blue text-white">{icon}</span>
       <span className="min-w-0">

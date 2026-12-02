@@ -12,7 +12,7 @@ export function Shield({ size = 28, mono }: { size?: number; mono?: string }) {
   return (
     <svg viewBox="154 145 322 392" width={size} height={size * 1.217} aria-hidden="true">
       {/* silhouette underneath gives the mark its color; the traced white area sits on top */}
-      {!mono && <path d={SHIELD} fill="#3d7bfa" />}
+      {!mono && <path d={SHIELD} fill="var(--color-logo)" />}
       <path d={MARK} fill={mono ?? "#ffffff"} fillRule="evenodd" />
     </svg>
   );

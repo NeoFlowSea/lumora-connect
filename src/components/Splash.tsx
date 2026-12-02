@@ -68,7 +68,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
             left: `calc(${(100 / STRIPS) * i}% - 2px)`,
             width: `calc(${100 / STRIPS}% + 4px)`,
             transformOrigin: "bottom left",
-            boxShadow: "0 0 0 1px #3d7bfa",
+            boxShadow: "0 0 0 1px var(--color-logo)",
           }}
           initial={{ x: 0, skewX: 0 }}
           animate={wiping ? { x: "120vw", skewX: -18 } : { x: 0, skewX: 0 }}

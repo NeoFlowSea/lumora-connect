@@ -1,0 +1,59 @@
+/* Palettes of the site.
+   The page carries <html data-palette="lumora|classic" data-theme="light|dark"> (src/theme/theme.ts).
+   - "lumora" light: the default, its values are the @theme block in src/index.css (logo blue and white).
+   - "lumora" dark: the block below; viewers switch with the sun/moon button in the header.
+   - "classic": the navy design used until December 2026 (dark only). Also kept whole as the git tag
+     design-navy-2026-12.
+   To change colours, edit the values; to add a palette, copy a block, rename it, and list it in
+   src/theme/theme.ts. Every colour in the code goes through these tokens. */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0b1730;
+  --color-cloud: #081226;
+  --color-surface: #12244a;
+  --color-blue: #3b6fd6;
+  --color-blue-deep: #2a56b0;
+  --color-sky: #a3c0ff;
+  --color-sky-soft: #3b6fd6;
+  --color-tint: rgba(59, 111, 214, 0.16);
+  --color-tint-2: rgba(59, 111, 214, 0.3);
+  --color-accent: #3366cc;
+  --color-accent-deep: #2a56b0;
+  --color-on-accent: #ffffff;
+  --color-ink: #eef3fc;
+  --color-mist: #a6b3cf;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-good: #5dd08f;
+  --color-bad: #ff6b6b;
+  --color-bad-ink: #ffb3b3;
+  --color-glow: rgba(110, 155, 245, 0.55);
+  --color-spot: rgba(59, 111, 214, 0.22);
+  --color-logo: #3b6fd6;
+}
+
+/* the navy design (until December 2026): orange actions on navy */
+:root[data-palette="classic"] {
+  color-scheme: dark;
+  --color-paper: #0f2557;
+  --color-cloud: #0c1f4b;
+  --color-surface: #16326e;
+  --color-blue: #3d7bfa;
+  --color-blue-deep: #2f67e0;
+  --color-sky: #8db0ff;
+  --color-sky-soft: #3d7bfa;
+  --color-tint: rgba(61, 123, 250, 0.16);
+  --color-tint-2: rgba(61, 123, 250, 0.3);
+  --color-accent: #ff8a3d;
+  --color-accent-deep: #f2752b;
+  --color-on-accent: #0f2557;
+  --color-ink: #f4f7ff;
+  --color-mist: #a9b7d8;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-good: #5dd08f;
+  --color-bad: #ff6b6b;
+  --color-bad-ink: #ffb3b3;
+  --color-glow: rgba(255, 138, 61, 0.55);
+  --color-spot: rgba(61, 123, 250, 0.22);
+  --color-logo: #3d7bfa;
+}

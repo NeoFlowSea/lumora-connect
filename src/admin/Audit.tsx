@@ -19,7 +19,7 @@ export function actionLabel(action: string): string {
 export function ActionPill({ action }: { action: string }) {
   const danger = /delete|reject|hide|revoke|unverify|decline/.test(action);
   const good = /approve|verify|award|restore|create/.test(action) && !danger;
-  const cls = danger ? "bg-bad/15 text-[#ffb3b3]" : good ? "bg-good/15 text-good" : "bg-tint text-sky";
+  const cls = danger ? "bg-bad/15 text-bad-ink" : good ? "bg-good/15 text-good" : "bg-tint text-sky";
   return <span className={`inline-flex shrink-0 rounded-md px-2 py-0.5 text-[12px] font-semibold ${cls}`}>{actionLabel(action)}</span>;
 }
 

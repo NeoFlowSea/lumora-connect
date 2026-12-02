@@ -34,7 +34,7 @@ export function Hero() {
           <p className="mt-5 max-w-[68ch] text-[17px] leading-relaxed text-mist md:text-[18px]"><Stable k="landing.hero.text" /></p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:max-w-[560px]">
-            <a href="#/register?type=talent" className="group flex min-h-16 flex-col justify-center rounded-lg bg-accent px-5 py-3 text-paper transition-colors hover:bg-accent-deep">
+            <a href="#/register?type=talent" className="group flex min-h-16 flex-col justify-center rounded-lg bg-accent px-5 py-3 text-on-accent transition-colors hover:bg-accent-deep">
               <span className="text-[17px] font-semibold"><Stable k="landing.hero.student" /></span>
               <span className="text-[13px] text-paper/75"><Stable k="landing.hero.studentSub" /></span>
             </a>

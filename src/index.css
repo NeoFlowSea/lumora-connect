@@ -1,25 +1,32 @@
 @import "tailwindcss";
+@import "./theme/palettes.css";
 
 @theme {
-  /* 60 / 30 / 10: navy dominant, blue secondary, orange accent */
-  --color-paper: #0f2557; /* 60: page background */
-  --color-cloud: #0c1f4b; /* alternate section background */
-  --color-surface: #16326e; /* cards and panels */
-  --color-blue: #3d7bfa; /* 30: secondary fills */
-  --color-blue-deep: #2f67e0;
-  --color-sky: #8db0ff; /* blue for text on navy */
-  --color-sky-soft: #3d7bfa;
-  --color-tint: rgba(61, 123, 250, 0.16);
-  --color-tint-2: rgba(61, 123, 250, 0.3);
-  --color-accent: #ff8a3d; /* 10: calls to action and highlights */
-  --color-accent-deep: #f2752b;
+  /* Lumora light, the default: white and light blue-grey pages, the logo's blue for brand and actions.
+     Dark mode and the old navy design redefine these in src/theme/palettes.css. */
+  --color-paper: #f5f7fc; /* page background */
+  --color-cloud: #eaf0fa; /* alternate section background, footer */
+  --color-surface: #ffffff; /* cards and panels */
+  --color-blue: #2a5dc1; /* secondary fills, icons */
+  --color-blue-deep: #1e4fa3; /* the logo blue: strong bands like the next hackathon */
+  --color-sky: #1e4fa3; /* blue text and links (7:1 on white) */
+  --color-sky-soft: #4a78d0;
+  --color-tint: rgba(30, 79, 163, 0.07);
+  --color-tint-2: rgba(30, 79, 163, 0.14);
+  --color-accent: #1e4fa3; /* the one main action per screen, active tab, key numbers */
+  --color-accent-deep: #173f84;
+  --color-on-accent: #ffffff; /* text on accent buttons */
   --color-go: #15803d; /* dark green: only the hackathon Register buttons, with white text (5:1) */
   --color-go-deep: #166534;
-  --color-ink: #f4f7ff; /* main text */
-  --color-mist: #a9b7d8; /* secondary text */
-  --color-line: rgba(255, 255, 255, 0.1);
-  --color-good: #5dd08f;
-  --color-bad: #ff6b6b;
+  --color-ink: #0f1b33; /* main text */
+  --color-mist: #56627c; /* secondary text (6:1 on white) */
+  --color-line: rgba(15, 27, 51, 0.11);
+  --color-good: #15803d;
+  --color-bad: #c53030;
+  --color-bad-ink: #b42318; /* error text */
+  --color-glow: rgba(30, 79, 163, 0.22); /* the soft glow of the current header link */
+  --color-spot: rgba(30, 79, 163, 0.08); /* cursor spotlight on cards */
+  --color-logo: #1e4fa3; /* the shield's blue */
   --font-display: "Onest", system-ui, sans-serif; /* headings */
   --font-body: "Onest", system-ui, sans-serif; /* all text */
   --font-glitch: "Rubik Glitch", "Onest", sans-serif; /* the landing hackathon heading only */
@@ -27,7 +34,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: auto;
 }
 
@@ -44,7 +51,7 @@ body {
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-paper);
+  color: var(--color-on-accent);
 }
 
 :focus-visible {
@@ -96,7 +103,7 @@ textarea {
   z-index: -1;
   opacity: 0;
   transition: opacity 0.35s;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(61, 123, 250, 0.22), transparent 60%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--color-spot), transparent 60%);
   pointer-events: none;
 }
 .spot:hover::before {
@@ -143,7 +150,7 @@ textarea {
 .glitch-o { color: #ff8a3d; clip-path: inset(0 0 50% 0); animation-name: g-o; }
 .glitch-b { color: #3d7bfa; clip-path: inset(46% 0 0 0); animation-name: g-b; }
 .glitch-s1 { color: #8db0ff; clip-path: inset(28% 0 54% 0); animation-name: g-s1; }
-.glitch-s2 { color: #f4f7ff; clip-path: inset(64% 0 18% 0); animation-name: g-s2; }
+.glitch-s2 { color: var(--color-ink); clip-path: inset(64% 0 18% 0); animation-name: g-s2; }
 .glitch-flash-sky { color: #8db0ff; animation-name: g-flash-sky; }
 .glitch-flash-orange { color: #ff8a3d; animation-name: g-flash-orange; }
 .glitch-off .glitch-main,
@@ -250,10 +257,10 @@ textarea {
 /* The header link of the page you are on: orange text with a soft orange glow (the owner asked for it,
    so it overrides "no glow"). */
 .nav-on {
-  text-shadow: 0 0 14px rgba(255, 138, 61, 0.55);
+  text-shadow: 0 0 14px var(--color-glow);
 }
 .nav-on svg {
-  filter: drop-shadow(0 0 6px rgba(255, 138, 61, 0.55));
+  filter: drop-shadow(0 0 6px var(--color-glow));
 }
 
 @media (prefers-reduced-motion: reduce) {
