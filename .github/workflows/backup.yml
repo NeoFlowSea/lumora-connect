@@ -97,13 +97,16 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f dump/3-data.sql --data-only --use-copy -s public,auth \
             -x auth.sessions,auth.refresh_tokens,auth.audit_log_entries,auth.flow_state,auth.one_time_tokens,auth.mfa_amr_claims,public.login_requests,public.bot_outbox,public.tg_seen
           cat dump/1-roles.sql dump/2-schema.sql dump/3-data.sql > lumora.sql
-          # the fingerprint of the data: pg_dump adds a random "\restrict <key>" line to every dump and
-          # "-- Dumped ..." comments, so those are left out; the same data then gives the same hash
-          grep -v -E '^\\(un)?restrict |^-- Dumped (from|by) ' lumora.sql | sha256sum | cut -d' ' -f1 > dump/hash
-          echo "lines that differ run to run, left out of the fingerprint: $(grep -c -E '^\\(un)?restrict ' lumora.sql)"
-          # what changed is easier to see per part: fingerprints only, no data
-          for f in dump/1-roles.sql dump/2-schema.sql; do echo "part $f $(grep -v -E '^\\(un)?restrict |^-- Dumped' "$f" | sha256sum | cut -c1-12)"; done
+          # The fingerprint: roles, structure and the rows of every table. Left out of it (not out of
+          # the copy): pg_dump's random "\restrict" key, "-- Dumped" comments, and sequence counters,
+          # which move whenever someone stays signed in. So the same data gives the same fingerprint.
           awk '/^COPY /{t=$2} t{print > ("dump/t_" t)} /^\\\.$/{t=""}' dump/3-data.sql
+          {
+            grep -v -E '^\\(un)?restrict |^-- Dumped' dump/1-roles.sql dump/2-schema.sql
+            cat dump/t_*
+          } | sha256sum | cut -d' ' -f1 > dump/hash
+          # fingerprints per part, to see what changed (no data)
+          for f in dump/1-roles.sql dump/2-schema.sql; do echo "part $f $(grep -v -E '^\\(un)?restrict |^-- Dumped' "$f" | sha256sum | cut -c1-12)"; done
           for f in dump/t_*; do echo "table ${f#dump/t_} rows $(($(wc -l < "$f")-2)) $(sha256sum "$f" | cut -c1-12)"; done
           echo "HASH=$(cat dump/hash)" >> "$GITHUB_ENV"
           wc -c lumora.sql
