@@ -1,3 +1,4 @@
+import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
 import { BadgeCheck, Briefcase, Building2, CalendarDays, ExternalLink, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
@@ -26,6 +27,8 @@ export function AdminShell({ section, children }: { section: AdminSection; child
   const user = useSession(); // re-renders on every DB change, so the counts below stay fresh
   if (!user || user.kind !== "admin") return null;
   const s = statsNow();
+  // volunteers run the check-in desk and see nothing else
+  const visible = (user as AdminProfile).level === "volunteer" ? sections.filter((x) => x.key === "checkin") : sections;
   const countFor = (k: AdminSection) => (k === "companies" ? s.pendingCompanies : k === "verification" ? s.pendingVerifications : 0);
 
   async function signOut() {
@@ -65,7 +68,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
         </div>
         {/* phones: horizontally scrollable section bar with 44px targets */}
         <nav aria-label={t("admin.shell.sections")} className="scrollbar-none flex gap-1 overflow-x-auto border-t border-line px-2 py-1 md:hidden">
-          {sections.map((x) => {
+          {visible.map((x) => {
             const on = x.key === section;
             const n = countFor(x.key);
             return (
@@ -88,7 +91,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
       <div className="mx-auto flex max-w-[1400px] gap-8 px-4 pb-16 pt-[132px] md:px-8 md:pt-24">
         <aside className="sticky top-24 hidden h-fit w-[220px] shrink-0 md:block">
           <nav aria-label={t("admin.shell.sections")} className="grid gap-0.5">
-            {sections.map((x) => {
+            {visible.map((x) => {
               const on = x.key === section;
               const n = countFor(x.key);
               return (

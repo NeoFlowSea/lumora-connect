@@ -1,0 +1,66 @@
+import { supabase } from "./supabase";
+import { reload } from "./db";
+import { apiError } from "./index";
+
+/* Staff tools: the check-in desk (volunteers and admins), bot broadcast and survey, system status
+   (admins). Everything is a database function (supabase/migrations/0008); the database checks who
+   may call it. */
+
+export type DeskMember = {
+  id: string;
+  name: string;
+  username: string | null;
+  isLead: boolean;
+  confirmedAt: string | null;
+  arrivedAt: string | null;
+  pooledAt: string | null;
+};
+export type DeskTeam = { id: string; name: string; track: string; confirmedAt: string | null; mergeOk: boolean; madeAtDesk: boolean; members: DeskMember[] };
+export type PoolPerson = { id: string; name: string; username: string | null; arrivedAt: string | null; teamId: string; teamName: string };
+export type DeskEvent = { id: string; title: string; start: string; status: string };
+export type SurveySummary = { people: number; q1: { avg: number | null; n: number }; q2: { avg: number | null; n: number }; q3: Record<string, number> };
+export type SystemStatus = {
+  users: number;
+  telegram: number;
+  teams: number;
+  passes: number;
+  outboxWaiting: number;
+  outboxFailed: number;
+  lastSent: string | null;
+  checkedAt: string;
+};
+export type BotHealth = { bot: string; webhook: { set: boolean; pending: number; lastError: string | null } | string; channel: string; queueSent?: number };
+
+async function call<T>(fn: string, args?: Record<string, unknown>, refresh = false): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw apiError(error.message);
+  if (refresh) await reload();
+  return data as T;
+}
+
+export const staff = {
+  events: () => call<DeskEvent[]>("desk_events"),
+  search: (hid: string, q: string) => call<DeskTeam[]>("desk_search", { hid, q }),
+  arrive: (ids: string[], here: boolean) => call<void>("desk_arrive", { ids, here }),
+  pool: (ids: string[], pooled: boolean) => call<void>("desk_pool", { ids, pooled }),
+  poolList: (hid: string) => call<PoolPerson[]>("desk_pool_list", { hid }),
+  makeTeam: (hid: string, ids: string[], name: string) => call<string>("desk_make_team", { hid, ids, team_name: name }, true),
+  move: (ids: string[], tid: string) => call<void>("desk_move", { ids, tid }, true),
+
+  broadcast: (hid: string, audience: "all" | "confirmed" | "leads" | "arrived", text: string) => call<number>("ev_broadcast", { hid, audience, msg: text }),
+  survey: (hid: string) => call<number>("ev_survey", { hid }, true),
+  surveySummary: (hid: string) => call<SurveySummary>("survey_summary", { hid }),
+
+  status: () => call<SystemStatus>("adm_status"),
+  async botHealth(): Promise<BotHealth | null> {
+    try {
+      const r = await fetch("https://ijynoxlgcpsckrepbyhw.supabase.co/functions/v1/tg-bot", { method: "GET" });
+      return r.ok ? ((await r.json()) as BotHealth) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /** make a person an admin, moderator or volunteer (super admins only) */
+  promote: (userId: string, level: "super" | "moderator" | "volunteer") => call<void>("adm_promote_id", { target: userId, new_level: level }, true),
+};

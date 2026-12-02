@@ -1,0 +1,27 @@
+name: Keep Supabase awake
+
+# The free Supabase project pauses after a week without requests. Once a day: one small read
+# from the database and the bot's health check (which also sends anything left in the bot's
+# message queue). The key below is the site's public key, safe to show.
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # every day, 08:17 Tashkent time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Database
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            'https://ijynoxlgcpsckrepbyhw.supabase.co/rest/v1/hackathons?select=id&limit=1' \
+            -H 'apikey: sb_publishable_dMc8GXjT0npb_myW76syYw_eFAU80nE')
+          echo "database answered $code"
+          test "$code" = "200"
+      - name: Bot
+        run: curl -s -m 60 https://ijynoxlgcpsckrepbyhw.supabase.co/functions/v1/tg-bot

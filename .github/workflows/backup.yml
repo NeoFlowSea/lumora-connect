@@ -1,0 +1,105 @@
+name: Database backup
+
+# Every day at night: a full copy of the database (structure and data, including accounts).
+# Saved only when something changed since the last copy, so backups don't pile up.
+# The copy is encrypted with BACKUP_PASSPHRASE before it leaves the runner: this repository is
+# public, and the copy holds personal data. Copies are kept 90 days (Actions > Database backup >
+# a run > Artifacts). To restore: download, then
+#   gpg --batch --passphrase "<passphrase>" -d lumora-<date>.sql.gz.gpg | gunzip > lumora.sql
+#   psql "<connection string>" -f lumora.sql
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     Supabase > Connect > Session pooler connection string, with the password
+#   BACKUP_PASSPHRASE   any long phrase; keep it somewhere safe, without it a copy cannot be opened
+
+on:
+  schedule:
+    - cron: "40 21 * * *" # every day, 02:40 Tashkent time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the secrets
+        id: secrets
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::notice::Backups are off: add SUPABASE_DB_URL and BACKUP_PASSPHRASE in the repository secrets."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: supabase/setup-cli@v1
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          version: latest
+
+      - name: Dump the database
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          mkdir -p dump
+          supabase db dump --db-url "$DB_URL" -f dump/1-roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f dump/2-schema.sql
+          # data of the site and of the accounts; short-lived tables (sessions, sign-in requests, the bot queue) are left out
+          supabase db dump --db-url "$DB_URL" -f dump/3-data.sql --data-only --use-copy -s public,auth \
+            -x auth.sessions,auth.refresh_tokens,auth.audit_log_entries,auth.flow_state,auth.one_time_tokens,auth.mfa_amr_claims,public.login_requests,public.bot_outbox,public.tg_seen
+          cat dump/1-roles.sql dump/2-schema.sql dump/3-data.sql > lumora.sql
+          # the dump has no timestamps, so the same data gives the same hash
+          sha256sum lumora.sql | cut -d' ' -f1 > dump/hash
+          echo "HASH=$(cat dump/hash)" >> "$GITHUB_ENV"
+          wc -c lumora.sql
+
+      - name: Last saved copy
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: last
+          key: backup-hash-${{ env.HASH }}
+          restore-keys: backup-hash-
+
+      - name: Changed since then?
+        if: steps.secrets.outputs.ready == 'true'
+        id: changed
+        run: |
+          if [ -f last/hash ] && [ "$(cat last/hash)" = "$HASH" ]; then
+            echo "Nothing changed since the last copy: not saving a new one."
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Encrypt
+        if: steps.changed.outputs.yes == 'true'
+        run: |
+          name="lumora-$(date -u +%Y-%m-%d_%H%M).sql.gz.gpg"
+          gzip -9 -c lumora.sql | gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --symmetric --cipher-algo AES256 -o "$name"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          rm lumora.sql
+
+      - name: Save the copy
+        if: steps.changed.outputs.yes == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}
+          retention-days: 90
+          compression-level: 0
+
+      - name: Remember this copy
+        if: steps.changed.outputs.yes == 'true'
+        run: mkdir -p last && cp dump/hash last/hash
+
+      - uses: actions/cache/save@v4
+        if: steps.changed.outputs.yes == 'true'
+        with:
+          path: last
+          key: backup-hash-${{ env.HASH }}

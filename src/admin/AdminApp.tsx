@@ -1,3 +1,5 @@
+import { useSession } from "../api/hooks";
+import type { AdminProfile } from "../api/types";
 import { AdminShell, type AdminSection } from "./AdminShell";
 import { Overview } from "./Overview";
 import { Verification } from "./Verification";
@@ -16,7 +18,9 @@ export function AdminApp({ path }: { path: string[] }) {
   useLang(); // every admin screen below re-renders when the language changes
   const [first, second, third] = path;
   const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "checkin", "opportunities", "audit"];
-  const section: AdminSection = known.includes(first as AdminSection) ? (first as AdminSection) : "overview";
+  const user = useSession();
+  const volunteer = user?.kind === "admin" && (user as AdminProfile).level === "volunteer";
+  const section: AdminSection = volunteer ? "checkin" : known.includes(first as AdminSection) ? (first as AdminSection) : "overview";
 
   let page;
   switch (section) {

@@ -9,6 +9,7 @@ import { t, tp, trackLabel } from "../../i18n";
 import { go } from "../../lib/router";
 import { placeTitle } from "../../app/HackathonsTab";
 import { lumora } from "../../content/lumora";
+import { BotTools } from "./BotTools";
 import { statusTone } from "./shared";
 
 const smallBtn = `${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint md:min-h-9`;
@@ -158,6 +159,8 @@ export function EventTeams({ id }: { id: string }) {
           )}
         </div>
       )}
+
+      <BotTools hid={id} finished={ev.status === "finished"} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card className="min-w-0">

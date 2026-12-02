@@ -1,3 +1,4 @@
+import { staff } from "../api/staff";
 import { useEffect, useMemo, useState } from "react";
 import { Award, BadgeCheck, ChevronDown, ExternalLink, Search, ShieldCheck, Trash2, Trophy, UserPlus } from "lucide-react";
 import { api, type UserFilter } from "../api";
@@ -500,18 +501,20 @@ function DeleteModal({ user, onClose }: { user: User | null; onClose: () => void
 function AdminsBlock({ meId }: { meId: string }) {
   const toast = useToast();
   const admins = useApi(() => api.admin.users({ role: "admin" }), []);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [level, setLevel] = useState<AdminLevel>("moderator");
+  // a person signs in first (Telegram or Google), then a super admin gives them a role here
+  const people = useApi(() => api.admin.users({ role: "talent" }), []);
+  const [who, setWho] = useState("");
+  const [level, setLevel] = useState<AdminLevel>("volunteer");
   const create = useAction(async () => {
-    await api.admin.createAdmin({ name, email, password, level });
+    await staff.promote(who, level);
     return true as const;
   });
   const levelOptions = [
+    { value: "volunteer", label: t("admin.level.volunteer") },
     { value: "moderator", label: t("admin.level.moderator") },
     { value: "super", label: t("admin.level.super") },
   ];
+  const whoName = (people.data ?? []).find((p) => p.id === who)?.name ?? "";
 
   return (
     <Card className="mt-8">
@@ -540,10 +543,8 @@ function AdminsBlock({ meId }: { meId: string }) {
         onSubmit={async (e) => {
           e.preventDefault();
           if (await create.run()) {
-            toast(t("admin.admins.added", { name }));
-            setName("");
-            setEmail("");
-            setPassword("");
+            toast(t("admin.admins.added", { name: whoName }));
+            setWho("");
           }
         }}
       >
@@ -551,23 +552,21 @@ function AdminsBlock({ meId }: { meId: string }) {
           <UserPlus size={16} className="text-sky" />
           <span className="text-[14px] font-semibold">{t("admin.admins.add")}</span>
         </div>
-        <Field label={t("admin.admins.name")}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nodira Saidova" />
+        <Field label={t("admin.admins.person")} hint={t("admin.admins.personHint")}>
+          <Select
+            value={who}
+            onChange={(e) => setWho(e.target.value)}
+            options={[{ value: "", label: t("admin.admins.pick") }, ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+          />
         </Field>
-        <Field label={t("admin.users.email")}>
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nodira@lumora.uz" />
-        </Field>
-        <Field label={t("admin.admins.password")} hint={t("admin.admins.passwordHint")}>
-          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-        </Field>
-        <Field label={t("admin.admins.level")}>
+        <Field label={t("admin.admins.level")} hint={level === "volunteer" ? t("admin.admins.volunteerHint") : undefined}>
           <Select value={level} onChange={(e) => setLevel(e.target.value as AdminLevel)} options={levelOptions} />
         </Field>
         <div className="md:col-span-2">
           <ErrorNote>{create.error}</ErrorNote>
         </div>
         <div className="md:col-span-2">
-          <button type="submit" disabled={create.pending} className={`${btn.secondary} disabled:opacity-60`}>
+          <button type="submit" disabled={create.pending || !who} className={`${btn.secondary} disabled:opacity-60`}>
             {create.pending ? <Spinner /> : <UserPlus size={16} />} {t("admin.admins.addSubmit")}
           </button>
         </div>
@@ -592,7 +591,7 @@ function AdminRow({ a, isMe, levelOptions }: { a: AdminProfile; isMe: boolean; l
         <span className="block truncate text-[12px] text-mist">{a.email}</span>
       </span>
       {isMe ? (
-        <Pill tone="blue">{t(a.level === "super" ? "admin.level.super" : "admin.level.moderator")}</Pill>
+        <Pill tone="blue">{t(`admin.level.${a.level}`)}</Pill>
       ) : (
         <div className="flex items-center gap-2">
           {change.pending && <Spinner />}
@@ -602,7 +601,7 @@ function AdminRow({ a, isMe, levelOptions }: { a: AdminProfile; isMe: boolean; l
             disabled={change.pending}
             onChange={async (e) => {
               const lvl = e.target.value as AdminLevel;
-              if (await change.run(lvl)) toast(t(lvl === "super" ? "admin.admins.nowSuper" : "admin.admins.nowModerator", { name: a.name }));
+              if (await change.run(lvl)) toast(t("admin.admins.nowLevel", { name: a.name, level: t(`admin.level.${lvl}`) }));
             }}
             className="w-auto"
             options={levelOptions}

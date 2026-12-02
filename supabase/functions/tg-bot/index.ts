@@ -148,6 +148,51 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "No pass yet. Friends in the channel with your link: {n} of {need}. Your link for friends: /invite",
   },
   nextEvent: { ru: "ближайший хакатон Lumora", uz: "eng yaqin Lumora xakatoni", en: "the next Lumora hackathon" },
+  // messages from the database queue (bot_outbox)
+  addedToTeam: {
+    ru: "Вас добавили в команду «{team}» на {title} (тимлид: {lead}). Команда видна в вашем аккаунте Lumora. Если это ошибка, на странице события есть кнопка «Выйти из команды».",
+    uz: "Sizni {title} uchun «{team}» jamoasiga qo'shishdi (sardor: {lead}). Jamoa Lumora akkauntingizda ko'rinadi. Agar bu xato bo'lsa, tadbir sahifasida «Jamoadan chiqish» tugmasi bor.",
+    en: "You were added to team \"{team}\" for {title} (lead: {lead}). The team is in your Lumora account. If this is a mistake, the event page has a \"Leave the team\" button.",
+  },
+  memberLeft: {
+    ru: "{who} больше не в команде «{team}». Если нужен кто-то ещё, обновите состав на странице события.",
+    uz: "{who} endi «{team}» jamoasida emas. Kimdir kerak bo'lsa, tadbir sahifasida tarkibni yangilang.",
+    en: "{who} is no longer in team \"{team}\". If you need someone else, update the members on the event page.",
+  },
+  placed: {
+    ru: "Итоги {title}: команда «{team}» — {award}. Поздравляем!",
+    uz: "{title} natijalari: «{team}» jamoasi — {award}. Tabriklaymiz!",
+    en: "{title} results: team \"{team}\" — {award}. Congratulations!",
+  },
+  resultsOut: {
+    ru: "Итоги {title} опубликованы. Спасибо, что участвовали!",
+    uz: "{title} natijalari e'lon qilindi. Qatnashganingiz uchun rahmat!",
+    en: "{title} results are out. Thank you for taking part!",
+  },
+  eventBtn: { ru: "Открыть событие", uz: "Tadbirni ochish", en: "Open the event" },
+  s1: {
+    ru: "{title} позади. Три коротких вопроса, это займёт 10 секунд.\n\n1. Как вам хакатон в целом?",
+    uz: "{title} ortda qoldi. Uchta qisqa savol, 10 soniya oladi.\n\n1. Xakaton umuman sizga qanday yoqdi?",
+    en: "{title} is over. Three short questions, 10 seconds.\n\n1. How was the hackathon overall?",
+  },
+  s2: {
+    ru: "2. Как организация: место, еда, расписание?",
+    uz: "2. Tashkilot qanday: joy, ovqat, jadval?",
+    en: "2. How was the organization: venue, food, schedule?",
+  },
+  s3: {
+    ru: "3. Придёте на следующий хакатон Lumora?",
+    uz: "3. Keyingi Lumora xakatoniga kelasizmi?",
+    en: "3. Will you come to the next Lumora hackathon?",
+  },
+  sYes: { ru: "Да", uz: "Ha", en: "Yes" },
+  sMaybe: { ru: "Возможно", uz: "Balki", en: "Maybe" },
+  sNo: { ru: "Нет", uz: "Yo'q", en: "No" },
+  sThanks: {
+    ru: "Спасибо! Ваши ответы помогут сделать следующий хакатон лучше.",
+    uz: "Rahmat! Javoblaringiz keyingi xakatonni yaxshiroq qilishga yordam beradi.",
+    en: "Thank you! Your answers help make the next hackathon better.",
+  },
   expired: {
     ru: "Эта ссылка устарела. Вернитесь на сайт и нажмите кнопку ещё раз.",
     uz: "Bu havola eskirgan. Saytga qayting va tugmani yana bosing.",
@@ -329,6 +374,29 @@ function inviteText(team: Team, event: Event, lang: Lang) {
   ].join("\n\n");
 }
 
+/** a pass for this person at this event: the one they have, or a new one */
+async function passForMember(tgId: number, ev: Event, name: string, username: string | null): Promise<string> {
+  const { data: old } = await db.from("passes").select("code").eq("tg_id", tgId).eq("hackathon_id", ev.id).maybeSingle();
+  if (old) return old.code;
+  for (let i = 0; i < 5; i++) {
+    const code = passCode();
+    const { error } = await db.from("passes").insert({ code, tg_id: tgId, hackathon_id: ev.id, name, username, reason: "team" });
+    if (!error) return code;
+  }
+  throw new Error("pass");
+}
+
+/** the invitation and the QR pass, in the person's language */
+async function sendInvitation(tgId: number, team: Team, ev: Event, member: { name: string; username: string | null }, lang: Lang) {
+  const code = await passForMember(tgId, ev, member.name, member.username);
+  await sendPass(tgId, { code }, ev.data.title, lang, inviteText(team, ev, lang));
+}
+
+async function langOf(tgId: number): Promise<Lang> {
+  const { data } = await db.from("tg_seen").select("lang").eq("tg_id", tgId).maybeSingle();
+  return pickLang(data?.lang ?? undefined);
+}
+
 async function confirmMember(code: string, from: From, chatId: number) {
   const lang = pickLang(from.language_code);
   const found = await teamByCode(code);
@@ -354,7 +422,7 @@ async function confirmMember(code: string, from: From, chatId: number) {
   if (me.user_id) await db.from("profiles").update({ channel_ok_at: now }).eq("id", me.user_id);
 
   const min = Math.max(1, Number(event.data.teamMin) || 1);
-  const { data: confirmed } = await db.from("team_members").select("id, tg_id").eq("team_id", team.id).is("declined_at", null).not("confirmed_at", "is", null);
+  const { data: confirmed } = await db.from("team_members").select("id, tg_id, name, username").eq("team_id", team.id).is("declined_at", null).not("confirmed_at", "is", null);
   const n = confirmed?.length ?? 0;
 
   if (n < min) {
@@ -368,10 +436,11 @@ async function confirmMember(code: string, from: From, chatId: number) {
       b_code: "n.teamConfirmedBody", b_vars: { title: event.data.title }, link: `#/app/hackathons/${event.id}`, body_text: null,
     });
     for (const m of confirmed ?? []) {
-      if (m.tg_id && m.tg_id !== from.id) await say(m.tg_id, inviteText(team, event, "ru"));
+      if (m.tg_id && m.tg_id !== from.id) await sendInvitation(m.tg_id, team, event, m, await langOf(m.tg_id));
     }
   }
-  return say(chatId, inviteText(team, event, lang));
+  // the invitation comes with a QR pass for the entrance
+  return sendInvitation(chatId, team, event, { name: me.name || fullName(from), username: me.username }, lang);
 }
 
 /** "We're fewer than N": first ask, and record the answer only after "yes" */
@@ -550,7 +619,12 @@ async function sendPass(chatId: number, pass: { code: string }, eventTitle: stri
   const png: Uint8Array = await QRCode.toBuffer(`${SITE}#/admin/checkin?c=${pass.code}`, { width: 640, margin: 2, errorCorrectionLevel: "M" });
   const form = new FormData();
   form.append("chat_id", String(chatId));
-  form.append("caption", [intro, tx("passCaption", lang, { event: eventTitle, code: pass.code })].filter(Boolean).join("\n\n"));
+  let caption = [intro, tx("passCaption", lang, { event: eventTitle, code: pass.code })].filter(Boolean).join("\n\n");
+  if (caption.length > 1000 && intro) {
+    await say(chatId, intro);
+    caption = tx("passCaption", lang, { event: eventTitle, code: pass.code });
+  }
+  form.append("caption", caption);
   form.append("photo", new Blob([png], { type: "image/png" }), "lumora-pass.png");
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, { method: "POST", body: form });
   if (!r.ok) console.error("sendPhoto", await r.text());
@@ -660,6 +734,74 @@ async function health() {
   };
 }
 
+/* ---------- messages from the database (bot_outbox) ---------- */
+
+// deno-lint-ignore no-explicit-any
+type OutRow = { id: number; tg_id: number; kind: string; vars: any };
+
+const rate = (hid: string, q: number): Button[][] => [[1, 2, 3, 4, 5].map((v) => ({ text: String(v), callback_data: `s:${hid}:${q}:${v}` }))];
+
+async function sendOut(r: OutRow, lang: Lang) {
+  const v = r.vars ?? {};
+  const open: Button[][] = v.hid ? [[{ text: tx("eventBtn", lang), url: eventUrl(v.hid) }]] : [];
+  switch (r.kind) {
+    case "addedToTeam":
+    case "memberLeft":
+    case "placed":
+    case "resultsOut":
+      return await say(r.tg_id, tx(r.kind, lang, v), open);
+    case "broadcast":
+      return await say(r.tg_id, `${v.title}\n\n${v.text}`, open);
+    case "survey":
+      return await say(r.tg_id, tx("s1", lang, v), rate(v.hid, 1));
+    default:
+      return { ok: false, description: `unknown kind ${r.kind}` };
+  }
+}
+
+/** send what is waiting in the queue; each row is claimed first, so two runs never send it twice */
+async function flush(limit = 100): Promise<number> {
+  const { data: rows } = await db.from("bot_outbox").select("id, tg_id, kind, vars").is("sent_at", null).order("id").limit(limit);
+  let n = 0;
+  for (const r of (rows ?? []) as OutRow[]) {
+    const { data: claimed } = await db.from("bot_outbox").update({ sent_at: new Date().toISOString() }).eq("id", r.id).is("sent_at", null).select("id");
+    if (!claimed?.length) continue;
+    const res = await sendOut(r, await langOf(r.tg_id)).catch((e) => ({ ok: false, description: String(e) }));
+    if (res.ok) n++;
+    else await db.from("bot_outbox").update({ error: (res.description ?? "send failed").slice(0, 300) }).eq("id", r.id);
+  }
+  return n;
+}
+
+async function outboxSecretOk(req: Request) {
+  const got = req.headers.get("x-lumora-outbox");
+  if (!got) return false;
+  const { data } = await db.from("app_secrets").select("value").eq("name", "outbox").maybeSingle();
+  return !!data?.value && data.value === got;
+}
+
+/** an answer to the survey: save it and ask the next question */
+async function surveyAnswer(hid: string, q: number, value: string, from: From, chatId: number) {
+  const lang = pickLang(from.language_code);
+  if (!hid || ![1, 2, 3].includes(q)) return;
+  await db.from("survey_answers").upsert({ hackathon_id: hid, tg_id: from.id, q, value, at: new Date().toISOString() });
+  if (q === 1) return say(chatId, tx("s2", lang), rate(hid, 2));
+  if (q === 2) {
+    return say(chatId, tx("s3", lang), [[
+      { text: tx("sYes", lang), callback_data: `s:${hid}:3:yes` },
+      { text: tx("sMaybe", lang), callback_data: `s:${hid}:3:maybe` },
+      { text: tx("sNo", lang), callback_data: `s:${hid}:3:no` },
+    ]]);
+  }
+  return say(chatId, tx("sThanks", lang));
+}
+
+/** remember the person's Telegram language for later messages */
+async function seen(from?: From) {
+  if (!from?.id) return;
+  await db.from("tg_seen").upsert({ tg_id: from.id, lang: from.language_code ?? null, username: from.username?.toLowerCase() ?? null, at: new Date().toISOString() });
+}
+
 /* ---------- entry ---------- */
 
 /** the signed-in site user behind a request, or null */
@@ -674,7 +816,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (!TOKEN) return json({ error: "TELEGRAM_BOT_TOKEN is not set" }, 500);
   await ensureSetup();
-  if (req.method === "GET") return json(await health());
+  if (req.method === "GET") {
+    const sent = await flush(50);
+    return json({ ...(await health()), queueSent: sent });
+  }
 
   const telegramSecret = req.headers.get("x-telegram-bot-api-secret-token");
 
@@ -683,6 +828,7 @@ Deno.serve(async (req) => {
     if (telegramSecret !== (await webhookSecret())) return new Response("forbidden", { status: 403 });
     const u = await req.json().catch(() => ({}));
     try {
+      await seen(u.message?.from ?? u.callback_query?.from);
       const msg = u.message;
       if (msg?.chat?.type === "private" && typeof msg.text === "string") {
         const text = msg.text.trim();
@@ -701,7 +847,8 @@ Deno.serve(async (req) => {
       const cb = u.callback_query;
       if (cb?.data) {
         await tg("answerCallbackQuery", { callback_query_id: cb.id });
-        const [kind, code] = String(cb.data).split(":");
+        const [kind, code, q, val] = String(cb.data).split(":");
+        if (kind === "s") await surveyAnswer(code, Number(q), val, cb.from, cb.message.chat.id);
         if (kind === "lc") await loginConfirm(code, cb.from, cb.message.chat.id);
         if (kind === "r") await friendCame(code, cb.from, cb.message.chat.id);
         if (kind === "inv") await showInvite(cb.from, cb.message.chat.id);
@@ -716,6 +863,12 @@ Deno.serve(async (req) => {
     }
     // always 200, or Telegram keeps resending the same update
     return new Response("ok");
+  }
+
+  // ---------- from the database: send the queue ----------
+  if (req.headers.get("x-lumora-outbox") !== null) {
+    if (!(await outboxSecretOk(req))) return new Response("forbidden", { status: 403 });
+    return json({ sent: await flush() });
   }
 
   // ---------- from the site ----------

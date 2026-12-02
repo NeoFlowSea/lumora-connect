@@ -46,7 +46,7 @@ const fail = (code: string, vars?: Record<string, string | number>): never => {
 };
 
 /** turn a database or sign-in error into a message in the interface language */
-function apiError(message: string): ApiError {
+export function apiError(message: string): ApiError {
   const m = message.trim();
   // database errors are codes, optionally with one value: "usernameTaken|alice"
   const known = (msg: string) => {

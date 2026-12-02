@@ -2,7 +2,7 @@
    future real backend both speak these types. */
 
 export type Role = "talent" | "company" | "admin";
-export type AdminLevel = "super" | "moderator";
+export type AdminLevel = "super" | "moderator" | "volunteer";
 export type OrgKind = "company" | "organization";
 export type CompanyStatus = "pending" | "approved" | "rejected";
 
