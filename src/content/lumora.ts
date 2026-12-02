@@ -45,6 +45,13 @@ export const lumora = {
     partner: "Samsung",
     teamMin: 2,
     teamMax: 5,
+    /** prizes for the top three. Stand-in models (owner, 3 Dec 2026: "ordinary mid-range Samsung devices
+        until the exact models are known"); the site says the models are still being confirmed. */
+    prizes: [
+      { place: 1, kind: "tablet", model: "Galaxy Tab S10 FE" },
+      { place: 2, kind: "phone", model: "Galaxy A56" },
+      { place: 3, kind: "watch", model: "Galaxy Watch8" },
+    ] as { place: number; kind: "tablet" | "phone" | "watch"; model: string }[],
   },
 
   /** the four stages of a round, in order (previous site, tournaments page). Texts: home.format.* */

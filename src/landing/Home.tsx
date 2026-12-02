@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Building2, Check, ExternalLink, GraduationCap, Instagram, Linkedin, Send } from "lucide-react";
-import { LogoTile } from "../components/Logo";
+import { LogoTile, Shield } from "../components/Logo";
 import { locale, useLang } from "../i18n";
 import { lumora, photo, teamPhoto } from "../content/lumora";
 import { btn } from "../components/ui";
@@ -11,6 +11,8 @@ import { Faq } from "./Faq";
 import { SitePage } from "./SitePage";
 import { HeroPhotos } from "./HeroPhotos";
 import { RegionMap } from "./RegionMap";
+import { CodeRegister } from "./CodeRegister";
+import { StepsLoop } from "./StepsLoop";
 import { Fade, Rise, Section, SectionHead, isExternal, onAnchor, spotMove, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 
@@ -74,9 +76,7 @@ function HomeHero() {
           <p className="mt-5 max-w-[68ch] text-[18px] font-medium leading-relaxed text-ink/85 md:text-[20px]"><Stable k="home.hero.steps" /></p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={join} className="inline-flex min-h-14 items-center justify-center rounded-lg bg-go px-8 text-[17px] font-semibold text-white transition-colors hover:bg-go-deep">
-              <Stable k="home.hero.register" />
-            </a>
+            <CodeRegister href={join} />
             <a href="#/connect" className="inline-flex min-h-14 items-center justify-center rounded-lg border border-line px-8 text-[17px] font-semibold transition-colors hover:border-sky hover:bg-tint">
               <Stable k="home.hero.connect" />
             </a>
@@ -173,6 +173,29 @@ export function About({ more = false, team = true, head = true }: { more?: boole
             </div>
           )}
 
+          {/* the logo, the slogan and the three numbers: fills the row next to "What Lumora is" */}
+          <div className="flex flex-col justify-between gap-10 rounded-xl bg-blue-deep p-6 text-white md:p-8">
+            <div>
+              <Shield size={60} />
+              <p className="mt-6 max-w-[22ch] text-[clamp(24px,2.6vw,32px)] font-semibold leading-[1.15] tracking-[-0.02em]">
+                <Stable texts={lumora.slogans.hero} />
+              </p>
+            </div>
+            <dl className="grid grid-cols-3 gap-4 border-t border-white/20 pt-5">
+              {[
+                { n: `${lumora.numbers.hackathons}+`, k: "home.about.n.rounds" },
+                { n: String(lumora.numbers.regions), k: "home.about.n.regions" },
+                { n: `${lumora.numbers.students.toLocaleString(locale())}+`, k: "home.about.n.students" },
+              ].map((x) => (
+                <div key={x.k} className="min-w-0">
+                  <dt className="sr-only"><Stable k={x.k} /></dt>
+                  <dd className="text-[clamp(22px,2.4vw,30px)] font-bold leading-none tabular-nums">{x.n}</dd>
+                  <dd aria-hidden className="mt-1.5 text-[13px] text-white/80"><Stable k={x.k} /></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
           {/* every region on a map; hover shows the rounds and photos from there */}
           <RegionMap />
         </div>
@@ -232,19 +255,7 @@ export function Format({ more = false }: { more?: boolean }) {
     <Section id="format" className="border-t border-line">
       <Fade>
         <SectionHead title={<Stable k="home.format.title" />} lead={<Stable k="home.format.lead" />} aside={more ? <More href="#/hackathons" /> : undefined} />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {lumora.stages.map((s, i) => (
-            <Rise key={s} i={i} className="rounded-xl border border-line bg-surface p-6">
-              <div className="flex items-center gap-3">
-                <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-sky/40 text-[14px] font-semibold text-sky">
-                  {i + 1}
-                </span>
-                <span className="text-[13px] font-medium text-sky"><Stable k={`home.format.${s}.label`} /></span>
-              </div>
-              <h3 className="mt-4 text-[18px] tracking-[-0.01em]"><Stable k={`home.format.${s}`} /></h3>
-            </Rise>
-          ))}
-        </ol>
+        <StepsLoop />
 
         <div className="mt-4 grid gap-4 md:grid-cols-[1.6fr_1fr]">
           <div className="rounded-xl border border-line p-6 md:p-8">

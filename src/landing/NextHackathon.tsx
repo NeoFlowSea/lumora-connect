@@ -5,6 +5,10 @@ import { lumora, photo } from "../content/lumora";
 import { Countdown } from "../components/Countdown";
 import { Fade, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
+import { CodeRegister } from "./CodeRegister";
+import { Prizes } from "./Prizes";
+import { api } from "../api";
+import { useApi } from "../api/hooks";
 
 const GALLERY = ["school21-group", "school21-pitch", "tashkent-stage", "andijan-room"];
 
@@ -65,18 +69,33 @@ function NextRound() {
           <Users size={18} aria-hidden className="text-sky" /> <Stable k="landing.next.team" vars={{ min: r.teamMin, max: r.teamMax }} />
         </span>
       </div>
+      <Prizes />
       <div className="mt-8">
         <div className="mb-3 text-[14px] font-medium text-mist"><Stable k="landing.next.startsIn" /></div>
         <Countdown to={r.start} big />
       </div>
       {/* dark green, across the whole card */}
-      <a
-        href={`#/app/hackathons/${r.id}?register=1`}
-        className="mt-8 flex min-h-14 w-full items-center justify-center rounded-lg bg-go px-8 text-[18px] font-semibold text-white transition-colors hover:bg-go-deep"
-      >
-        <Stable k="home.hero.register" />
-      </a>
+      <Registered id={r.id} />
+      <div className="mt-3">
+        <CodeRegister href={`#/app/hackathons/${r.id}?register=1`} wide />
+      </div>
     </div>
+  );
+}
+
+/** how many teams are in already, from the database; nothing while there are none */
+function Registered({ id }: { id: string }) {
+  const { tp } = useLang();
+  const counts = useApi(() => api.hackathons.teamCounts(), []);
+  const n = counts.data?.[id] ?? 0;
+  return (
+    <p className="mt-8 min-h-[1.5em] text-[15px] font-medium text-ink">
+      {n > 0 && (
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden className="h-2 w-2 rounded-full bg-go" /> {tp("landing.next.registered", n, { n: n.toLocaleString(locale()) })}
+        </span>
+      )}
+    </p>
   );
 }
 
