@@ -38,10 +38,12 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: supabase/setup-cli@v1
+      # the CLI from npm: the setup action asks GitHub's API for the latest release and hits its rate limit
+      - name: Install the Supabase CLI
         if: steps.secrets.outputs.ready == 'true'
-        with:
-          version: latest
+        run: |
+          npm install --global supabase@2 --no-audit --no-fund
+          supabase --version
 
       # People paste the connection string in many shapes: with quotes, "DATABASE_URL=" in front,
       # the [ ] of [YOUR-PASSWORD] left around the password, or a password with @ # / ? in it.
