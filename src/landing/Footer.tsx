@@ -16,7 +16,6 @@ export function Footer() {
       h: t("landing.footer.students"),
       l: [
         [t("landing.footer.createProfile"), "#/register?type=talent"],
-        ...(connect ? ([[t("common.nav.jobs"), "#/jobs"]] as [string, string][]) : []),
         [t("landing.footer.nextRound"), sectionLink("hackathons", "hackathons")],
         [t("landing.footer.projects"), sectionLink("hackathons", "talent")],
       ],
