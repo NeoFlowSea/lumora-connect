@@ -95,8 +95,10 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f dump/3-data.sql --data-only --use-copy -s public,auth \
             -x auth.sessions,auth.refresh_tokens,auth.audit_log_entries,auth.flow_state,auth.one_time_tokens,auth.mfa_amr_claims,public.login_requests,public.bot_outbox,public.tg_seen
           cat dump/1-roles.sql dump/2-schema.sql dump/3-data.sql > lumora.sql
-          # the dump has no timestamps, so the same data gives the same hash
-          sha256sum lumora.sql | cut -d' ' -f1 > dump/hash
+          # the fingerprint of the data: pg_dump adds a random "\restrict <key>" line to every dump and
+          # "-- Dumped ..." comments, so those are left out; the same data then gives the same hash
+          grep -v -E '^\\(un)?restrict |^-- Dumped (from|by) ' lumora.sql | sha256sum | cut -d' ' -f1 > dump/hash
+          echo "lines that differ run to run, left out of the fingerprint: $(grep -c -E '^\\(un)?restrict ' lumora.sql)"
           echo "HASH=$(cat dump/hash)" >> "$GITHUB_ENV"
           wc -c lumora.sql
 
