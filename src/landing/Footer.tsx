@@ -36,6 +36,7 @@ export function Footer() {
         [t("home.nav.about"), "#/about"],
         [t("home.nav.hackathons"), "#/hackathons"],
         [t("home.nav.connect"), "#/connect"],
+        [t("home.nav.partners"), "#/partners"],
         [t("home.nav.contact"), "#/contacts"],
         ["Telegram", lumora.links.telegram],
         ["Instagram", lumora.links.instagram],

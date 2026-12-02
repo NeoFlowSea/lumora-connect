@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { Handshake, House, Info, Mail, Menu, Trophy, X } from "lucide-react";
+import { Building2, Handshake, House, Info, Mail, Menu, Trophy, X } from "lucide-react";
 import { useLang } from "../i18n";
 import { useSession } from "../api/hooks";
 import { LogoTile } from "../components/Logo";
@@ -39,6 +39,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
     { k: "home.nav.hackathons", href: "#/hackathons", icon: Trophy, on: page === "hackathons" },
     { k: "home.nav.connect", href: "#/connect", icon: Handshake, on: page === "connect" || page === "company" },
     // jobs live inside Lumora Connect, not in the Lumora site menu
+    { k: "home.nav.partners", href: "#/partners", icon: Building2, on: page === "partners" },
     { k: "home.nav.contact", href: "#/contacts", icon: Mail, on: page === "contacts" },
   ];
 

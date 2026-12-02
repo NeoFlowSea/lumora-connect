@@ -5,6 +5,7 @@ import { Loading } from "./components/form";
 import { Landing } from "./landing/Landing";
 import { Home } from "./landing/Home";
 import { AboutPage, ContactsPage, HackathonsPage } from "./landing/pages";
+import { PartnersPage } from "./landing/Partners";
 import { AppShell, defaultTab, tabsFor } from "./app/AppShell";
 import { Swipe } from "./app/Swipe";
 import { HackathonsTab } from "./app/HackathonsTab";
@@ -31,7 +32,7 @@ const AdminApp = lazy(() => import("./admin/AdminApp").then((m) => ({ default: m
 
 /* Routes
    #/                      Lumora home (about Lumora, rounds, contacts)
-   #/about, #/hackathons, #/contacts   Lumora pages
+   #/about, #/hackathons, #/partners, #/contacts   Lumora pages
    #/connect               Lumora Connect landing
    ?to=<id> on either      open at that section; old anchors like "#talent" go to the Connect page
    #/jobs, #/jobs/:id      opportunities, public
@@ -93,6 +94,8 @@ export default function App() {
     page = <AboutPage to={query.to} />;
   } else if (section === "hackathons" && !sub) {
     page = <HackathonsPage to={query.to} />;
+  } else if (section === "partners" && !sub) {
+    page = <PartnersPage to={query.to} />;
   } else if (section === "contacts" && !sub) {
     page = <ContactsPage to={query.to} />;
   } else if (section === "login" || section === "register") {
