@@ -2,8 +2,8 @@ import { useState } from "react";
 import { t, useLang } from "../i18n";
 import { lumora } from "../content/lumora";
 
-/* The Register button written as a line of code: register(team). On hover a thin cursor blinks
-   and the city types itself in as an argument; a click shows running… for a moment and
+/* The Register button written as a line of code: register(team). On hover the city
+   types itself in as an argument; a click shows running… for a moment and
    then opens the form. Screen readers hear the plain "Register". The monospace font is the
    system one (owner's request; the font rule says Onest everywhere). */
 export function CodeRegister({ href, wide = false }: { href: string; wide?: boolean }) {
@@ -44,8 +44,6 @@ export function CodeRegister({ href, wide = false }: { href: string; wide?: bool
             <span className="text-white/75">)</span>
           </>
         )}
-        {/* the cursor shows only while the argument types in (hover or keyboard focus); at rest the button is still */}
-        <span className="caret ml-0.5 inline-block h-[1.1em] w-[2px] bg-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
       </span>
     </a>
   );
