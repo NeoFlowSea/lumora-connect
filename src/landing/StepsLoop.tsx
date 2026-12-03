@@ -1,31 +1,50 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useAnimationFrame, useInView, useMotionValue } from "framer-motion";
 import { Check, Trophy } from "lucide-react";
 import { t, useLang } from "../i18n";
 import { lumora } from "../content/lumora";
 import { Stable } from "../i18n/Stable";
+import { useStill } from "../lib/motion";
 
 /* The four stages of a round as a loop: the list on the left, a small scene on the right that
    plays what happens at that stage (team form, the case arriving, a prototype being built, the
    jury scoring). Each stage runs STEP_MS, the bar under it fills, then the next one starts.
-   Hover or keyboard focus pauses it; a click picks a stage. With reduced motion the stages still
-   change in turn, without movement. */
+   Hover or keyboard focus pauses it; a click picks a stage. It moves also with reduced motion
+   (owner's request, see src/lib/motion.ts); the bar runs on requestAnimationFrame for that reason. */
 
 const STEP_MS = 4200;
 type Stage = (typeof lumora.stages)[number];
 
 export function StepsLoop() {
   useLang();
-  const reduce = useReducedMotion();
+  const reduce = useStill();
   const [step, setStep] = useState(0);
   const [hold, setHold] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box, { amount: 0.4 });
   const paused = hold || !seen;
   const stage = lumora.stages[step];
-  const next = () => setStep((x) => (x + 1) % lumora.stages.length);
+  const progress = useMotionValue(0);
+  const next = () => {
+    progress.set(0);
+    setStep((x) => (x + 1) % lumora.stages.length);
+  };
+  const pick = (i: number) => {
+    progress.set(0);
+    setStep(i);
+  };
 
-  // with reduced motion the stages still change in turn, only without movement
+  // the bar under the playing stage fills over STEP_MS; when it is full the next stage starts
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  useAnimationFrame((_, delta) => {
+    if (reduce || pausedRef.current) return;
+    const p = progress.get() + delta / STEP_MS;
+    if (p >= 1) next();
+    else progress.set(p);
+  });
+
+  // when the blocks are set to stand still, the stages still change in turn, without movement
   useEffect(() => {
     if (!reduce || paused) return;
     const id = window.setTimeout(next, STEP_MS);
@@ -48,7 +67,7 @@ export function StepsLoop() {
             <li key={s}>
               <button
                 type="button"
-                onClick={() => setStep(i)}
+                onClick={() => pick(i)}
                 aria-current={on ? "step" : undefined}
                 className={`relative w-full overflow-hidden rounded-xl border p-4 text-left transition-colors md:p-5 ${on ? "border-sky bg-surface" : "border-line hover:border-sky/50"}`}
               >
@@ -68,16 +87,8 @@ export function StepsLoop() {
                     </span>
                   </span>
                 </div>
-                {/* the bar fills while this stage plays; when it is full the next stage starts */}
-                {on && !reduce && (
-                  <span
-                    key={step}
-                    aria-hidden
-                    onAnimationEnd={next}
-                    className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-accent"
-                    style={{ animation: `step-fill ${STEP_MS}ms linear forwards`, animationPlayState: paused ? "paused" : "running" }}
-                  />
-                )}
+                {/* the bar fills while this stage plays */}
+                {on && !reduce && <motion.span aria-hidden className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-accent" style={{ scaleX: progress }} />}
               </button>
             </li>
           );

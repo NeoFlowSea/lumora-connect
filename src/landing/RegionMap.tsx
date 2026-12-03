@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { lumora, photo } from "../content/lumora";
 import { UZ_REGIONS, UZ_VIEWBOX } from "../content/uzMap";
 import { fmtDate, locale, t, useLang } from "../i18n";
 import { Stable } from "../i18n/Stable";
+import { useStill } from "../lib/motion";
 
 /* Where Lumora runs: a map of Uzbekistan's 14 regions (borders: geoBoundaries / OpenStreetMap,
    ODbL, see src/content/uzMap.ts). Regions with rounds carry a mark. Next to the map a photo reel
@@ -39,7 +40,8 @@ type Round = (typeof lumora.rounds)[number];
 
 export function RegionMap() {
   useLang();
-  const reduce = useReducedMotion();
+  // moves also with reduced motion (owner's request, see src/lib/motion.ts)
+  const reduce = useStill();
   const [active, setActive] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   // photos load once the map comes near the screen, so the reel never waits on a download
@@ -158,13 +160,11 @@ export function RegionMap() {
           {/* the photo reel: one tall strip that rolls up or down to the frame */}
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cloud">
             {near && (
-              <div
+              <motion.div
                 className="flex h-full flex-col"
-                style={{
-                  transform: `translateY(-${frame * 100}%)`,
-                  transition: reduce ? "none" : "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  willChange: "transform",
-                }}
+                initial={false}
+                animate={{ y: `-${frame * 100}%` }}
+                transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               >
                 {reel.map((p) => (
                   <img
@@ -177,7 +177,7 @@ export function RegionMap() {
                     className="h-full w-full shrink-0 object-cover"
                   />
                 ))}
-              </div>
+              </motion.div>
             )}
             {/* a region with no photos yet: the reel dims and says so */}
             <div className={`absolute inset-0 grid place-items-center bg-ink/55 p-6 text-center text-[15px] font-medium text-white transition-opacity duration-300 ${noPhotos ? "opacity-100" : "pointer-events-none opacity-0"}`}>

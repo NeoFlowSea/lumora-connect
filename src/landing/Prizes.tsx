@@ -4,19 +4,18 @@ import { useLang } from "../i18n";
 import { lumora } from "../content/lumora";
 import { Stable } from "../i18n/Stable";
 import { Shield } from "../components/Logo";
+import { useStill } from "../lib/motion";
 
 /* Prizes of the next round on a podium: 2nd, 1st, 3rd from left to right. Each device is a small
    CSS 3D object (front with the Lumora shield on the screen, back with the camera, and a stack of
    thin layers for the thickness) that turns slowly on its own axis. When the block comes into
    view the devices drop onto their places, 3rd first and 1st last. Hover turns a device to face
    you and holds it. They move even when the system asks for reduced motion: the owner wants
-   the prizes to turn for everyone (overrides the reduced-motion rule in CLAUDE.md).
+   the prizes to turn for everyone (see src/lib/motion.ts).
    Models come from lumora.nextRound.prizes (stand-ins for now; the note under the podium says so). */
 
 type Kind = "tablet" | "phone" | "watch";
 
-/** owner, 3 Dec 2026: the prizes turn and drop even with reduced motion on. false brings the rule back. */
-const MOTION_ALWAYS = true;
 
 /** size of each device in px: body width and height, corner radius, thickness */
 const DIMS: Record<Kind, { w: number; h: number; r: number; depth: number }> = {
@@ -38,7 +37,7 @@ const GLASS = "#141922";
 const STRAP = "#3a4252";
 
 function Device3D({ kind }: { kind: Kind }) {
-  const reduce = MOTION_ALWAYS ? false : matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = useStill();
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box);
   const hold = useRef(false);
@@ -115,7 +114,7 @@ const DROP_DELAY: Record<number, number> = { 3: 0, 2: 0.3, 1: 0.6 };
 
 export function Prizes() {
   useLang();
-  const reduce = MOTION_ALWAYS ? false : matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = useStill();
   // 1st, 2nd, 3rd in reading order; CSS order puts 1st in the middle
   const prizes = [...lumora.nextRound.prizes].sort((a, b) => a.place - b.place);
   return (

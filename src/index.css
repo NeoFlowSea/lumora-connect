@@ -263,16 +263,6 @@ textarea {
   filter: drop-shadow(0 0 6px var(--color-glow));
 }
 
-/* the bar under the playing stage in the steps loop */
-@keyframes step-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
