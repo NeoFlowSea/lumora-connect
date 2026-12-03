@@ -252,6 +252,11 @@ export const lumora = {
   } as Record<string, string>,
 };
 
+/** true until the evening of the next round; after that the site stops offering registration for it */
+export function nextRoundOpen(now = Date.now()): boolean {
+  return now < new Date(lumora.nextRound.start).getTime() + 10 * 3600 * 1000;
+}
+
 /** URL of a core team photo */
 export function teamPhoto(name: string): string {
   return `${import.meta.env.BASE_URL}photos/team/${name.includes(".") ? name : `${name}.webp`}`;

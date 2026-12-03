@@ -54,8 +54,9 @@ export function StepsLoop() {
   return (
     <div
       ref={box}
-      onMouseEnter={() => setHold(true)}
-      onMouseLeave={() => setHold(false)}
+      // only a real mouse pauses it: on a phone a tap would otherwise stop the loop for good
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+      onPointerLeave={() => setHold(false)}
       onFocus={(e) => e.target.matches(":focus-visible") && setHold(true)}
       onBlur={() => setHold(false)}
       className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)]"

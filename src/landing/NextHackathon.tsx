@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, MapPin, Trophy, Users } from "lucide-react";
 import { fmtDate, locale, useLang } from "../i18n";
-import { lumora, photo } from "../content/lumora";
+import { lumora, nextRoundOpen, photo } from "../content/lumora";
 import { Countdown } from "../components/Countdown";
 import { Fade, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
@@ -50,6 +50,27 @@ export function NextHackathon({ allRounds = false }: { allRounds?: boolean }) {
    announced them. Registration goes to the Lumora Telegram channel until a form link exists. */
 function NextRound() {
   const r = lumora.nextRound;
+  // once the day is over, no countdown at zero and no Register: the next round is being planned
+  if (!nextRoundOpen()) {
+    return (
+      <div className="rounded-xl bg-surface p-6 text-ink ring-2 ring-accent md:p-10">
+        <h3 className="text-[clamp(26px,3.4vw,40px)] font-bold leading-[1.1] tracking-[-0.03em]">
+          <Stable k="landing.next.noneTitle" />
+        </h3>
+        <p className="mt-3 max-w-[60ch] text-[16px] text-mist">
+          <Stable k="landing.next.noneText" />
+        </p>
+        <a
+          href={lumora.links.telegram}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-8 inline-flex min-h-14 items-center justify-center rounded-lg bg-accent px-8 text-[17px] font-semibold text-on-accent transition-colors hover:bg-accent-deep"
+        >
+          <Stable k="landing.next.follow" />
+        </a>
+      </div>
+    );
+  }
   const date = fmtDate(new Date(`${r.date}T12:00`), { day: "numeric", month: "long", year: "numeric" });
   return (
     // the one card on the page that is about something still to come: larger, with an orange outline

@@ -206,7 +206,7 @@ export function RegionMap() {
                       <button
                         type="button"
                         onClick={() => setActive(r.key)}
-                        className="min-h-9 rounded-md border border-line px-2.5 text-[13px] transition-colors hover:border-sky hover:text-sky"
+                        className="min-h-11 rounded-md border border-line px-2.5 text-[13px] transition-colors hover:border-sky hover:text-sky"
                       >
                         <Stable k={`home.region.${r.key}`} />
                       </button>

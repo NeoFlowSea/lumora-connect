@@ -75,8 +75,9 @@ function Device3D({ kind }: { kind: Kind }) {
       ref={box}
       className="grid h-[118px] place-items-end justify-center"
       style={{ perspective: 600 }}
-      onMouseEnter={face}
-      onMouseLeave={() => (hold.current = false)}
+      // a real mouse only: a tap on a phone would otherwise stop the device for good
+      onPointerEnter={(e) => e.pointerType === "mouse" && face()}
+      onPointerLeave={() => (hold.current = false)}
     >
       <motion.div className="relative" style={{ width: w, height: h, rotateY: angle, transformStyle: "preserve-3d", marginBottom: watch ? 18 : 0 }}>
         {layers}

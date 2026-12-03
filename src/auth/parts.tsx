@@ -18,7 +18,7 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
     <div className={`min-h-[100svh] bg-paper ${side ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,580px)]" : ""}`}>
       <div className="flex min-h-[100svh] min-w-0 flex-col">
         <header className="flex h-16 items-center justify-between gap-3 px-4 sm:px-8">
-          <a href="#/" aria-label={t("common.nav.home")} className="min-w-0">
+          <a href="#/" aria-label={t("common.nav.home")} className="flex min-h-11 min-w-0 items-center">
             <Wordmark size={28} connect={false} />
           </a>
           <div className="flex shrink-0 items-center gap-3">
@@ -33,10 +33,10 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
           <div className="w-full min-w-0 max-w-[460px]">{children}</div>
         </main>
         <footer className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pb-6 text-[12px] text-mist sm:px-8">
-          <a href="#/terms" className="hover:text-ink">
+          <a href="#/terms" className="inline-flex min-h-11 items-center hover:text-ink">
             {t("common.footer.terms")}
           </a>
-          <a href="#/privacy" className="hover:text-ink">
+          <a href="#/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
             {t("common.footer.privacy")}
           </a>
           <span>{t("common.footer.preview")}</span>

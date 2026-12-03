@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Building2, Check, ExternalLink, GraduationCap, Instagram, Linkedin, Send } from "lucide-react";
 import { LogoTile, Shield } from "../components/Logo";
 import { locale, useLang } from "../i18n";
-import { lumora, photo, teamPhoto } from "../content/lumora";
+import { lumora, nextRoundOpen, photo, teamPhoto } from "../content/lumora";
 import { btn } from "../components/ui";
 import { sectionLink } from "../lib/router";
 import { Proof } from "./Proof";
@@ -76,7 +76,14 @@ function HomeHero() {
           <p className="mt-5 max-w-[68ch] text-[18px] font-medium leading-relaxed text-ink/85 md:text-[20px]"><Stable k="home.hero.steps" /></p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <CodeRegister href={join} />
+            {nextRoundOpen() ? (
+              <CodeRegister href={join} />
+            ) : (
+              // after the round: follow the channel for the next one
+              <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className="inline-flex min-h-14 items-center justify-center rounded-lg bg-accent px-8 text-[17px] font-semibold text-on-accent transition-colors hover:bg-accent-deep">
+                <Stable k="landing.next.follow" />
+              </a>
+            )}
             <a href="#/connect" className="inline-flex min-h-14 items-center justify-center rounded-lg border border-line px-8 text-[17px] font-semibold transition-colors hover:border-sky hover:bg-tint">
               <Stable k="home.hero.connect" />
             </a>
