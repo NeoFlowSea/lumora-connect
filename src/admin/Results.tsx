@@ -23,7 +23,8 @@ export function Results({ id }: { id?: string }) {
 
 function AllStats() {
   const stats = useApi(() => judging.stats(null), []);
-  const list = stats.data ?? [];
+  // past rounds from before the platform have no teams here: show only events with data or still to come
+  const list = (stats.data ?? []).filter((e) => e.teams > 0 || (e.status !== "finished" && e.status !== "cancelled"));
   const upcoming = list.filter((e) => e.status !== "finished" && e.status !== "cancelled");
   const sum = (k: keyof EventStats) => upcoming.reduce((s, e) => s + (e[k] as number), 0);
 
