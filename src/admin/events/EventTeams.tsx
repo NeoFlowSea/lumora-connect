@@ -10,6 +10,7 @@ import { go } from "../../lib/router";
 import { placeTitle } from "../../app/HackathonsTab";
 import { lumora } from "../../content/lumora";
 import { BotTools } from "./BotTools";
+import { TeamActions } from "./TeamActions";
 import { statusTone } from "./shared";
 
 const smallBtn = `${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint md:min-h-9`;
@@ -237,6 +238,7 @@ export function EventTeams({ id }: { id: string }) {
                         <Copy size={13} /> {t("admin.teams.copyLink")}
                       </button>
                     )}
+                    <TeamActions team={x} />
                     <div className="mt-3 grid gap-1 text-[13px]">
                       {extra(t("app.hack.contact"), x.contact)}
                       {extra("GitHub", x.github)}

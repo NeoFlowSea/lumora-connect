@@ -218,6 +218,11 @@ const TEXT: Record<string, Record<Lang, string>> = {
     uz: "{title} natijalari e'lon qilindi. Qatnashganingiz uchun rahmat!",
     en: "{title} results are out. Thank you for taking part!",
   },
+  notSelected: {
+    ru: "Спасибо за заявку на {title}. К сожалению, команда «{team}» не прошла отбор на этот раунд: мест меньше, чем желающих. Следите за каналом {ch}, скоро будут новые хакатоны, ждём вашу заявку.",
+    uz: "{title} uchun arizangiz uchun rahmat. Afsuski, «{team}» jamoasi bu raund saralashidan o'tmadi: joylar xohlovchilardan kam. {ch} kanalini kuzatib boring, tez orada yangi xakatonlar bo'ladi, arizangizni kutamiz.",
+    en: "Thank you for applying to {title}. Unfortunately, team \"{team}\" did not pass the selection for this round: there are fewer places than applicants. Follow {ch}: new hackathons are coming soon and we'll be glad to see your application.",
+  },
   eventBtn: { ru: "Открыть событие", uz: "Tadbirni ochish", en: "Open the event" },
   s1: {
     ru: "{title} позади. Три коротких вопроса, это займёт 10 секунд.\n\n1. Как вам хакатон в целом?",
@@ -917,6 +922,8 @@ async function sendOut(r: OutRow, lang: Lang) {
     case "placed":
     case "resultsOut":
       return await say(r.tg_id, tx(r.kind, lang, v), open);
+    case "notSelected":
+      return await say(r.tg_id, tx("notSelected", lang, v), [[{ text: tx("openChannel", lang), url: CHANNEL_URL }]]);
     case "broadcast":
       return await say(r.tg_id, `${v.title}\n\n${v.text}`, open);
     case "survey":
