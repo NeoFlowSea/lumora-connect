@@ -511,6 +511,7 @@ function AdminsBlock({ meId }: { meId: string }) {
   });
   const levelOptions = [
     { value: "volunteer", label: t("admin.level.volunteer") },
+    { value: "judge", label: t("admin.level.judge") },
     { value: "moderator", label: t("admin.level.moderator") },
     { value: "super", label: t("admin.level.super") },
   ];
@@ -559,7 +560,7 @@ function AdminsBlock({ meId }: { meId: string }) {
             options={[{ value: "", label: t("admin.admins.pick") }, ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
           />
         </Field>
-        <Field label={t("admin.admins.level")} hint={level === "volunteer" ? t("admin.admins.volunteerHint") : undefined}>
+        <Field label={t("admin.admins.level")} hint={level === "volunteer" ? t("admin.admins.volunteerHint") : level === "judge" ? t("admin.admins.judgeHint") : undefined}>
           <Select value={level} onChange={(e) => setLevel(e.target.value as AdminLevel)} options={levelOptions} />
         </Field>
         <div className="md:col-span-2">

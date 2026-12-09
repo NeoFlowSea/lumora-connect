@@ -4,6 +4,7 @@ import { api, localNow, myMemberRows, statusLabel } from "../api";
 import { useAction, useApi, useSession } from "../api/hooks";
 import type { Badge, Hackathon, TalentProfile, TeamMember, TeamMemberInput, TeamRegistration } from "../api/types";
 import { ConnectTelegramButton, useTelegramLink } from "./parts/telegram";
+import { ProjectLinks } from "./parts/ProjectLinks";
 import { Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner, Textarea, when } from "../components/form";
 import { Modal, Pill, btn, useToast } from "../components/ui";
 import { lumora, photo } from "../content/lumora";
@@ -1082,6 +1083,9 @@ function TeamPanel({ team, h, canCancel, onCancel }: { team: TeamRegistration; h
 
       {editing && <MembersEditor team={team} h={h} members={list} onDone={() => setEditing(false)} />}
 
+      {/* links to the project for the judges; from the day before the event until results */}
+      {open && localNow().slice(0, 10) >= shiftDay(h.start.slice(0, 10), -1) && <ProjectLinks teamId={team.id} />}
+
       <div className="mt-3 flex flex-wrap gap-2">
         {isLead && open && !editing && !team.confirmedAt && (
           <button type="button" onClick={() => setEditing(true)} className={btn.ghost}>
@@ -1163,4 +1167,11 @@ function MembersEditor({ team, h, members, onDone }: { team: TeamRegistration; h
       </div>
     </form>
   );
+}
+
+/** "2026-12-13" plus n days, as "YYYY-MM-DD" */
+function shiftDay(d: string, n: number): string {
+  const x = new Date(`${d}T12:00:00`);
+  x.setDate(x.getDate() + n);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 }

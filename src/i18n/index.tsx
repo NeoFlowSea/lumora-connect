@@ -104,6 +104,13 @@ export function t(key: string, vars?: Record<string, string | number>, l: Lang =
   return s;
 }
 
+/** a city name ("Tashkent") in the current language, from home.city.<name>; the name itself otherwise */
+export function cityLabel(name: string): string {
+  const k = `home.city.${name}`;
+  const v = t(k);
+  return v === k ? name : v;
+}
+
 /** label for a track id such as "Data & AI"; the id itself is kept in data */
 export function trackLabel(name: string): string {
   const k = `common.track.${name}`;

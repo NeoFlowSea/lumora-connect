@@ -66,7 +66,8 @@ function Explore() {
 /* Same layout as the Connect hero: kicker, headline, text and two doors, a photo where the deck is. */
 function HomeHero() {
   useLang();
-  const join = `#/app/hackathons/${lumora.nextRound.id}?register=1`;
+  // three cities on one day: the button leads to the block where people pick their city
+  const join = sectionLink("", "hackathons");
   return (
     <section id="top" className="pt-24 md:pt-32">
       <div className={`${wrap} grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-10`}>

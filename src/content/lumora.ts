@@ -33,18 +33,25 @@ export const lumora = {
   /** all 14 regions, as listed in the previous site's application form. Names: home.region.<key> */
   regions: ["karakalpakstan", "khorezm", "navoiy", "bukhara", "samarkand", "kashkadarya", "surkhandarya", "jizzakh", "syrdarya", "tashkentRegion", "tashkent", "namangan", "andijan", "fergana"],
 
-  /** the next round, as announced by the team on 26 Nov 2026. The start time is not announced yet:
-      10:00 Tashkent time is a stand-in for the countdown; the city is assumed from the venue. */
+  /** the next rounds: three on one day (Lumora channel, 9 Dec 2026: Tashkent, Namangan, Surkhandarya
+      on 13 December, registration until 12 December). Samsung partners the Tashkent round only
+      (owner, 10 Dec). The start time is not announced: 10:00 is a stand-in for the countdown, and
+      the site says the time is still to be confirmed. Venues: "" until announced. */
   nextRound: {
-    /** the same event in the database, where people register (supabase/migrations/0002) */
-    id: "r-tashkent-2026-12",
-    date: "2026-12-06",
-    start: "2026-12-06T10:00:00+05:00",
-    venue: "Holiday Inn",
-    city: "Tashkent",
-    partner: "Samsung",
+    date: "2026-12-13",
+    start: "2026-12-13T10:00:00+05:00",
+    timeTbc: true,
+    regClose: "2026-12-12",
     teamMin: 2,
     teamMax: 5,
+    /** each city is its own event in the database (supabase/migrations/0010), where people register */
+    cities: [
+      { id: "r-tashkent-2026-12", city: "Tashkent", venue: "Holiday Inn", partner: "Samsung" },
+      { id: "r-namangan-2026-12", city: "Namangan", venue: "", partner: "" },
+      { id: "r-surkhandarya-2026-12", city: "Surkhandarya", venue: "", partner: "" },
+    ],
+    /** the city whose round has the prizes below */
+    prizeCity: "Tashkent",
     /** prizes for the top three. Stand-in models (owner, 3 Dec 2026: "ordinary mid-range Samsung devices
         until the exact models are known"); the site says the models are still being confirmed. */
     prizes: [

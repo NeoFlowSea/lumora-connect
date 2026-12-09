@@ -7,18 +7,23 @@
 // From Telegram (webhook):
 //   /start l_<id>     sign in on the site: the bot asks to confirm, the site then gets a session
 //   /start r_<code>   a friend invited by someone (counts once when subscribed to the channel)
-//   /invite, /pass    the person's invite link and QR pass (3 friends -> a pass)
+//   /status           the person's teams and where each stands (registered, confirm, pass, arrived)
+//   /pass             the QR pass (confirmed team + subscribed to the channel)
+//   /invite           a personal link to invite friends to the channel (optional, gives no pass)
+//   menu button       opens the site as a Telegram Mini App (APP_URL), signed in with Telegram
 //   /start <code>     connect this Telegram to a site account (code from channel_code())
 //   /start t_<code>   confirm a place in a team before the event (code = teams.confirm_code)
 //   buttons           t:<code> check again, m:<code> a small team agrees to be merged
 // From the site, not signed in:
 //   { action: "login_start" }               a sign-in request: { id, secret, link }
 //   { action: "login_poll", id, secret }    "waiting" | "expired" | { status: "ok", token_hash }
+//   { action: "webapp_login", initData }   inside the Mini App: { status: "ok", token_hash } after checking
+//                                          Telegram's signature of initData
 //   GET                                      health: bot, webhook and channel state (no secrets)
 // From the site, signed in:
 //   { action: "recheck" }                   check the channel again for the connected Telegram
-//   { action: "setup" }          (admin)    point the bot's webhook here, report the channel
-//   { action: "request_confirm", hid }  (admin)  ask every team of an event to confirm
+//   { action: "setup" }          (super/moderator)  point the bot's webhook here, report the channel
+//   { action: "request_confirm", hid }  (super/moderator)  ask every team of an event to confirm
 // The database side is supabase/migrations/0004 and 0005.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -30,11 +35,13 @@ const BOT = "Lumora_connect_bot";
 // the channel people subscribe to. Testing on @Lumora_test1 for now; the real one is @thelumoraa
 const CHANNEL = "@Lumora_test1";
 const CHANNEL_URL = `https://t.me/${CHANNEL.slice(1)}`;
-/** friends in the channel through someone's link that earn them a QR pass (texts say {need}) */
-const FRIENDS_NEEDED = 2;
+/** friends to invite before the QR pass. 0 since 9 Dec 2026: the channel alone is enough (owner) */
+const FRIENDS_NEEDED = 0;
 /** QR passes go only to members of confirmed teams; invites give no pass (owner, 3 Dec 2026) */
 const REFERRAL_PASS = false;
 const SITE = "https://neoflowsea.github.io/lumora-connect/";
+/** the site as a Telegram Mini App: ?tg=1 tells it to sign in with Telegram; go = the page to open */
+const appUrl = (go = "/app/hackathons") => `${SITE}?tg=1&go=${encodeURIComponent(go)}`;
 
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? PROJECT_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -80,9 +87,9 @@ const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => Stri
 
 const TEXT: Record<string, Record<Lang, string>> = {
   hello: {
-    ru: "Это бот Lumora: IT case-соревнований по всему Узбекистану.\n\nЗдесь можно войти на сайт Lumora, подтвердить участие команды и пригласить друзей в канал {ch}. QR-пропуск на хакатон: за 2–3 дня до события бот попросит подтвердить участие команды, а после этого нужно быть в канале и позвать {need} друзей.",
-    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\nBu yerda Lumora saytiga kirish, jamoa qatnashishini tasdiqlash va do'stlarni {ch} kanaliga taklif qilish mumkin. Xakatonga QR-ruxsatnoma: tadbirdan 2–3 kun oldin bot jamoa qatnashishini tasdiqlashni so'raydi, keyin kanalda bo'lish va {need} do'stni chaqirish kerak.",
-    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\nHere you can sign in to the Lumora site, confirm your team and invite friends to {ch}. The QR pass to a hackathon: 2–3 days before the event the bot asks your team to confirm; then you need to be in the channel and invite {need} friends.",
+    ru: "Это бот Lumora: IT case-соревнования по всему Узбекистану.\n\n«Регистрация» открывает приложение Lumora прямо в Telegram: там можно записать команду на хакатон. «Мои команды» покажет, в какой вы команде и что дальше.\n\nЗа 2–3 дня до хакатона бот попросит подтвердить участие. Для этого нужно быть в канале {ch}, после подтверждения придёт QR-пропуск.",
+    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\n«Ro'yxatdan o'tish» Lumora ilovasini Telegramning o'zida ochadi: u yerda jamoani xakatonga yozish mumkin. «Jamoalarim» qaysi jamoadasiz va keyin nima bo'lishini ko'rsatadi.\n\nXakatondan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi. Buning uchun {ch} kanalida bo'lish kerak, tasdiqlagach QR-ruxsatnoma keladi.",
+    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\n\"Register\" opens the Lumora app right in Telegram, where you can sign your team up for a hackathon. \"My teams\" shows your team and what comes next.\n\n2–3 days before the hackathon the bot asks you to confirm. You need to be in {ch} for that; after you confirm, the QR pass arrives.",
   },
   loginAsk: {
     ru: "Вход на сайт Lumora.\n\nПодтвердите, только если вы сами сейчас нажали «Войти через Telegram» на сайте Lumora. Если нет, просто ничего не нажимайте.",
@@ -101,9 +108,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "This sign-in is already confirmed. To sign in again, tap the button on the site again.",
   },
   inviteText: {
-    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на {ch} (если уже подписан, тоже засчитается).\n\nДрузей в канале по вашей ссылке: {n}. Для QR-пропуска нужно {need}, после того как ваша команда подтвердит участие.",
-    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi (oldin obuna bo'lgan bo'lsa ham hisoblanadi).\n\nHavolangiz orqali kanaldagi do'stlar: {n}. QR-ruxsatnoma uchun jamoangiz qatnashishni tasdiqlagach {need} ta kerak.",
-    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to {ch} (it counts if they're already subscribed too).\n\nFriends in the channel with your link: {n}. The QR pass needs {need}, after your team confirms its place.",
+    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на {ch}.\n\nДрузей в канале по вашей ссылке: {n}.",
+    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi.\n\nHavolangiz orqali kanaldagi do'stlar: {n}.",
+    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to {ch}.\n\nFriends in the channel with your link: {n}.",
   },
   shareText: {
     ru: "Lumora: IT case-соревнования в Узбекистане. Подписывайся на канал, там анонсы хакатонов",
@@ -113,6 +120,31 @@ const TEXT: Record<string, Record<Lang, string>> = {
   shareBtn: { ru: "Отправить друзьям", uz: "Do'stlarga yuborish", en: "Send to friends" },
   inviteBtn: { ru: "Пригласить друзей", uz: "Do'stlarni taklif qilish", en: "Invite friends" },
   passBtn: { ru: "Мой пропуск", uz: "Ruxsatnomam", en: "My pass" },
+  appBtn: { ru: "Регистрация", uz: "Ro'yxatdan o'tish", en: "Register" },
+  statusBtn: { ru: "Мои команды", uz: "Jamoalarim", en: "My teams" },
+  stNone: {
+    ru: "Вас пока нет ни в одной команде. Зарегистрируйте команду кнопкой «Регистрация». Если вас записал тимлид, проверьте, что он указал ваш юзернейм{u}.",
+    uz: "Siz hozircha hech qaysi jamoada yo'qsiz. Jamoani «Ro'yxatdan o'tish» tugmasi orqali yozing. Agar sizni sardor yozgan bo'lsa, u username'ingizni{u} ko'rsatganini tekshiring.",
+    en: "You're not in any team yet. Register a team with the \"Register\" button. If your team lead signed you up, check they entered your username{u}.",
+  },
+  stTitle: { ru: "Ваши команды:", uz: "Jamoalaringiz:", en: "Your teams:" },
+  stLine: {
+    ru: "• «{team}», {title} ({city}, {when}). {role}\n  Статус: {status}",
+    uz: "• «{team}», {title} ({city}, {when}). {role}\n  Holat: {status}",
+    en: "• \"{team}\", {title} ({city}, {when}). {role}\n  Status: {status}",
+  },
+  stLead: { ru: "Вы тимлид.", uz: "Siz sardorsiz.", en: "You're the team lead." },
+  stMember: { ru: "Вас записал(а) {lead}.", uz: "Sizni {lead} yozgan.", en: "Signed up by {lead}." },
+  stRegistered: {
+    ru: "заявка принята. За 2–3 дня до хакатона бот попросит подтвердить участие.",
+    uz: "ariza qabul qilindi. Xakatondan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi.",
+    en: "registered. 2–3 days before the hackathon the bot will ask you to confirm.",
+  },
+  stAsk: { ru: "ждём вашего подтверждения, нажмите кнопку ниже.", uz: "tasdig'ingizni kutyapmiz, quyidagi tugmani bosing.", en: "waiting for you to confirm, tap the button below." },
+  stConfirmed: { ru: "вы подтвердили участие.", uz: "qatnashishni tasdiqladingiz.", en: "you confirmed your place." },
+  stPass: { ru: "подтверждено, QR-пропуск выдан (/pass).", uz: "tasdiqlangan, QR-ruxsatnoma berilgan (/pass).", en: "confirmed, QR pass issued (/pass)." },
+  stArrived: { ru: "вы на месте, удачи!", uz: "siz joydasiz, omad!", en: "you're checked in, good luck!" },
+  stConfirmBtn: { ru: "Подтвердить: «{team}»", uz: "Tasdiqlash: «{team}»", en: "Confirm: \"{team}\"" },
   siteBtn: { ru: "Открыть сайт", uz: "Saytni ochish", en: "Open the site" },
   friendHello: {
     ru: "{who} приглашает вас в Lumora: однодневные IT case-соревнования по всему Узбекистану.\n\nПодпишитесь на канал {ch}: там анонсы хакатонов, кейсы и результаты. Потом нажмите «Я подписался».",
@@ -130,9 +162,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "This is your own link. Send it to your friends: /invite",
   },
   friendPlus: {
-    ru: "+1: {friend} теперь в канале Lumora по вашей ссылке. Друзей в канале: {n} из {need}.",
-    uz: "+1: {friend} havolangiz orqali Lumora kanalida. Kanaldagi do'stlar: {n} / {need}.",
-    en: "+1: {friend} joined the Lumora channel with your link. Friends in the channel: {n} of {need}.",
+    ru: "+1: {friend} теперь в канале Lumora по вашей ссылке. Друзей в канале: {n}.",
+    uz: "+1: {friend} havolangiz orqali Lumora kanalida. Kanaldagi do'stlar: {n}.",
+    en: "+1: {friend} joined the Lumora channel with your link. Friends in the channel: {n}.",
   },
   passCaption: {
     ru: "Ваш QR-пропуск на {event}.\nКод: {code}\n\nПокажите его на входе в день хакатона. Не пересылайте его другим: пропуск именной.",
@@ -155,14 +187,14 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "Last step to your QR pass: invite {need} friends to {ch} with your personal link. A friend opens it and subscribes (it counts if they're already subscribed). Now: {n} of {need}.\n\n{link}",
   },
   passReady: {
-    ru: "Готово: участие подтверждено, вы в канале и позвали {need} друзей. Вот ваш QR-пропуск.",
-    uz: "Tayyor: qatnashish tasdiqlandi, siz kanaldasiz va {need} do'stni chaqirdingiz. Mana QR-ruxsatnomangiz.",
-    en: "Done: your place is confirmed, you're in the channel and invited {need} friends. Here is your QR pass.",
+    ru: "Готово: участие подтверждено, вы в канале. Вот ваш QR-пропуск.",
+    uz: "Tayyor: qatnashish tasdiqlandi, siz kanaldasiz. Mana QR-ruxsatnomangiz.",
+    en: "Done: your place is confirmed and you're in the channel. Here is your QR pass.",
   },
   passNotYet: {
-    ru: "Пропуска пока нет. QR-пропуск выдаётся так: за 2–3 дня до хакатона бот попросит вашу команду подтвердить участие, после подтверждения нужно быть в канале и позвать {need} друзей по своей ссылке (/invite).",
-    uz: "Hozircha ruxsatnoma yo'q. QR-ruxsatnoma shunday beriladi: xakatondan 2–3 kun oldin bot jamoangizdan qatnashishni tasdiqlashni so'raydi, tasdiqlagach kanalda bo'lish va havolangiz orqali {need} do'stni chaqirish kerak (/invite).",
-    en: "No pass yet. Here is how it works: 2–3 days before the hackathon the bot asks your team to confirm; after that you need to be in the channel and invite {need} friends with your link (/invite).",
+    ru: "Пропуска пока нет. QR-пропуск выдаётся так: за 2–3 дня до хакатона бот попросит вашу команду подтвердить участие. Подтвердите, будучи подписанным на канал {ch}, и пропуск придёт сразу. Где вы сейчас: /status",
+    uz: "Hozircha ruxsatnoma yo'q. QR-ruxsatnoma shunday beriladi: xakatondan 2–3 kun oldin bot jamoangizdan qatnashishni tasdiqlashni so'raydi. {ch} kanaliga obuna bo'lib tasdiqlang, ruxsatnoma darhol keladi. Hozir qayerdasiz: /status",
+    en: "No pass yet. Here is how it works: 2–3 days before the hackathon the bot asks your team to confirm. Confirm while subscribed to {ch} and the pass arrives right away. Where you are now: /status",
   },
   nextEvent: { ru: "ближайший хакатон Lumora", uz: "eng yaqin Lumora xakatoni", en: "the next Lumora hackathon" },
   // messages from the database queue (bot_outbox)
@@ -306,7 +338,7 @@ const TEXT: Record<string, Record<Lang, string>> = {
 };
 const tx = (key: string, lang: Lang, v?: Vars) => fill(TEXT[key][lang], v);
 
-type Button = { text: string; url?: string; callback_data?: string };
+type Button = { text: string; url?: string; callback_data?: string; web_app?: { url: string } };
 async function say(chatId: number, text: string, buttons?: Button[][]) {
   return await tg("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true, ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}) });
 }
@@ -622,7 +654,14 @@ async function loginPoll(id: string, secret: string) {
   if (Date.now() - new Date(r.created_at).getTime() > LOGIN_TTL_MS) return { status: "expired" };
   if (!r.confirmed_at) return { status: "waiting" };
   if (r.used_at) return { status: "expired" };
-  const acc = await accountFor(r.tg_id, r.tg_username, r.tg_name ?? "Lumora");
+  const out = await sessionFor(r.tg_id, r.tg_username, r.tg_name ?? "Lumora");
+  if (out.status === "ok") await db.from("login_requests").update({ used_at: new Date().toISOString() }).eq("id", id);
+  return out;
+}
+
+/** a one-time token the site exchanges for a session of this Telegram user's account */
+async function sessionFor(tgId: number, username: string | null, name: string) {
+  const acc = await accountFor(tgId, username, name);
   if ("error" in acc) {
     console.error("login", acc.error);
     return { status: "error" };
@@ -632,8 +671,31 @@ async function loginPoll(id: string, secret: string) {
     console.error("generateLink", error?.message);
     return { status: "error" };
   }
-  await db.from("login_requests").update({ used_at: new Date().toISOString() }).eq("id", id);
   return { status: "ok", token_hash: data.properties.hashed_token };
+}
+
+/** inside the Mini App: Telegram signs initData with the bot token; a valid, fresh one signs the person in */
+async function webappLogin(initData: string) {
+  const p = new URLSearchParams(initData);
+  const hash = p.get("hash") ?? "";
+  p.delete("hash");
+  const check = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}=${v}`).join("\n");
+  const enc = new TextEncoder();
+  const hmac = async (key: BufferSource, data: string) =>
+    crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), enc.encode(data));
+  const secret = await hmac(enc.encode("WebAppData"), TOKEN);
+  const sig = [...new Uint8Array(await hmac(secret, check))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (!hash || sig !== hash) return { status: "bad" };
+  if (!(Date.now() / 1000 - Number(p.get("auth_date") ?? 0) < 24 * 3600)) return { status: "expired" };
+  let user: (From & { first_name?: string; last_name?: string }) | null = null;
+  try {
+    user = JSON.parse(p.get("user") ?? "null");
+  } catch {
+    user = null;
+  }
+  if (!user?.id) return { status: "bad" };
+  await seen(user);
+  return await sessionFor(user.id, user.username?.toLowerCase() ?? null, fullName(user));
 }
 
 /* ---------- invites and passes ---------- */
@@ -752,10 +814,54 @@ async function friendCame(code: string, from: From & { first_name?: string; last
 }
 
 const menu = (lang: Lang): Button[][] => [
-  [{ text: tx("inviteBtn", lang), callback_data: "inv" }],
-  [{ text: tx("passBtn", lang), callback_data: "pass" }],
+  [{ text: tx("appBtn", lang), web_app: { url: appUrl() } }],
+  [{ text: tx("statusBtn", lang), callback_data: "st" }, { text: tx("passBtn", lang), callback_data: "pass" }],
   [{ text: tx("siteBtn", lang), url: SITE }],
 ];
+
+/* ---------- where the person stands ---------- */
+
+/** every team this Telegram is in (by id or username), with its status, and a confirm button where needed */
+async function showStatus(from: From & { first_name?: string; last_name?: string }, chatId: number) {
+  const lang = pickLang(from.language_code);
+  const username = from.username?.toLowerCase();
+  const base = db.from("team_members").select("id, team_id, hackathon_id, is_lead, confirmed_at, arrived_at").is("declined_at", null);
+  const { data: rows } = await (username ? base.or(`tg_id.eq.${from.id},username.eq.${username}`) : base.eq("tg_id", from.id));
+  const teamIds = [...new Set((rows ?? []).map((r) => r.team_id))];
+  const eventIds = [...new Set((rows ?? []).map((r) => r.hackathon_id))];
+  const [{ data: teams }, { data: events }, { data: leads }, { data: passes }] = await Promise.all([
+    db.from("teams").select("id, confirm_code, confirm_requested_at, data").in("id", teamIds.length ? teamIds : ["-"]),
+    db.from("hackathons").select("id, status, data").in("id", eventIds.length ? eventIds : ["-"]),
+    db.from("team_members").select("team_id, name, username").eq("is_lead", true).in("team_id", teamIds.length ? teamIds : ["-"]),
+    db.from("passes").select("hackathon_id").eq("tg_id", from.id),
+  ]);
+  const lines: string[] = [];
+  const buttons: Button[][] = [];
+  for (const r of rows ?? []) {
+    const t = teams?.find((x) => x.id === r.team_id);
+    const ev = events?.find((x) => x.id === r.hackathon_id);
+    if (!t || !ev || ev.status === "finished" || ev.status === "cancelled") continue;
+    const lead = leads?.find((x) => x.team_id === r.team_id);
+    const hasPass = !!passes?.some((x) => x.hackathon_id === r.hackathon_id);
+    const status = r.arrived_at ? tx("stArrived", lang)
+      : hasPass ? tx("stPass", lang)
+      : r.confirmed_at ? tx("stConfirmed", lang)
+      : t.confirm_requested_at ? tx("stAsk", lang)
+      : tx("stRegistered", lang);
+    if (!r.confirmed_at && t.confirm_requested_at && t.confirm_code) {
+      buttons.push([{ text: tx("stConfirmBtn", lang, { team: t.data.teamName }), callback_data: `t:${t.confirm_code}` }]);
+    }
+    lines.push(tx("stLine", lang, {
+      team: t.data.teamName, title: ev.data.title, city: ev.data.city ?? "", when: when(ev.data.start, lang), status,
+      role: r.is_lead ? tx("stLead", lang) : tx("stMember", lang, { lead: lead ? (lead.username ? `@${lead.username}` : lead.name) : "—" }),
+    }));
+  }
+  if (!lines.length) {
+    return say(chatId, tx("stNone", lang, { u: username ? ` (@${username})` : "" }), [[{ text: tx("appBtn", lang), web_app: { url: appUrl() } }]]);
+  }
+  buttons.push([{ text: tx("appBtn", lang), web_app: { url: appUrl() } }]);
+  return say(chatId, [tx("stTitle", lang), ...lines].join("\n\n"), buttons);
+}
 
 /* ---------- keeping the bot set up ---------- */
 
@@ -766,14 +872,16 @@ function ensureSetup() {
     try {
       await tg("setWebhook", { url: `${PROJECT_URL}/functions/v1/tg-bot`, secret_token: await webhookSecret(), allowed_updates: ["message", "callback_query"] });
       const cmds: Record<Lang, [string, string][]> = {
-        ru: [["start", "Главное меню"], ["invite", "Пригласить друзей в канал"], ["pass", "Мой QR-пропуск"]],
-        uz: [["start", "Asosiy menyu"], ["invite", "Do'stlarni kanalga taklif qilish"], ["pass", "QR-ruxsatnomam"]],
-        en: [["start", "Main menu"], ["invite", "Invite friends to the channel"], ["pass", "My QR pass"]],
+        ru: [["start", "Главное меню"], ["status", "Мои команды и статус"], ["pass", "Мой QR-пропуск"]],
+        uz: [["start", "Asosiy menyu"], ["status", "Jamoalarim va holat"], ["pass", "QR-ruxsatnomam"]],
+        en: [["start", "Main menu"], ["status", "My teams and status"], ["pass", "My QR pass"]],
       };
       for (const lang of ["ru", "uz", "en"] as Lang[]) {
         const commands = cmds[lang].map(([command, description]) => ({ command, description }));
         await tg("setMyCommands", lang === "ru" ? { commands } : { commands, language_code: lang });
       }
+      // the button next to the message field opens the site inside Telegram
+      await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Lumora", web_app: { url: appUrl() } } });
     } catch (e) {
       console.error("setup", e);
       ready = null;
@@ -897,10 +1005,13 @@ Deno.serve(async (req) => {
         else if (arg.startsWith("t_")) await confirmMember(arg.slice(2), msg.from, msg.chat.id);
         else if (arg) await linkAccount(arg, msg.from, msg.chat.id);
         else if (text.startsWith("/invite")) await showInvite(msg.from, msg.chat.id);
+        else if (text.startsWith("/status")) await showStatus(msg.from, msg.chat.id);
         else if (text.startsWith("/pass")) await showPass(msg.from, msg.chat.id);
         else {
           const lang = pickLang(msg.from?.language_code);
           await say(msg.chat.id, tx("hello", lang), menu(lang));
+          // and right away where the person stands, if they are in a team
+          await showStatus(msg.from, msg.chat.id);
         }
       }
       const cb = u.callback_query;
@@ -912,6 +1023,7 @@ Deno.serve(async (req) => {
         if (kind === "r") await friendCame(code, cb.from, cb.message.chat.id);
         if (kind === "inv") await showInvite(cb.from, cb.message.chat.id);
         if (kind === "pass") await showPass(cb.from, cb.message.chat.id);
+        if (kind === "st") await showStatus(cb.from, cb.message.chat.id);
         if (kind === "t") await confirmMember(code, cb.from, cb.message.chat.id);
         if (kind === "m") await merge("ask", code, cb.from, cb.message.chat.id);
         if (kind === "my") await merge("yes", code, cb.from, cb.message.chat.id);
@@ -934,6 +1046,7 @@ Deno.serve(async (req) => {
   const body0 = await req.clone().json().catch(() => ({}));
   if (body0.action === "login_start") return json(await loginStart());
   if (body0.action === "login_poll") return json(await loginPoll(String(body0.id ?? ""), String(body0.secret ?? "")));
+  if (body0.action === "webapp_login") return json(await webappLogin(String(body0.initData ?? "")));
 
   const user = await siteUser(req);
   if (!user) return json({ error: "signInFirst" }, 401);
@@ -948,8 +1061,8 @@ Deno.serve(async (req) => {
     return json({ status: ok ? "member" : "not_member" });
   }
 
-  const { data: p } = await db.from("profiles").select("kind").eq("id", user.id).maybeSingle();
-  if (p?.kind !== "admin") return json({ error: "notAdmin" }, 403);
+  const { data: p } = await db.from("profiles").select("kind, level").eq("id", user.id).maybeSingle();
+  if (p?.kind !== "admin" || p.level === "volunteer" || p.level === "judge") return json({ error: "notAdmin" }, 403);
 
   if (body.action === "request_confirm" && typeof body.hid === "string") {
     return json(await requestConfirm(body.hid));

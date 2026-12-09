@@ -1,0 +1,212 @@
+import { useEffect, useState } from "react";
+import { Check, ExternalLink, Gavel, Users } from "lucide-react";
+import { judging, type Criterion, type JudgeBoard } from "../api/judging";
+import { useAction, useApi } from "../api/hooks";
+import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, Textarea } from "../components/form";
+import { Pill, btn, useToast } from "../components/ui";
+import { lumora } from "../content/lumora";
+import { cityLabel, fmtDate, getLang, t, useLang } from "../i18n";
+
+/* #/admin/judging: the judges' screen. A judge picks the event, sees the teams (those marked at
+   the entrance, or every team while nobody is marked yet), opens a team's project links and gives
+   points on each criterion with a comment. The list refreshes by itself every 20 seconds.
+   Database side: supabase/migrations/0009 (judge_events, judge_board, judge_score). */
+
+const REFRESH_MS = 20000;
+
+/** the question behind a criterion key, from lumora.judging; the key itself otherwise */
+export function criterionLabel(key: string): string {
+  const q = lumora.judging.find((j) => j.key === key)?.q;
+  return q ? q[getLang()] : key;
+}
+
+export function Judging() {
+  useLang();
+  const events = useApi(() => judging.events(), []);
+  const [hid, setHid] = useState("");
+  useEffect(() => {
+    if (!hid && events.data?.length) {
+      // today's event first, otherwise the next one, otherwise the latest
+      const today = new Date().toISOString().slice(0, 10);
+      const pick = events.data.find((e) => e.start.slice(0, 10) === today) ?? events.data.find((e) => e.start.slice(0, 10) > today) ?? events.data[events.data.length - 1];
+      setHid(pick.id);
+    }
+  }, [events.data, hid]);
+
+  return (
+    <div className="grid gap-6">
+      <div>
+        <h1 className="flex items-center gap-2 text-[clamp(22px,3vw,30px)]">
+          <Gavel size={24} aria-hidden className="text-sky" /> {t("admin.judge.title")}
+        </h1>
+        <p className="mt-1 max-w-[66ch] text-[14px] text-mist">{t("admin.judge.lead")}</p>
+      </div>
+      {events.loading && !events.data ? (
+        <Skeleton rows={2} className="h-24" />
+      ) : events.error ? (
+        <ErrorNote>{events.error}</ErrorNote>
+      ) : !events.data?.length ? (
+        <Empty icon={<Gavel size={20} />} title={t("admin.judge.noEvents")} text={t("admin.judge.noEventsText")} />
+      ) : (
+        <>
+          {events.data.length > 1 && (
+            <div className="max-w-[460px]">
+              <Select
+                aria-label={t("admin.judge.event")}
+                value={hid}
+                onChange={(e) => setHid(e.target.value)}
+                options={events.data.map((e) => ({
+                  value: e.id,
+                  label: [e.title, e.city ? cityLabel(e.city) : "", e.start ? fmtDate(`${e.start.slice(0, 10)}T12:00`, { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · "),
+                }))}
+              />
+            </div>
+          )}
+          {hid && <Board key={hid} hid={hid} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Board({ hid }: { hid: string }) {
+  const board = useApi(() => judging.board(hid), [hid]);
+  const [open, setOpen] = useState<string | null>(null);
+  const { reload } = board;
+  // new teams appear as they are marked at the entrance
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!document.hidden) reload();
+    }, REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, [reload]);
+
+  if (board.loading && !board.data) return <Skeleton rows={3} className="h-20" />;
+  if (board.error && !board.data) return <ErrorNote>{board.error}</ErrorNote>;
+  const b = board.data as JudgeBoard;
+  const done = b.teams.filter((x) => x.mine).length;
+
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[14px] text-mist">{b.onlyArrived ? t("admin.judge.onlyArrived") : t("admin.judge.allTeams")}</p>
+        <Pill tone={done === b.teams.length && done > 0 ? "good" : "tint"}>{t("admin.judge.progress", { n: done, total: b.teams.length })}</Pill>
+      </div>
+      {!b.teams.length ? (
+        <Empty icon={<Users size={20} />} title={t("admin.judge.noTeams")} text={t("admin.judge.noTeamsText")} />
+      ) : (
+        <ul className="grid gap-3">
+          {b.teams.map((team) => (
+            <li key={team.id}>
+              <Card className="!p-4 md:!p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="break-words text-[18px]">{team.name}</h2>
+                    <p className="mt-0.5 text-[13px] text-mist">{t("admin.judge.people", { n: team.people, here: team.arrived })}</p>
+                  </div>
+                  {team.mine ? (
+                    <Pill tone="good">
+                      <Check size={13} aria-hidden /> {t("admin.judge.scored", { total: team.mine.total })}
+                    </Pill>
+                  ) : (
+                    <Pill tone="line">{t("admin.judge.notScored")}</Pill>
+                  )}
+                </div>
+                {team.links.length > 0 ? (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {team.links.map((l, i) => (
+                      <li key={i}>
+                        <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-sky hover:border-sky md:min-h-9">
+                          {l.label || new URL(l.url).hostname} <ExternalLink size={13} aria-hidden />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-[13px] text-mist">{t("admin.judge.noLinks")}</p>
+                )}
+                {team.note && <p className="mt-2 whitespace-pre-line text-[14px]">{team.note}</p>}
+                {open === team.id ? (
+                  <ScoreForm
+                    teamId={team.id}
+                    criteria={b.criteria}
+                    initial={team.mine}
+                    onDone={() => {
+                      setOpen(null);
+                      board.reload();
+                    }}
+                  />
+                ) : (
+                  <button type="button" onClick={() => setOpen(team.id)} className={`${team.mine ? btn.ghost : btn.primary} mt-4`}>
+                    {team.mine ? t("admin.judge.change") : t("admin.judge.score")}
+                  </button>
+                )}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function ScoreForm({ teamId, criteria, initial, onDone }: { teamId: string; criteria: Criterion[]; initial: { vals: Record<string, number>; comment: string } | null; onDone: () => void }) {
+  const toast = useToast();
+  const [vals, setVals] = useState<Record<string, number>>(initial?.vals ?? {});
+  const [comment, setComment] = useState(initial?.comment ?? "");
+  const save = useAction(async () => {
+    await judging.score(teamId, vals, comment);
+    return true;
+  });
+  const missing = criteria.some((c) => vals[c.key] === undefined);
+  const total = criteria.reduce((s, c) => s + (vals[c.key] ?? 0), 0);
+
+  return (
+    <form
+      className="mt-4 grid gap-5 border-t border-line pt-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await save.run()) {
+          toast(t("admin.judge.saved"));
+          onDone();
+        }
+      }}
+    >
+      {criteria.map((c) => (
+        <fieldset key={c.key}>
+          <legend className="text-[15px] font-semibold">{criterionLabel(c.key)}</legend>
+          <div className="mt-2 grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap">
+            {Array.from({ length: c.max }, (_, i) => i + 1).map((v) => {
+              const on = vals[c.key] === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setVals((x) => ({ ...x, [c.key]: v }))}
+                  className={`grid h-11 min-w-11 place-items-center rounded-lg border text-[15px] font-semibold tabular-nums transition-colors ${on ? "border-accent bg-accent text-on-accent" : "border-line hover:border-sky"}`}
+                >
+                  {v}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <label className="grid gap-1.5">
+        <span className="text-[14px] font-semibold">{t("admin.judge.comment")}</span>
+        <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={1000} placeholder={t("admin.judge.commentHint")} />
+      </label>
+      <ErrorNote>{save.error}</ErrorNote>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={save.pending || missing} className={`${btn.primary} disabled:opacity-60`}>
+          {save.pending && <Spinner />} {t("admin.judge.save", { total })}
+        </button>
+        <button type="button" onClick={onDone} className={btn.ghost}>
+          {t("admin.judge.cancel")}
+        </button>
+        {missing && <span className="text-[13px] text-mist">{t("admin.judge.fillAll")}</span>}
+      </div>
+    </form>
+  );
+}

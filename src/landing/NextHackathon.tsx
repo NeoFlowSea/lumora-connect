@@ -72,35 +72,63 @@ function NextRound() {
     );
   }
   const date = fmtDate(new Date(`${r.date}T12:00`), { day: "numeric", month: "long", year: "numeric" });
+  const regClose = fmtDate(new Date(`${r.regClose}T12:00`), { day: "numeric", month: "long" });
   return (
-    // the one card on the page that is about something still to come: larger, with an orange outline
+    // the one card on the page that is about something still to come: larger, with an outline
     <div className="rounded-xl bg-surface p-6 text-ink shadow-[0_24px_60px_-20px_rgba(3,10,30,0.75)] ring-2 ring-accent md:p-10">
       <span className="inline-flex items-center rounded-md bg-accent/15 px-2.5 py-1 text-[14px] font-semibold text-accent">
-        <Stable k="landing.next.partner" vars={{ partner: r.partner }} />
+        <Stable k="landing.next.cities" vars={{ n: r.cities.length }} />
       </span>
-      <h3 className="mt-4 text-[clamp(32px,4.4vw,54px)] font-bold leading-[1.05] tracking-[-0.03em]">Lumora × {r.partner}</h3>
+      <h3 className="mt-4 text-[clamp(30px,4vw,48px)] font-bold leading-[1.05] tracking-[-0.03em]">{date}</h3>
       <div className="mt-5 flex flex-wrap gap-2.5 text-[16px] font-medium md:text-[17px]">
         <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
-          <CalendarDays size={18} aria-hidden className="text-sky" /> {date}
-        </span>
-        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
-          <MapPin size={18} aria-hidden className="text-sky" /> {r.venue}, <Stable k={`home.city.${r.city}`} />
+          <CalendarDays size={18} aria-hidden className="text-sky" /> <Stable k="landing.next.regUntil" vars={{ date: regClose }} />
         </span>
         <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
           <Users size={18} aria-hidden className="text-sky" /> <Stable k="landing.next.team" vars={{ min: r.teamMin, max: r.teamMax }} />
         </span>
       </div>
-      <Prizes />
       <div className="mt-8">
-        <div className="mb-3 text-[14px] font-medium text-mist"><Stable k="landing.next.startsIn" /></div>
+        <div className="mb-3 text-[14px] font-medium text-mist">
+          <Stable k="landing.next.startsIn" />
+          {r.timeTbc && (
+            <>
+              {" "}· <Stable k="landing.next.timeTbc" />
+            </>
+          )}
+        </div>
         <Countdown to={r.start} big />
       </div>
-      {/* dark green, across the whole card */}
-      <Registered id={r.id} />
-      <div className="mt-3">
-        <CodeRegister href={`#/app/hackathons/${r.id}?register=1`} wide />
-      </div>
+      {/* one row per city: where, the partner, how many teams are in, and its own Register */}
+      <ul className="mt-8 grid gap-3">
+        {r.cities.map((c) => (
+          <CityRow key={c.id} c={c} />
+        ))}
+      </ul>
+      <Prizes />
     </div>
+  );
+}
+
+function CityRow({ c }: { c: (typeof lumora.nextRound.cities)[number] }) {
+  return (
+    <li className="rounded-lg border border-line p-4 md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="flex items-center gap-2 text-[20px] font-bold tracking-[-0.01em]">
+          <MapPin size={18} aria-hidden className="text-sky" /> <Stable k={`home.city.${c.city}`} />
+        </span>
+        {c.partner && (
+          <span className="rounded-md bg-accent/15 px-2.5 py-1 text-[13px] font-semibold text-accent">
+            <Stable k="landing.next.partner" vars={{ partner: c.partner }} />
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-[14px] text-mist">{c.venue ? c.venue : <Stable k="landing.next.venueTbc" />}</p>
+      <Registered id={c.id} />
+      <div className="mt-2">
+        <CodeRegister href={`#/app/hackathons/${c.id}?register=1`} wide city={c.city} />
+      </div>
+    </li>
   );
 }
 
@@ -110,7 +138,7 @@ function Registered({ id }: { id: string }) {
   const counts = useApi(() => api.hackathons.teamCounts(), []);
   const n = counts.data?.[id] ?? 0;
   return (
-    <p className="mt-8 min-h-[1.5em] text-[15px] font-medium text-ink">
+    <p className="mt-2 min-h-[1.5em] text-[14px] font-medium text-ink">
       {n > 0 && (
         <span className="inline-flex items-center gap-2">
           <span aria-hidden className="h-2 w-2 rounded-full bg-go" /> {tp("landing.next.registered", n, { n: n.toLocaleString(locale()) })}

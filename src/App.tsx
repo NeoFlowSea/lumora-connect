@@ -27,6 +27,7 @@ const Onboarding = lazy(() => import("./onboarding/Onboarding").then((m) => ({ d
 const Legal = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Legal })));
 import { ComingSoon } from "./pages/ComingSoon";
 import { canSeeConnect } from "./lib/access";
+import { inMiniApp } from "./lib/telegramApp";
 import { useReady, useSession } from "./api/hooks";
 import { go, legacyAnchor, useRoute } from "./lib/router";
 
@@ -51,7 +52,8 @@ const AdminApp = lazy(() => import("./admin/AdminApp").then((m) => ({ default: m
 const APP_EXTRA = ["inbox", "notifications", "talent", "jobs", "company"];
 
 export default function App() {
-  const [intro, setIntro] = useState(true); // the launch intro plays on every visit
+  // the launch intro plays on every visit, but not inside the Telegram Mini App
+  const [intro, setIntro] = useState(() => !inMiniApp());
   const { path, query } = useRoute();
   const user = useSession();
   const ready = useReady();

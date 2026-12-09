@@ -2,7 +2,7 @@ import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
-import { BadgeCheck, Briefcase, Building2, CalendarDays, ExternalLink, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
+import { BadgeCheck, BarChart3, Briefcase, Building2, CalendarDays, ExternalLink, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
 import { LangSwitch } from "../components/LangSwitch";
 import { NotificationBell } from "../app/Notifications";
@@ -11,7 +11,7 @@ import { useSession } from "../api/hooks";
 import { t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
-export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "checkin" | "opportunities" | "audit";
+export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "checkin" | "results" | "judging" | "opportunities" | "audit";
 
 const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] = [
   { key: "overview", icon: LayoutGrid, href: "#/admin" },
@@ -20,6 +20,8 @@ const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] =
   { key: "users", icon: UsersIcon, href: "#/admin/users" },
   { key: "events", icon: CalendarDays, href: "#/admin/events" },
   { key: "checkin", icon: QrCode, href: "#/admin/checkin" },
+  { key: "results", icon: BarChart3, href: "#/admin/results" },
+  { key: "judging", icon: Gavel, href: "#/admin/judging" },
   { key: "opportunities", icon: Briefcase, href: "#/admin/opportunities" },
   { key: "audit", icon: ScrollText, href: "#/admin/audit" },
 ];
@@ -30,8 +32,9 @@ export function AdminShell({ section, children }: { section: AdminSection; child
   const hidden = useHideOnScroll();
   if (!user || user.kind !== "admin") return null;
   const s = statsNow();
-  // volunteers run the check-in desk and see nothing else
-  const visible = (user as AdminProfile).level === "volunteer" ? sections.filter((x) => x.key === "checkin") : sections;
+  // volunteers run the check-in desk and judges score teams; they see nothing else
+  const level = (user as AdminProfile).level;
+  const visible = level === "volunteer" ? sections.filter((x) => x.key === "checkin") : level === "judge" ? sections.filter((x) => x.key === "judging") : sections;
   const countFor = (k: AdminSection) => (k === "companies" ? s.pendingCompanies : k === "verification" ? s.pendingVerifications : 0);
 
   async function signOut() {
@@ -52,7 +55,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
               {user.name}
             </span>
             <span className="hidden rounded-md border border-line px-2 py-0.5 text-[12px] font-semibold text-mist xl:inline">
-              {t(user.level === "super" ? "admin.level.super" : "admin.level.moderator")}
+              {t(`admin.level.${user.level}`)}
             </span>
             <ThemeToggle />
             <LangSwitch className="hidden sm:inline-flex" />

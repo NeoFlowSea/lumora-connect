@@ -2,7 +2,7 @@
    future real backend both speak these types. */
 
 export type Role = "talent" | "company" | "admin";
-export type AdminLevel = "super" | "moderator" | "volunteer";
+export type AdminLevel = "super" | "moderator" | "volunteer" | "judge";
 export type OrgKind = "company" | "organization";
 export type CompanyStatus = "pending" | "approved" | "rejected";
 
@@ -328,6 +328,9 @@ export interface Hackathon {
   regClose: string;
 
   tracks: string[];
+  /** set on the results screen (supabase/migrations/0009): teams can no longer change their project links / judges can no longer score */
+  submitClosed?: boolean;
+  judgingClosed?: boolean;
   teamMin: number;
   teamMax: number;
   soloAllowed: boolean;

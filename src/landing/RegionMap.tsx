@@ -24,6 +24,8 @@ const CITY_REGION: Record<string, string> = {
   Karshi: "kashkadarya",
   Namangan: "namangan",
   Jizzakh: "jizzakh",
+  Termez: "surkhandarya",
+  Surkhandarya: "surkhandarya",
 };
 
 /** photo name prefix -> region key (photos from rounds in those cities) */

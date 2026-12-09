@@ -5,7 +5,7 @@ import { staff, type DeskTeam, type PoolPerson } from "../api/staff";
 import { useAction, useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Input, Select, Skeleton, Spinner, inputCls } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
-import { fmtDate, t } from "../i18n";
+import { cityLabel, fmtDate, t } from "../i18n";
 import { go, useRoute } from "../lib/router";
 
 /* #/admin/checkin: the registration desk on the day of a hackathon (admins and volunteers).
@@ -41,7 +41,7 @@ export function Checkin() {
         <>
           {events.data.length > 1 && (
             <div className="max-w-[420px]">
-              <Select aria-label={t("admin.desk.event")} value={hid} onChange={(e) => setHid(e.target.value)} options={events.data.map((e) => ({ value: e.id, label: e.title }))} />
+              <Select aria-label={t("admin.desk.event")} value={hid} onChange={(e) => setHid(e.target.value)} options={events.data.map((e) => ({ value: e.id, label: [e.title, e.city ? cityLabel(e.city) : ""].filter(Boolean).join(" · ") }))} />
             </div>
           )}
           {hid && <Desk key={hid} hid={hid} />}

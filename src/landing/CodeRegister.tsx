@@ -1,20 +1,19 @@
 import { useState } from "react";
 import { t, useLang } from "../i18n";
-import { lumora } from "../content/lumora";
 
-/* The Register button written as a line of code: register(team). On hover the city
-   types itself in as an argument; a click shows running… for a moment and
+/* The Register button written as a line of code: register(team). With a city, on hover the
+   city types itself in as an argument: register(team, "Namangan"); a click shows running… for a moment and
    then opens the form. Screen readers hear the plain "Register". The monospace font is the
    system one (owner's request; the font rule says Onest everywhere). */
-export function CodeRegister({ href, wide = false }: { href: string; wide?: boolean }) {
+export function CodeRegister({ href, wide = false, city, label }: { href: string; wide?: boolean; city?: string; label?: string }) {
   useLang();
   const [running, setRunning] = useState(false);
-  const arg = `, "${lumora.nextRound.city}"`;
+  const arg = city ? `, "${city}"` : "";
 
   return (
     <a
       href={href}
-      aria-label={t("home.hero.register")}
+      aria-label={label ?? t("home.hero.register")}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || running) return;
         e.preventDefault();
@@ -25,7 +24,7 @@ export function CodeRegister({ href, wide = false }: { href: string; wide?: bool
         }, 380);
       }}
       // the button already has room for the typed argument, so nothing next to it moves on hover
-      className={`group inline-flex min-h-14 items-center whitespace-nowrap rounded-lg bg-go px-6 font-mono text-[17px] text-white transition-colors hover:bg-go-deep ${wide ? "w-full justify-center md:text-[19px]" : "w-[calc(26.5ch+2.5rem)] max-w-full justify-start px-5"}`}
+      className={`group inline-flex min-h-14 items-center whitespace-nowrap rounded-lg bg-go px-6 font-mono text-[17px] text-white transition-colors hover:bg-go-deep ${wide ? "w-full justify-center md:text-[19px]" : city ? "w-[calc(26.5ch+2.5rem)] max-w-full justify-start px-5" : "justify-center"}`}
     >
       <span aria-hidden className="inline-flex items-center">
         {running ? (
@@ -37,7 +36,7 @@ export function CodeRegister({ href, wide = false }: { href: string; wide?: bool
             <span>team</span>
             {/* the argument types in on hover: steps() makes it appear letter by letter */}
             <span
-              className="inline-block max-w-0 overflow-hidden align-bottom text-[#d9f99d] transition-[max-width] duration-500 ease-[steps(12)] group-hover:max-w-[16ch] group-focus-visible:max-w-[16ch] motion-reduce:transition-none"
+              className="inline-block max-w-0 overflow-hidden align-bottom text-[#d9f99d] transition-[max-width] duration-500 ease-[steps(12)] group-hover:max-w-[18ch] group-focus-visible:max-w-[18ch] motion-reduce:transition-none"
             >
               {arg}
             </span>

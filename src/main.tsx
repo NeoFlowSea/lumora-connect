@@ -9,6 +9,7 @@ import "@fontsource/onest/700.css";
 import "@fontsource/press-start-2p/400.css";
 import "./index.css";
 import { applyTheme } from "./theme/theme";
+import { startMiniApp } from "./lib/telegramApp";
 
 applyTheme();
 
@@ -19,8 +20,11 @@ if (document.fonts?.load) {
   for (const w of [400, 500, 600, 700]) document.fonts.load(`${w} 16px Onest`, sample).catch(() => {});
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// inside Telegram (the bot's Mini App) sign in first, so the app opens already signed in
+void startMiniApp().finally(() => {
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+});

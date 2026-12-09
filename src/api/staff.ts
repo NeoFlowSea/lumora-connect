@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import { reload } from "./db";
 import { apiError } from "./index";
+import type { AdminLevel } from "./types";
 
 /* Staff tools: the check-in desk (volunteers and admins), bot broadcast and survey, system status
    (admins). Everything is a database function (supabase/migrations/0008); the database checks who
@@ -17,7 +18,7 @@ export type DeskMember = {
 };
 export type DeskTeam = { id: string; name: string; track: string; confirmedAt: string | null; mergeOk: boolean; madeAtDesk: boolean; members: DeskMember[] };
 export type PoolPerson = { id: string; name: string; username: string | null; arrivedAt: string | null; teamId: string; teamName: string };
-export type DeskEvent = { id: string; title: string; start: string; status: string };
+export type DeskEvent = { id: string; title: string; city?: string; start: string; status: string };
 export type SurveySummary = { people: number; q1: { avg: number | null; n: number }; q2: { avg: number | null; n: number }; q3: Record<string, number> };
 export type SystemStatus = {
   users: number;
@@ -61,6 +62,6 @@ export const staff = {
     }
   },
 
-  /** make a person an admin, moderator or volunteer (super admins only) */
-  promote: (userId: string, level: "super" | "moderator" | "volunteer") => call<void>("adm_promote_id", { target: userId, new_level: level }, true),
+  /** make a person an admin, moderator, volunteer or judge (super admins only) */
+  promote: (userId: string, level: AdminLevel) => call<void>("adm_promote_id", { target: userId, new_level: level }, true),
 };
