@@ -1,357 +1,390 @@
-import { staff } from "../api/staff";
 import { useEffect, useMemo, useState } from "react";
-import { Award, BadgeCheck, ChevronDown, ExternalLink, Search, ShieldCheck, Trash2, Trophy, UserPlus } from "lucide-react";
-import { api, type UserFilter } from "../api";
+import { Award, BadgeCheck, Copy, ExternalLink, Search, Send, ShieldCheck, Trash2, Users as UsersIcon } from "lucide-react";
+import { api } from "../api";
+import { staff, type Person } from "../api/staff";
 import { useAction, useApi, useSession } from "../api/hooks";
-import type { AdminLevel, AdminProfile, CompanyStatus, TalentProfile, User, VerificationLevel } from "../api/types";
-import { Card, Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner, ago } from "../components/form";
+import type { AdminLevel, AdminProfile } from "../api/types";
+import { Card, Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner } from "../components/form";
 import { Modal, Pill, btn, useToast } from "../components/ui";
-import { locale, t, trackLabel } from "../i18n";
-import { placeTitle } from "../app/HackathonsTab";
+import { cityLabel, fmtDate, locale, t } from "../i18n";
 import { Avatar } from "../app/parts/common";
-import { AdminHeader } from "./AdminShell";
+import { AdminHeader, FilterChip } from "./AdminShell";
 import { ordinal } from "./events/shared";
 
-const rowBtn = `${btn.sm} min-h-11 md:min-h-9`;
+/* #/admin/users: everyone with an account. A row shows the name, the Telegram @username, how the
+   person signs in (Google or Telegram), the role and the team. "Details" opens everything else:
+   contacts, account dates, every team with its status and the QR pass, and the actions:
+   change the role (participant, volunteer, judge, moderator, super admin; super admins only),
+   verify or unverify, give a badge, delete the account (super admins only).
+   Data: adm_people() and adm_demote() (supabase/migrations/0012). */
 
-const roleLabel = (u: User) =>
-  t(
-    u.kind === "talent"
-      ? "admin.kind.talent"
-      : u.kind === "company"
-        ? u.orgKind === "organization"
-          ? "admin.kind.organization"
-          : "admin.kind.company"
-        : u.level === "super"
-          ? "admin.level.super"
-          : "admin.level.moderator",
-  );
+type Role = "participant" | AdminLevel;
+const ROLES: Role[] = ["participant", "volunteer", "judge", "moderator", "super"];
+const roleOf = (p: Person): Role | "company" => (p.kind === "admin" ? (p.level ?? "moderator") : p.kind === "company" ? "company" : "participant");
+const roleLabel = (r: Role | "company") => (r === "participant" ? t("admin.people.participant") : r === "company" ? t("admin.kind.company") : t(`admin.level.${r}`));
+const day = (iso: string | null) => (iso ? fmtDate(new Date(iso), { day: "numeric", month: "short", year: "numeric" }) : "—");
+const dayTime = (iso: string | null) => (iso ? fmtDate(new Date(iso), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 
-const levelOf = (u: User): VerificationLevel | null => (u.kind === "admin" ? null : u.verification.level);
-
-function LevelPill({ level }: { level: VerificationLevel }) {
-  if (level === "verified")
-    return (
-      <Pill tone="good">
-        <BadgeCheck size={12} /> {t("common.status.verified")}
-      </Pill>
-    );
-  if (level === "pending") return <Pill tone="tint">{t("admin.users.levelPending")}</Pill>;
-  return <Pill tone="line">{t("common.status.unverified")}</Pill>;
-}
-
-type Level = "" | VerificationLevel;
-type Account = "" | "real" | "demo";
-type Setup = "" | "notOnboarded" | "emailUnconfirmed" | "ready";
+type Tab = "all" | "participants" | "staff" | "teams";
 
 export function Users() {
   const me = useSession() as AdminProfile | null;
   const isSuper = me?.level === "super";
+  const people = useApi(() => staff.people(), []);
   const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
-  const [role, setRole] = useState<UserFilter["role"]>("");
-  const [companyStatus, setCompanyStatus] = useState<"" | CompanyStatus>("");
-  const [level, setLevel] = useState<Level>("");
-  const [account, setAccount] = useState<Account>("");
-  const [setup, setSetup] = useState<Setup>("");
-  const [awarding, setAwarding] = useState<TalentProfile | null>(null);
-  const [deleting, setDeleting] = useState<User | null>(null);
+  const [tab, setTab] = useState<Tab>("all");
+  const [open, setOpen] = useState<string | null>(null);
 
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(q), 250);
-    return () => clearTimeout(id);
-  }, [q]);
-
-  const status = role === "company" ? companyStatus : "";
-  const list = useApi(() => api.admin.users({ q: debounced, role, status }), [debounced, role, status]);
-
-  const rows = useMemo(
-    () =>
-      (list.data ?? []).filter((u) => {
-        if (level && levelOf(u) !== level) return false;
-        if (account && (u.kind === "admin" || (account === "demo") !== u.demo)) return false;
-        if (setup) {
-          if (u.kind === "admin") return false;
-          if (setup === "notOnboarded" && u.onboarded) return false;
-          if (setup === "emailUnconfirmed" && u.emailConfirmed) return false;
-          if (setup === "ready" && !(u.onboarded && u.emailConfirmed)) return false;
-        }
-        return true;
-      }),
-    [list.data, level, account, setup],
-  );
-  const filtered = !!(debounced || role || status || level || account || setup);
-
-  function clear() {
-    setQ("");
-    setRole("");
-    setCompanyStatus("");
-    setLevel("");
-    setAccount("");
-    setSetup("");
-  }
+  const all = people.data ?? [];
+  const counts = {
+    all: all.length,
+    participants: all.filter((p) => p.kind === "talent").length,
+    staff: all.filter((p) => p.kind === "admin").length,
+    teams: all.filter((p) => p.teams.length > 0).length,
+  };
+  const rows = useMemo(() => {
+    const s = q.trim().toLowerCase().replace(/^@/, "");
+    return all.filter((p) => {
+      if (tab === "participants" && p.kind !== "talent") return false;
+      if (tab === "staff" && p.kind !== "admin") return false;
+      if (tab === "teams" && !p.teams.length) return false;
+      if (!s) return true;
+      return [p.name, p.tg ?? "", p.email ?? "", ...p.teams.map((x) => x.team)].join(" ").toLowerCase().includes(s);
+    });
+  }, [all, q, tab]);
+  const current = all.find((p) => p.id === open) ?? null;
 
   return (
     <div>
-      <AdminHeader title={t("admin.users.title")} text={t("admin.users.lead")} />
+      <AdminHeader title={t("admin.users.title")} text={t("admin.people.lead")} />
 
       {!isSuper && (
         <div className="mb-5 flex items-start gap-2 rounded-lg border border-line bg-tint px-4 py-3 text-[13px] text-sky">
           <ShieldCheck size={16} className="mt-0.5 shrink-0" />
-          {t("admin.users.moderatorNote")}
+          {t("admin.people.moderatorNote")}
         </div>
       )}
 
-      <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
-        <label className="relative sm:col-span-2 lg:col-span-1">
+      <div className="mb-4 grid gap-3">
+        <label className="relative max-w-[520px]">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("admin.users.search")} className="pl-9" aria-label={t("admin.users.search")} />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("admin.people.search")} className="pl-9" aria-label={t("admin.people.search")} />
         </label>
-        <Select
-          aria-label={t("admin.users.role")}
-          value={role}
-          onChange={(e) => setRole(e.target.value as UserFilter["role"])}
-          options={[
-            { value: "", label: t("admin.users.allRoles") },
-            { value: "talent", label: t("admin.users.roleTalent") },
-            { value: "company", label: t("admin.users.roleCompany") },
-            { value: "admin", label: t("admin.users.roleAdmin") },
-          ]}
-        />
-        <Select
-          aria-label={t("admin.users.verification")}
-          value={level}
-          onChange={(e) => setLevel(e.target.value as Level)}
-          options={[
-            { value: "", label: t("admin.users.anyVerification") },
-            { value: "verified", label: t("common.status.verified") },
-            { value: "pending", label: t("admin.users.levelPending") },
-            { value: "unverified", label: t("common.status.unverified") },
-          ]}
-        />
-        <Select
-          aria-label={t("admin.users.account")}
-          value={account}
-          onChange={(e) => setAccount(e.target.value as Account)}
-          options={[
-            { value: "", label: t("admin.users.anyAccount") },
-            { value: "real", label: t("admin.users.real") },
-            { value: "demo", label: t("admin.users.demo") },
-          ]}
-        />
-        <Select
-          aria-label={t("admin.users.setup")}
-          value={setup}
-          onChange={(e) => setSetup(e.target.value as Setup)}
-          options={[
-            { value: "", label: t("admin.users.anySetup") },
-            { value: "ready", label: t("admin.users.setupReady") },
-            { value: "notOnboarded", label: t("admin.users.notOnboarded") },
-            { value: "emailUnconfirmed", label: t("admin.users.emailUnconfirmed") },
-          ]}
-        />
-        {role === "company" && (
-          <Select
-            aria-label={t("admin.users.companyStatus")}
-            value={companyStatus}
-            onChange={(e) => setCompanyStatus(e.target.value as "" | CompanyStatus)}
-            options={[
-              { value: "", label: t("admin.users.anyStatus") },
-              { value: "pending", label: t("common.status.pending") },
-              { value: "approved", label: t("common.status.approved") },
-              { value: "rejected", label: t("common.status.rejected") },
-            ]}
-          />
-        )}
+        <div className="flex flex-wrap gap-2">
+          {(["all", "participants", "staff", "teams"] as Tab[]).map((k) => (
+            <FilterChip key={k} on={tab === k} onClick={() => setTab(k)}>
+              {t(`admin.people.tab.${k}`)} <span className="text-mist">{counts[k].toLocaleString(locale())}</span>
+            </FilterChip>
+          ))}
+        </div>
       </div>
 
-      <ErrorNote>{list.error}</ErrorNote>
-      {list.loading ? (
+      <ErrorNote>{people.error}</ErrorNote>
+      {people.loading && !people.data ? (
         <Skeleton rows={5} className="h-16" />
       ) : !rows.length ? (
-        <Empty
-          icon={<Search size={20} />}
-          title={t("admin.users.noneTitle")}
-          text={t("admin.users.noneText")}
-          action={
-            filtered ? (
-              <button onClick={clear} className={btn.ghost}>
-                {t("common.action.clearFilters")}
-              </button>
-            ) : undefined
-          }
-        />
+        <Empty icon={<UsersIcon size={20} />} title={t("admin.users.noneTitle")} text={t("admin.people.none")} />
       ) : (
-        <>
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[13px] text-mist">{t("admin.users.count", { n: rows.length.toLocaleString(locale()) })}</p>
-            {filtered && (
-              <button onClick={clear} className="min-h-11 text-[13px] font-semibold text-sky hover:underline md:min-h-0">
-                {t("common.action.clearFilters")}
-              </button>
-            )}
+        <Card className="p-0 md:p-0">
+          {/* column titles on wide screens */}
+          <div className="hidden grid-cols-[minmax(0,1.6fr)_120px_130px_minmax(0,1.3fr)_auto] gap-4 border-b border-line px-5 py-2.5 text-[12px] font-medium text-mist lg:grid">
+            <span>{t("admin.people.col.person")}</span>
+            <span>{t("admin.people.col.via")}</span>
+            <span>{t("admin.people.col.role")}</span>
+            <span>{t("admin.people.col.team")}</span>
+            <span className="w-[92px]" />
           </div>
-          <Card className="p-0 md:p-0">
-            <ul className="divide-y divide-line">
-              {rows.map((u) => (
-                <UserRow key={u.id} u={u} isSuper={isSuper} isMe={u.id === me?.id} onAward={() => setAwarding(u as TalentProfile)} onDelete={() => setDeleting(u)} />
-              ))}
-            </ul>
-          </Card>
-        </>
+          <ul className="divide-y divide-line">
+            {rows.map((p) => (
+              <PersonRow key={p.id} p={p} isMe={p.id === me?.id} onOpen={() => setOpen(p.id)} />
+            ))}
+          </ul>
+        </Card>
       )}
 
-      {isSuper && <AdminsBlock meId={me!.id} />}
-
-      <AwardModal talent={awarding} onClose={() => setAwarding(null)} />
-      <DeleteModal user={deleting} onClose={() => setDeleting(null)} />
+      <Modal open={!!current} onClose={() => setOpen(null)} wide>
+        {current && <PersonDetails p={current} isSuper={isSuper} isMe={current.id === me?.id} onClose={() => setOpen(null)} onChanged={people.reload} />}
+      </Modal>
     </div>
   );
 }
 
-function UserRow({ u, isSuper, isMe, onAward, onDelete }: { u: User; isSuper: boolean; isMe: boolean; onAward: () => void; onDelete: () => void }) {
-  const toast = useToast();
-  const [open, setOpen] = useState(false);
-  const verify = useAction(async (v: boolean) => {
-    await api.admin.setVerified(u.id, v);
-    return true as const;
-  });
-  const revoke = useAction(async (badgeId: string) => {
-    await api.admin.revokeBadge(u.id, badgeId);
-    return true as const;
-  });
-  const verified = u.kind !== "admin" && u.verified;
-  const level = levelOf(u);
-  const badges = u.kind === "talent" ? u.badges : [];
+/** Telegram or Google, with its mark */
+function Via({ via }: { via: Person["via"] }) {
+  if (via === "telegram")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[13px]">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#2aabee] text-white" aria-hidden>
+          <Send size={11} />
+        </span>
+        Telegram
+      </span>
+    );
+  if (via === "google")
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[13px]">
+        <span className="grid h-5 w-5 place-items-center rounded-full border border-line bg-white text-[11px] font-bold text-[#4285f4]" aria-hidden>
+          G
+        </span>
+        Google
+      </span>
+    );
+  return <span className="text-[13px] text-mist">{t("admin.people.viaEmail")}</span>;
+}
 
+function RolePill({ p }: { p: Person }) {
+  const r = roleOf(p);
+  return <Pill tone={r === "participant" ? "line" : r === "company" ? "tint" : "blue"}>{roleLabel(r)}</Pill>;
+}
+
+function PersonRow({ p, isMe, onOpen }: { p: Person; isMe: boolean; onOpen: () => void }) {
+  const first = p.teams[0];
   return (
-    <li className="min-w-0 px-3 py-2 md:px-5">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-11 min-w-0 flex-1 basis-[220px] items-center gap-3 text-left">
-          <Avatar name={u.name} size={40} tone={u.kind === "admin" ? "accent" : u.kind === "company" ? "paper" : "blue"} />
-          <span className="min-w-0 flex-1">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <span className="min-w-0 truncate text-[14px] font-semibold">{u.name}</span>
-              {isMe && <span className="shrink-0 text-[12px] text-mist">{t("admin.users.you")}</span>}
-            </span>
-            <span className="block truncate text-[12px] text-mist">{u.email}</span>
-          </span>
-          <ChevronDown size={16} className={`shrink-0 text-mist transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
-        </button>
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <Pill tone={u.kind === "admin" ? "blue" : "line"}>{roleLabel(u)}</Pill>
-          {level && <LevelPill level={level} />}
-          {u.kind === "company" && u.status !== "approved" && <Pill tone="tint">{t(`common.status.${u.status}`)}</Pill>}
-          {u.kind !== "admin" && u.demo && <Pill tone="line">{t("common.status.demo")}</Pill>}
-          {u.kind !== "admin" && !u.onboarded && <Pill tone="line">{t("admin.users.notOnboardedShort")}</Pill>}
-          {u.kind !== "admin" && !u.emailConfirmed && <Pill tone="line">{t("admin.users.emailShort")}</Pill>}
-          {u.kind === "talent" && badges.length > 0 && (
-            <span className="flex items-center gap-1 text-[12px] text-mist" title={t("admin.users.badges")}>
-              <Trophy size={13} /> {badges.length}
-            </span>
-          )}
+    <li className="grid gap-3 px-3 py-3 md:px-5 lg:grid-cols-[minmax(0,1.6fr)_120px_130px_minmax(0,1.3fr)_auto] lg:items-center lg:gap-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar name={p.name || "?"} size={40} tone={p.kind === "admin" ? "accent" : "blue"} />
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-[15px] font-semibold">{p.name || "—"}</span>
+            {p.verified && <BadgeCheck size={14} className="shrink-0 text-sky" aria-label={t("common.status.verified")} />}
+            {isMe && <span className="shrink-0 text-[12px] text-mist">{t("admin.users.you")}</span>}
+          </div>
+          <div className="truncate text-[13px] text-mist">{p.tg ? `@${p.tg}` : p.email ?? t("admin.people.noTg")}</div>
         </div>
       </div>
-
-      {open && (
-        <div className="mb-2 mt-2 grid gap-3 rounded-lg bg-paper/50 p-3 md:p-4">
-          <dl className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">
-            <Fact k={t("admin.users.joined")} v={`${ago(u.createdAt)}`} />
-            {u.kind === "talent" && <Fact k={t("admin.users.details")} v={[trackLabel(u.cat), u.city, u.contact].filter(Boolean).join(", ")} />}
-            {u.kind === "company" && <Fact k={t("admin.users.details")} v={[u.industry, u.city, u.website].filter(Boolean).join(", ")} />}
-            {u.kind !== "admin" && (
-              <>
-                <Fact k={t("admin.users.onboarding")} v={t(u.onboarded ? "admin.users.done" : "admin.users.notYet")} />
-                <Fact k={t("admin.users.email")} v={t(u.emailConfirmed ? "admin.users.confirmed" : "admin.users.notConfirmed")} />
-                <Fact
-                  k={t("admin.users.verification")}
-                  v={[t(`admin.proof.${u.verification.proof || "none"}`), u.verification.proofValue, u.verification.reviewedAt ? ago(u.verification.reviewedAt) : ""].filter(Boolean).join(", ")}
-                />
-                {u.verification.note && <Fact k={t("admin.users.reviewNote")} v={u.verification.note} />}
-              </>
-            )}
-          </dl>
-
-          {u.kind === "company" && (
-            <a href={`#/company/${u.id}`} className="inline-flex min-h-11 w-fit items-center gap-1 text-[13px] font-semibold text-sky hover:underline md:min-h-0">
-              {t("admin.companies.openPage")} <ExternalLink size={12} />
-            </a>
+      <div className="flex flex-wrap items-center gap-2 lg:contents">
+        <span className="lg:block">
+          <Via via={p.via} />
+        </span>
+        <span className="lg:block">
+          <RolePill p={p} />
+        </span>
+        <span className="min-w-0 text-[13px] lg:block">
+          {first ? (
+            <span className="block truncate">
+              <span className="font-semibold">{first.team}</span>
+              <span className="text-mist">
+                {" "}
+                · {cityLabel(first.city)}
+                {p.teams.length > 1 ? ` +${p.teams.length - 1}` : ""}
+              </span>
+            </span>
+          ) : (
+            <span className="text-mist">{t("admin.people.noTeam")}</span>
           )}
-
-          {u.kind === "talent" && (
-            <div>
-              <div className="mb-2 text-[12px] font-semibold text-mist">{t("admin.users.badges")}</div>
-              {badges.length === 0 ? (
-                <p className="text-[13px] text-mist">{t("admin.users.noBadges")}</p>
-              ) : (
-                <ul className="grid gap-2">
-                  {badges.map((b) => (
-                    <li key={b.id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-tint px-3 py-2 text-[13px]">
-                      <Trophy size={14} className="shrink-0 text-accent" />
-                      <span className="min-w-0 flex-1 break-words">
-                        <b>{placeTitle(b.title)}</b>, {b.hackathonName}
-                        {b.teamName ? <span className="text-mist">, {t("admin.users.team", { name: b.teamName })}</span> : null}
-                      </span>
-                      {isSuper && (
-                        <button
-                          disabled={revoke.pending}
-                          onClick={async () => {
-                            if (await revoke.run(b.id)) toast(t("admin.users.revokedToast"));
-                          }}
-                          className="min-h-11 px-1 text-[13px] font-semibold text-bad-ink hover:underline disabled:opacity-60 md:min-h-0"
-                        >
-                          {t("admin.users.revoke")}
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {u.kind !== "admin" && (
-              <button
-                disabled={verify.pending}
-                onClick={async () => {
-                  const was = verified;
-                  if (await verify.run(!was)) toast(t(was ? "admin.users.unverifiedToast" : "admin.users.verifiedToast", { name: u.name }));
-                }}
-                className={`${rowBtn} border border-line hover:bg-tint disabled:opacity-60`}
-              >
-                {verify.pending ? <Spinner /> : <BadgeCheck size={15} />} {t(verified ? "admin.users.unverify" : "admin.users.verify")}
-              </button>
-            )}
-            {u.kind === "talent" && (
-              <button onClick={onAward} className={`${rowBtn} bg-blue text-white hover:bg-blue-deep`}>
-                <Award size={15} /> {t("admin.users.award")}
-              </button>
-            )}
-            {isSuper && !isMe && (
-              <button onClick={onDelete} className={`${rowBtn} border border-line text-bad-ink hover:border-bad`}>
-                <Trash2 size={15} /> {t("admin.users.delete")}
-              </button>
-            )}
-          </div>
-          <ErrorNote>{verify.error || revoke.error}</ErrorNote>
-        </div>
-      )}
+        </span>
+      </div>
+      <button type="button" onClick={onOpen} className={`${btn.sm} min-h-11 w-full border border-line hover:border-sky hover:bg-tint sm:w-auto md:min-h-9`}>
+        {t("admin.people.details")}
+      </button>
     </li>
   );
 }
 
-function Fact({ k, v }: { k: string; v: string }) {
-  if (!v) return null;
+function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; isSuper: boolean; isMe: boolean; onClose: () => void; onChanged: () => void }) {
+  const toast = useToast();
+  const [role, setRole] = useState<Role>(roleOf(p) === "company" ? "participant" : (roleOf(p) as Role));
+  const [awarding, setAwarding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  useEffect(() => setRole(roleOf(p) === "company" ? "participant" : (roleOf(p) as Role)), [p]);
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(t("admin.teams.copied", { text }));
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
+  const changeRole = useAction(async (to: Role) => {
+    if (to === "participant") await staff.demote(p.id);
+    else if (p.kind === "admin") await api.admin.setAdminLevel(p.id, to);
+    else await staff.promote(p.id, to);
+    onChanged();
+    return true;
+  });
+  const verify = useAction(async (v: boolean) => {
+    await api.admin.setVerified(p.id, v);
+    onChanged();
+    return true;
+  });
+
+  const current = roleOf(p);
+  const canRole = isSuper && !isMe && p.kind !== "company";
+
   return (
-    <div className="min-w-0">
-      <dt className="inline text-mist">{k}: </dt>
-      <dd className="inline break-words">{v}</dd>
+    <div className="grid gap-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <Avatar name={p.name || "?"} size={56} tone={p.kind === "admin" ? "accent" : "blue"} />
+        <div className="min-w-0">
+          <h2 className="break-words text-[22px]">{p.name || "—"}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <RolePill p={p} />
+            {p.kind === "talent" && (p.verified ? <Pill tone="good"><BadgeCheck size={12} /> {t("common.status.verified")}</Pill> : <Pill tone="line">{t("common.status.unverified")}</Pill>)}
+            <Via via={p.via} />
+          </div>
+        </div>
+      </div>
+
+      <section className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        <Info label="Telegram">
+          {p.tg ? (
+            <span className="flex flex-wrap items-center gap-1">
+              <button type="button" onClick={() => copy(`@${p.tg}`)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg font-mono text-[14px] hover:text-sky">
+                @{p.tg} <Copy size={13} className="text-mist" aria-hidden />
+              </button>
+              <a href={`https://t.me/${p.tg}`} target="_blank" rel="noopener noreferrer" aria-label={t("admin.teams.openTg", { u: p.tg })} className="grid h-9 w-9 place-items-center rounded-lg text-sky hover:bg-tint">
+                <ExternalLink size={14} aria-hidden />
+              </a>
+            </span>
+          ) : (
+            <span className="text-mist">{p.tgLinked ? t("admin.people.tgNoUsername") : t("admin.people.noTg")}</span>
+          )}
+        </Info>
+        <Info label={t("admin.people.email")}>
+          {p.email ? (
+            <button type="button" onClick={() => copy(p.email!)} className="inline-flex min-h-9 items-center gap-1.5 break-all text-left text-[14px] hover:text-sky">
+              {p.email} <Copy size={13} className="shrink-0 text-mist" aria-hidden />
+            </button>
+          ) : (
+            <span className="text-mist">{t("admin.people.noEmail")}</span>
+          )}
+        </Info>
+        <Info label={t("admin.people.joined")}>{day(p.createdAt)}</Info>
+        <Info label={t("admin.people.lastSignIn")}>{dayTime(p.lastSignIn)}</Info>
+        <Info label={t("admin.people.channel")}>{p.channelOkAt ? t("admin.people.channelOk", { when: day(p.channelOkAt) }) : <span className="text-mist">{t("admin.people.channelNo")}</span>}</Info>
+        {p.city && <Info label={t("admin.people.city")}>{p.city}</Info>}
+        {p.badges > 0 && <Info label={t("admin.users.badges")}>{p.badges}</Info>}
+      </section>
+
+      <section>
+        <h3 className="text-[15px]">{t("admin.people.teams", { n: p.teams.length })}</h3>
+        {p.teams.length === 0 ? (
+          <p className="mt-2 text-[14px] text-mist">{t("admin.people.noTeam")}</p>
+        ) : (
+          <ul className="mt-2 grid gap-2">
+            {p.teams.map((x) => (
+              <li key={x.teamId} className="rounded-lg border border-line p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="break-words text-[15px] font-semibold">
+                      {x.team} <span className="text-[12px] font-normal text-sky">{x.lead ? t("admin.teams.lead") : t("admin.people.member")}</span>
+                    </div>
+                    <div className="text-[13px] text-mist">
+                      {x.event} · {cityLabel(x.city)} · {day(x.start ? `${x.start.slice(0, 10)}T12:00` : null)}
+                    </div>
+                  </div>
+                  <a href={`#/admin/events/${x.eventId}/teams`} onClick={onClose} className="inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold text-sky hover:underline">
+                    {t("admin.people.openEvent")} <ExternalLink size={12} aria-hidden />
+                  </a>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Pill tone={x.confirmed ? "good" : "line"}>{x.confirmed ? t("admin.teams.memberConfirmed") : t("admin.teams.memberNotConfirmed")}</Pill>
+                  {x.teamConfirmed && <Pill tone="good">{t("admin.teams.stConfirmed")}</Pill>}
+                  <Pill tone={x.pass ? "good" : "line"}>{x.pass ? t("admin.people.pass") : t("admin.people.noPass")}</Pill>
+                  {x.arrived && <Pill tone="blue">{t("admin.people.arrived")}</Pill>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {!isMe && (
+        <section className="grid gap-4 border-t border-line pt-5">
+          <h3 className="text-[15px]">{t("admin.people.actions")}</h3>
+          {canRole && (
+            <div className="grid gap-2">
+              <span className="text-[13px] text-mist">{t("admin.people.roleLabel")}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("admin.people.roleLabel")}>
+                  {ROLES.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      role="radio"
+                      aria-checked={role === r}
+                      onClick={() => setRole(r)}
+                      className={`min-h-11 rounded-lg border px-3 text-[13px] font-semibold transition-colors md:min-h-9 ${role === r ? "border-accent bg-accent text-on-accent" : "border-line hover:border-sky"}`}
+                    >
+                      {roleLabel(r)}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={changeRole.pending || role === current}
+                  onClick={async () => {
+                    if (!window.confirm(t("admin.people.roleAsk", { name: p.name, role: roleLabel(role) }))) return;
+                    if (await changeRole.run(role)) toast(t("admin.people.roleDone", { name: p.name, role: roleLabel(role) }));
+                  }}
+                  className={`${btn.sm} min-h-11 bg-blue text-white hover:bg-blue-deep disabled:opacity-50 md:min-h-9`}
+                >
+                  {changeRole.pending && <Spinner />} {t("admin.people.roleApply")}
+                </button>
+              </div>
+              <p className="text-[12px] text-mist">{t(`admin.people.roleHint.${role}`)}</p>
+              <ErrorNote>{changeRole.error}</ErrorNote>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {p.kind === "talent" && (
+              <button
+                type="button"
+                disabled={verify.pending}
+                onClick={async () => {
+                  if (await verify.run(!p.verified)) toast(t(p.verified ? "admin.users.unverifiedToast" : "admin.users.verifiedToast", { name: p.name }));
+                }}
+                className={`${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint disabled:opacity-60 md:min-h-9`}
+              >
+                {verify.pending ? <Spinner /> : <BadgeCheck size={15} />} {t(p.verified ? "admin.users.unverify" : "admin.users.verify")}
+              </button>
+            )}
+            {p.kind === "talent" && (
+              <button type="button" onClick={() => setAwarding(true)} className={`${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint md:min-h-9`}>
+                <Award size={15} /> {t("admin.users.award")}
+              </button>
+            )}
+            {isSuper && (
+              <button type="button" onClick={() => setDeleting(true)} className={`${btn.sm} min-h-11 border border-line text-bad-ink hover:border-bad hover:bg-bad/10 md:min-h-9`}>
+                <Trash2 size={15} /> {t("admin.users.delete")}
+              </button>
+            )}
+          </div>
+          <ErrorNote>{verify.error}</ErrorNote>
+        </section>
+      )}
+
+      <div>
+        <button type="button" onClick={onClose} className={btn.ghost}>
+          {t("admin.teams.close")}
+        </button>
+      </div>
+
+      <AwardModal talent={awarding ? { id: p.id, name: p.name } : null} onClose={() => setAwarding(false)} />
+      <DeleteModal
+        user={deleting ? { id: p.id, name: p.name } : null}
+        onClose={() => {
+          setDeleting(false);
+          onChanged();
+        }}
+        onDeleted={onClose}
+      />
     </div>
   );
 }
 
-function AwardModal({ talent, onClose }: { talent: TalentProfile | null; onClose: () => void }) {
+function Info({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[12px] text-mist">{label}</div>
+      <div className="mt-0.5 text-[14px]">{children}</div>
+    </div>
+  );
+}
+
+function AwardModal({ talent, onClose }: { talent: { id: string; name: string } | null; onClose: () => void }) {
   const toast = useToast();
   const events = useApi(() => api.hackathons.list({ includeDrafts: true }), []);
   const [eventId, setEventId] = useState("");
@@ -462,7 +495,7 @@ function AwardModal({ talent, onClose }: { talent: TalentProfile | null; onClose
   );
 }
 
-function DeleteModal({ user, onClose }: { user: User | null; onClose: () => void }) {
+function DeleteModal({ user, onClose, onDeleted }: { user: { id: string; name: string } | null; onClose: () => void; onDeleted?: () => void }) {
   const toast = useToast();
   const del = useAction(async (id: string) => {
     await api.admin.deleteUser(id);
@@ -482,6 +515,7 @@ function DeleteModal({ user, onClose }: { user: User | null; onClose: () => void
                 if (await del.run(user.id)) {
                   toast(t("admin.users.deletedToast", { name: user.name }));
                   onClose();
+                  onDeleted?.();
                 }
               }}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-bad px-5 text-[15px] font-semibold text-white hover:bg-bad/90 disabled:opacity-60"
@@ -495,125 +529,5 @@ function DeleteModal({ user, onClose }: { user: User | null; onClose: () => void
         </div>
       )}
     </Modal>
-  );
-}
-
-function AdminsBlock({ meId }: { meId: string }) {
-  const toast = useToast();
-  const admins = useApi(() => api.admin.users({ role: "admin" }), []);
-  // a person signs in first (Telegram or Google), then a super admin gives them a role here
-  const people = useApi(() => api.admin.users({ role: "talent" }), []);
-  const [who, setWho] = useState("");
-  const [level, setLevel] = useState<AdminLevel>("volunteer");
-  const create = useAction(async () => {
-    await staff.promote(who, level);
-    return true as const;
-  });
-  const levelOptions = [
-    { value: "volunteer", label: t("admin.level.volunteer") },
-    { value: "judge", label: t("admin.level.judge") },
-    { value: "moderator", label: t("admin.level.moderator") },
-    { value: "super", label: t("admin.level.super") },
-  ];
-  const whoName = (people.data ?? []).find((p) => p.id === who)?.name ?? "";
-
-  return (
-    <Card className="mt-8">
-      <div className="flex items-center gap-2">
-        <ShieldCheck size={18} className="text-sky" />
-        <h2 className="text-[17px]">{t("admin.admins.title")}</h2>
-      </div>
-      <p className="mt-1 text-[13px] text-mist">{t("admin.admins.lead")}</p>
-
-      {admins.loading ? (
-        <div className="mt-4">
-          <Skeleton rows={2} className="h-12" />
-        </div>
-      ) : (
-        <ul className="mt-4 divide-y divide-line">
-          {(admins.data ?? [])
-            .filter((u): u is AdminProfile => u.kind === "admin")
-            .map((a) => (
-              <AdminRow key={a.id} a={a} isMe={a.id === meId} levelOptions={levelOptions} />
-            ))}
-        </ul>
-      )}
-
-      <form
-        className="mt-6 grid gap-4 rounded-lg border border-line p-4 md:grid-cols-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (await create.run()) {
-            toast(t("admin.admins.added", { name: whoName }));
-            setWho("");
-          }
-        }}
-      >
-        <div className="flex items-center gap-2 md:col-span-2">
-          <UserPlus size={16} className="text-sky" />
-          <span className="text-[14px] font-semibold">{t("admin.admins.add")}</span>
-        </div>
-        <Field label={t("admin.admins.person")} hint={t("admin.admins.personHint")}>
-          <Select
-            value={who}
-            onChange={(e) => setWho(e.target.value)}
-            options={[{ value: "", label: t("admin.admins.pick") }, ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
-          />
-        </Field>
-        <Field label={t("admin.admins.level")} hint={level === "volunteer" ? t("admin.admins.volunteerHint") : level === "judge" ? t("admin.admins.judgeHint") : undefined}>
-          <Select value={level} onChange={(e) => setLevel(e.target.value as AdminLevel)} options={levelOptions} />
-        </Field>
-        <div className="md:col-span-2">
-          <ErrorNote>{create.error}</ErrorNote>
-        </div>
-        <div className="md:col-span-2">
-          <button type="submit" disabled={create.pending || !who} className={`${btn.secondary} disabled:opacity-60`}>
-            {create.pending ? <Spinner /> : <UserPlus size={16} />} {t("admin.admins.addSubmit")}
-          </button>
-        </div>
-      </form>
-    </Card>
-  );
-}
-
-function AdminRow({ a, isMe, levelOptions }: { a: AdminProfile; isMe: boolean; levelOptions: { value: string; label: string }[] }) {
-  const toast = useToast();
-  const change = useAction(async (lvl: AdminLevel) => {
-    await api.admin.setAdminLevel(a.id, lvl);
-    return true as const;
-  });
-  return (
-    <li className="flex min-w-0 flex-wrap items-center gap-3 py-3">
-      <Avatar name={a.name} size={36} tone="accent" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-semibold">
-          {a.name} {isMe && <span className="text-[12px] font-normal text-mist">{t("admin.users.you")}</span>}
-        </span>
-        <span className="block truncate text-[12px] text-mist">{a.email}</span>
-      </span>
-      {isMe ? (
-        <Pill tone="blue">{t(`admin.level.${a.level}`)}</Pill>
-      ) : (
-        <div className="flex items-center gap-2">
-          {change.pending && <Spinner />}
-          <Select
-            aria-label={t("admin.admins.levelFor", { name: a.name })}
-            value={a.level}
-            disabled={change.pending}
-            onChange={async (e) => {
-              const lvl = e.target.value as AdminLevel;
-              if (await change.run(lvl)) toast(t("admin.admins.nowLevel", { name: a.name, level: t(`admin.level.${lvl}`) }));
-            }}
-            className="w-auto"
-            options={levelOptions}
-          />
-        </div>
-      )}
-      {change.error && (
-        <div className="w-full">
-          <ErrorNote>{change.error}</ErrorNote>
-        </div>
-      )}
-    </li>
   );
 }

@@ -30,6 +30,38 @@ export type SystemStatus = {
   lastSent: string | null;
   checkedAt: string;
 };
+/** one account on the admin Users page (adm_people, migration 0012) */
+export type PersonTeam = {
+  teamId: string;
+  team: string;
+  eventId: string;
+  event: string;
+  city: string;
+  start: string;
+  status: string;
+  lead: boolean;
+  confirmed: boolean;
+  arrived: boolean;
+  teamConfirmed: boolean;
+  pass: boolean;
+};
+export type Person = {
+  id: string;
+  kind: "talent" | "company" | "admin";
+  level: AdminLevel | null;
+  name: string;
+  city: string;
+  verified: boolean;
+  badges: number;
+  email: string | null;
+  via: "google" | "telegram" | "email";
+  tg: string | null;
+  tgLinked: boolean;
+  channelOkAt: string | null;
+  createdAt: string;
+  lastSignIn: string | null;
+  teams: PersonTeam[];
+};
 export type BotHealth = { bot: string; webhook: { set: boolean; pending: number; lastError: string | null } | string; channel: string; queueSent?: number };
 
 async function call<T>(fn: string, args?: Record<string, unknown>, refresh = false): Promise<T> {
@@ -61,6 +93,11 @@ export const staff = {
       return null;
     }
   },
+
+  /** every account with sign-in method, Telegram and teams (admins) */
+  people: () => call<Person[]>("adm_people"),
+  /** a volunteer, judge or admin becomes a participant again (super admins only) */
+  demote: (userId: string) => call<void>("adm_demote", { uid: userId }, true),
 
   /** take a team out of its event (super admins only); with notify the bot tells its members they did not pass. Returns messages queued. */
   removeTeam: (teamId: string, notify: boolean) => call<number>("adm_team_remove", { tid: teamId, notify }, true),
