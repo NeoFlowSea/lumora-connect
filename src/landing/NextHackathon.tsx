@@ -7,8 +7,6 @@ import { Fade, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 import { CodeRegister } from "./CodeRegister";
 import { Prizes } from "./Prizes";
-import { api } from "../api";
-import { useApi } from "../api/hooks";
 
 const GALLERY = ["school21-group", "school21-pitch", "tashkent-stage", "andijan-room"];
 
@@ -124,27 +122,10 @@ function CityRow({ c }: { c: (typeof lumora.nextRound.cities)[number] }) {
         )}
       </div>
       <p className="mt-1 text-[14px] text-mist">{c.venue ? c.venue : <Stable k="landing.next.venueTbc" />}</p>
-      <Registered id={c.id} />
-      <div className="mt-2">
+      <div className="mt-4">
         <CodeRegister href={`#/app/hackathons/${c.id}?register=1`} wide city={c.city} />
       </div>
     </li>
-  );
-}
-
-/** how many teams are in already, from the database; nothing while there are none */
-function Registered({ id }: { id: string }) {
-  const { tp } = useLang();
-  const counts = useApi(() => api.hackathons.teamCounts(), []);
-  const n = counts.data?.[id] ?? 0;
-  return (
-    <p className="mt-2 min-h-[1.5em] text-[14px] font-medium text-ink">
-      {n > 0 && (
-        <span className="inline-flex items-center gap-2">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-go" /> {tp("landing.next.registered", n, { n: n.toLocaleString(locale()) })}
-        </span>
-      )}
-    </p>
   );
 }
 
