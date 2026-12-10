@@ -503,15 +503,8 @@ function CopyIcon({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-/* "+998 90 807 09 17": the country code quieter, the number itself larger and evenly spaced,
-   so it reads like a phone shows it. Copying still gives the whole number. */
+/* shown as "+998 (90) 807 09 17" so the operator code stands out; copying still gives "+998 90 807 09 17" */
 function PhoneText({ phone }: { phone: string }) {
-  const m = phone.match(/^(\+998)\s(.+)$/);
-  if (!m) return <span className="tabular-nums">{phone}</span>;
-  return (
-    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap tabular-nums">
-      <span className="text-[13px] text-mist">{m[1]}</span>
-      <span className="text-[15px] font-semibold tracking-[0.04em] text-ink">{m[2]}</span>
-    </span>
-  );
+  const m = phone.match(/^\+998 (\d{2}) (.+)$/);
+  return <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums">{m ? `+998 (${m[1]}) ${m[2]}` : phone}</span>;
 }
