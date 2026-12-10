@@ -16,7 +16,7 @@ const TG = /(?:@|t\.me\/)([A-Za-z0-9_]{3,32})/g;
 const NUMBERED = /^\s*\d{1,2}\s*(?:[.)\-]|_{2,})[\s_]*/;
 const EMPTY = /^(none|no|yo'?q|нет|-+|—|n\/a|\.+)$/i;
 
-export const normTg = (s: string) => s.trim().replace(/^https?:\/\/t\.me\//i, "").replace(/^@+/, "").toLowerCase();
+export const normTg = (s: string) => s.replace(/\s+/g, "").replace(/^https?:\/\/t\.me\//i, "").replace(/^@+/, "").toLowerCase();
 
 function only(line: string): "phone" | "tg" | null {
   const rest = line.replace(PHONE, "").replace(TG, "").replace(/[\s,;:.\-–—|/]+/g, "");
@@ -33,7 +33,7 @@ function member(text: string): Member | null {
     .replace(PHONE, " ")
     .replace(TG, " ")
     .replace(NUMBERED, "")
-    .replace(/\(?\s*(team\s*)?lead(er)?\s*\)?|--+|tim\s*lid|тимлид|sardor/gi, " ")
+    .replace(/\(?\s*(team\s*)?lead(er)?\s*\)?|--+|tim\s*lid|тимлид/gi, " ")
     .replace(/\(\s*(me|no username)?\s*\)|\b(full\s*name|telegram(\s*user(name)?)?|phone(\s*number)?|tel)\s*:?/gi, " ")
     .replace(/\s+and\s*$/i, "")
     .replace(/[,;|]+/g, " ")

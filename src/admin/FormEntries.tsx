@@ -20,7 +20,25 @@ const n = (v: number) => v.toLocaleString(locale());
 const time = (iso: string | null) => (iso ? fmtDate(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
 const noTeam = (e: FormEntry) => !e.teamName || /^(none|no|yo'?q|нет|-+)$/i.test(e.teamName.trim());
 
-type Row = FormEntry & { members: Member[]; people: number; repeat: boolean };
+/** repeatOf: the newer answer that already has every person of this one (the same team sent again);
+    fresh: people of this answer not counted in a newer one */
+type Row = FormEntry & { members: Member[]; people: number; repeatOf: string | null; fresh: number };
+
+/** one person, matched across answers by Telegram username or by two words of the name */
+function personKeys(p: { name: string; tg: string }): string[] {
+  const keys: string[] = [];
+  const tg = normTg(p.tg);
+  if (tg) keys.push(`@${tg}`);
+  const words = p.name
+    .toLowerCase()
+    .replace(/[ʻ'’`‘]/g, "")
+    .replace(/\b(qizi|o?g'?li|ugli)\b/g, "")
+    .split(/\s+/)
+    .filter((w) => w.length > 2)
+    .sort();
+  if (words.length >= 2) keys.push(words.slice(0, 2).join(" "));
+  return keys;
+}
 
 export function FormEntries() {
   useLang();
@@ -44,15 +62,21 @@ export function FormEntries() {
   const [sync, setSync] = useState<"idle" | "busy" | "done" | "failed">("idle");
 
   const rows: Row[] = useMemo(() => {
-    const list = q.data?.entries ?? [];
-    const seen = new Map<string, number>();
-    return list.map((e) => {
-      const members = parseMembers(e.membersRaw);
-      const key = `${e.hackathonId}|${normTg(e.leadTg) || e.leadName.toLowerCase()}`;
-      const before = seen.get(key) ?? 0;
-      seen.set(key, before + 1);
-      return { ...e, members, people: members.length + (leadIndex(e, members) >= 0 ? 0 : 1), repeat: before > 0 };
+    const list = (q.data?.entries ?? []).map((e) => {
+      const members: Member[] = e.checkedMembers ?? parseMembers(e.membersRaw);
+      return { ...e, members, people: members.length + (leadIndex(e, members) >= 0 ? 0 : 1), repeatOf: null, fresh: 0 } as Row;
     });
+    // newest first: the latest answer of a team counts, older copies of the same people do not
+    const seen = new Map<string, string>(); // person key -> team of the answer that counted them
+    for (const r of [...list].sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""))) {
+      const ppl = peopleOf(r).map(personKeys);
+      const known = ppl.map((ks) => ks.map((k) => seen.get(k)).find(Boolean) ?? null);
+      r.fresh = known.filter((x) => x === null).length;
+      if (r.fresh === 0) r.repeatOf = known[0] ?? "";
+      const label = noTeam(r) ? r.leadName : r.teamName;
+      ppl.forEach((ks) => ks.forEach((k) => !seen.has(k) && seen.set(k, label)));
+    }
+    return list;
   }, [q.data]);
 
   const shown = rows
@@ -312,12 +336,18 @@ export function Filters({
 
 /* one table for all cities: answers, with and without a team, people in the lists */
 function Totals({ rows }: { rows: Row[] }) {
-  const line = (list: Row[]) => ({
-    answers: list.length,
-    teams: list.filter((r) => r.people > 1).length,
-    solo: list.filter((r) => r.people <= 1).length,
-    people: list.reduce((s, r) => s + r.people, 0),
-  });
+  // answers sent again by the same people are left out; each person is counted once
+  const line = (all: Row[]) => {
+    const list = all.filter((r) => r.repeatOf === null);
+    return {
+      answers: list.length,
+      teams: list.filter((r) => r.people > 1).length,
+      solo: list.filter((r) => r.people <= 1).length,
+      people: all.reduce((s, r) => s + r.fresh, 0),
+    };
+  };
+  const repeats = rows.filter((r) => r.repeatOf !== null).length;
+  const unchecked = rows.filter((r) => !r.checked).length;
   const all = line(rows);
   const cols: { k: keyof ReturnType<typeof line>; label: string }[] = [
     { k: "answers", label: t("admin.forms.col.answers") },
@@ -356,7 +386,10 @@ function Totals({ rows }: { rows: Row[] }) {
           </tr>
         </tbody>
       </table>
-      <p className="border-t border-line px-5 py-2.5 text-[12px] text-mist">{t("admin.forms.peopleNote")}</p>
+      <p className="border-t border-line px-5 py-2.5 text-[12px] text-mist">
+        {tp("admin.forms.repeatsNote", repeats, { n: repeats })}{" "}
+        {unchecked === 0 ? t("admin.forms.allChecked") : tp("admin.forms.uncheckedNote", unchecked, { n: unchecked })}
+      </p>
     </Card>
   );
 }
@@ -405,7 +438,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
         <span className="min-w-0">
           <span className="block truncate text-[16px] font-semibold">{solo ? t("admin.forms.noTeam") : r.teamName}</span>
           <span className="mt-0.5 flex flex-wrap gap-1.5">
-            {r.repeat && <Pill tone="line">{t("admin.forms.repeat")}</Pill>}
+            {r.repeatOf !== null && <Pill tone="line">{t("admin.forms.repeatOf", { team: r.repeatOf })}</Pill>}
             {r.hasTeam === false && !solo && <Pill tone="line">{t("admin.forms.notFull")}</Pill>}
           </span>
         </span>
@@ -469,6 +502,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
                 </li>
               ))}
             </ul>
+            {r.checkedMembers && <p className="mt-2 text-[13px] text-sky">{t("admin.forms.fixedByHand")}</p>}
             {r.membersRaw && (
               <details className="mt-2 text-[13px]">
                 <summary className="cursor-pointer text-mist">{t("admin.forms.raw")}</summary>

@@ -17,6 +17,9 @@ export type FormEntry = {
   membersRaw: string;
   experience: string;
   motivation: string;
+  /** checked by hand (migration 0025); checkedMembers replaces the list read from the text when set */
+  checked?: boolean;
+  checkedMembers?: { name: string; phone: string; tg: string }[] | null;
 };
 export type FormSync = { finishedAt: string | null; rows: number | null; error: string | null } | null;
 
