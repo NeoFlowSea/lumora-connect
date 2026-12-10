@@ -651,7 +651,6 @@ const hackathons = {
     if (h.regOpen && nowLocal < h.regOpen) fail("regOpensOn", { date: h.regOpen.replace("T", " ") });
     if (h.regClose && nowLocal > h.regClose) fail("regClosed");
     if (d0.teams.some((x) => x.hackathonId === hackathonId && x.leadId === tal.id)) fail("alreadyRegistered");
-    if (h.maxTeams && (d0.teamCounts[hackathonId] ?? 0) >= h.maxTeams) fail("eventFull");
     if (!input.teamName.trim()) fail("noTeamName");
     if (!input.consent) fail("noConsent");
     const listed = input.members.filter((m) => m.name.trim() || m.username.trim());

@@ -69,7 +69,7 @@ export function defaultEvent(): HackathonInput {
     teamMin: 3,
     teamMax: 5,
     soloAllowed: false,
-    maxTeams: 30,
+    maxTeams: 0,
     ageMin: 14,
     ageMax: 25,
     eligibility: t("admin.editor.defaultEligibility"),
