@@ -195,9 +195,10 @@ export function EventTeams({ id }: { id: string }) {
                             {t("admin.teams.lead")}: <span className="text-ink">{x.lead?.name ?? t("admin.teams.deleted")}</span>
                             {x.lead?.verified && <BadgeCheck size={13} className="text-sky" aria-label={t("common.status.verified")} />}
                           </span>
-                          {x.lead && x.lead.badges.length > 0 && (
+                          {/* the lead may be staff now (no badges list) */}
+                          {(x.lead?.badges?.length ?? 0) > 0 && (
                             <span className="flex items-center gap-1">
-                              <Trophy size={12} /> {tp("admin.teams.badgesN", x.lead.badges.length)}
+                              <Trophy size={12} /> {tp("admin.teams.badgesN", x.lead?.badges?.length ?? 0)}
                             </span>
                           )}
                         </div>

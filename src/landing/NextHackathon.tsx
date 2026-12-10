@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays, MapPin, Trophy, Users } from "lucide-react";
+import { CalendarDays, Check, MapPin, Trophy, Users } from "lucide-react";
 import { fmtDate, locale, useLang } from "../i18n";
 import { lumora, nextRoundOpen, photo } from "../content/lumora";
 import { Countdown } from "../components/Countdown";
@@ -84,6 +84,9 @@ function NextRound() {
         </span>
         <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-3.5">
           <Users size={18} aria-hidden className="text-sky" /> <Stable k="landing.next.team" vars={{ min: r.teamMin, max: r.teamMax }} />
+        </span>
+        <span className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-good/15 px-3.5 font-semibold text-good">
+          <Check size={18} aria-hidden /> <Stable k="app.hack.free" />
         </span>
       </div>
       <div className="mt-8">

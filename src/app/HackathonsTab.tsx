@@ -382,7 +382,7 @@ function RoundPicker({
       </div>
       <p className="mt-4 text-[13px] text-mist">
         <Clock size={13} className="mr-1.5 inline align-[-2px]" />
-        {regLine(first, regState(first, teamsOf(first)))}
+        {regLine(first, regState(first, teamsOf(first)))}. {t("app.hack.free")}
       </p>
 
       {mineIn ? (
@@ -968,6 +968,9 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
         <p className="mt-1 text-[13px] text-mist">
           {when(h.start)}. {teamSize(h)}
           {h.soloAllowed ? `, ${t("app.hack.soloOk")}` : ""}.
+        </p>
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-good/15 px-2.5 py-1 text-[13px] font-semibold text-good">
+          <Check size={14} aria-hidden /> {t("app.hack.free")}
         </p>
       </div>
       <Field label={t("app.hack.teamName")}>

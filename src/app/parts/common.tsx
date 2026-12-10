@@ -194,7 +194,7 @@ export function TalentDetails({ t: p, contacts = false }: { t: TalentProfile; co
         </div>
       </div>
       {p.bio && <p className="text-[14px] leading-relaxed">{p.bio}</p>}
-      {p.badges.length > 0 && (
+      {(p.badges?.length ?? 0) > 0 && (
         <div className="grid gap-2">
           <span className="text-[12px] text-mist">{t("jobs.talent.results")}</span>
           <BadgeRow badges={p.badges} max={6} />

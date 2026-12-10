@@ -35,12 +35,13 @@ export const lumora = {
 
   /** the next rounds: three on one day (Lumora channel, 9 Dec 2026: Tashkent, Namangan, Surkhandarya
       on 13 December, registration until 12 December). Samsung partners the Tashkent round only
-      (owner, 10 Dec). The start time is not announced: 10:00 is a stand-in for the countdown, and
-      the site says the time is still to be confirmed. Venues: "" until announced. */
+      (owner, 10 Dec). Times follow the programme on Lumora's eventflow.uz pages (supabase/migrations/0019).
+      Venues: "" until announced. */
   nextRound: {
     date: "2026-12-13",
-    start: "2026-12-13T10:00:00+05:00",
-    timeTbc: true,
+    // the programme from Lumora's eventflow.uz pages: 11:00 registration, 15:00 pitches, until 16:00
+    start: "2026-12-13T11:00:00+05:00",
+    timeTbc: false,
     regClose: "2026-12-12",
     teamMin: 2,
     teamMax: 5,

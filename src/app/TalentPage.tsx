@@ -160,7 +160,7 @@ function TalentView({ p }: { p: TalentProfile }) {
           )}
 
           <Block title={t("jobs.talent.results")}>
-            {p.badges.length ? (
+            {p.badges?.length ? (
               <ul className="grid gap-2">
                 {p.badges
                   .slice()
