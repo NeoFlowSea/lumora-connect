@@ -100,7 +100,9 @@ export const staff = {
   demote: (userId: string) => call<void>("adm_demote", { uid: userId }, true),
 
   /** take a team out of its event (super admins only); with notify the bot tells its members they did not pass. Returns messages queued. */
-  removeTeam: (teamId: string, notify: boolean, msg: string | null = null) => call<number>("adm_team_remove", { tid: teamId, notify, msg }, true),
+  // msg only when there is one, so the call also matches the two-argument function from migration 0011
+  removeTeam: (teamId: string, notify: boolean, msg: string | null = null) =>
+    call<number>("adm_team_remove", msg ? { tid: teamId, notify, msg } : { tid: teamId, notify }, true),
   /** a message to one person through the bot (super admins only) */
   message: (userId: string, msg: string) => call<void>("adm_message", { uid: userId, msg }),
 
