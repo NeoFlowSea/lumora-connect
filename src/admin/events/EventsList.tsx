@@ -120,12 +120,16 @@ export function EventsList() {
                           {h.mode === "hybrid" ? `, ${t("app.hack.mode.hybrid").toLowerCase()}` : ""}
                         </span>
                         <span className="flex items-center gap-1">
-                          <Users size={12} /> {h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}
+                          <Users size={12} />{" "}
+                          {/* past rounds held before the platform have no teams here: show their participants,
+                              the same number the public page shows (owner, 11 Dec 2026) */}
+                          {!teams && h.participants
+                            ? `${h.participants} ${tp("app.hack.participantsN", h.participants)}`
+                            : h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}
                         </span>
                         <span className="flex items-center gap-1">
                           <Trophy size={12} /> {tp("admin.events.placesN", h.places.length)}
                           {h.results.length ? `, ${tp("admin.events.resultsN", h.results.length)}` : ""}
-                          {h.participants ? `, ${h.participants} ${tp("app.hack.participantsN", h.participants)}` : ""}
                         </span>
                       </div>
                     </div>
