@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Activity, Check, RefreshCw, TriangleAlert } from "lucide-react";
-import { staff, type BotHealth, type SystemStatus as Status } from "../api/staff";
+import { Activity, Check, RefreshCw, Send, TriangleAlert } from "lucide-react";
+import { staff, type BotHealth, type BotStats, type SystemStatus as Status } from "../api/staff";
+import { useApi } from "../api/hooks";
 import { Card, Skeleton } from "../components/form";
 import { Pill } from "../components/ui";
 import { fmtDate, t } from "../i18n";
@@ -14,6 +15,58 @@ const when = (iso: string | null) => (iso ? fmtDate(new Date(iso), { day: "numer
 const clock = (d: Date) => fmtDate(d, { hour: "2-digit", minute: "2-digit" });
 
 type Phase = "checking" | "updated" | "failed" | "idle";
+
+const LANG_NAME: Record<string, string> = { ru: "Русский", uz: "O'zbekcha", en: "English" };
+
+/** the people who use the bot, their Telegram languages, and the channels and groups it is in */
+export function BotUsage() {
+  const stats = useApi(() => staff.botStats(), []);
+  const s = stats.data as BotStats | undefined;
+  if (!s) return stats.error ? <Card className="mt-6"><p className="text-[13px] text-mist">{stats.error}</p></Card> : null;
+  const langs = Object.entries(s.langs).sort((a, b) => b[1] - a[1]);
+  const cells = [
+    { k: "admin.bot.people", v: s.people },
+    { k: "admin.bot.week", v: s.week },
+    { k: "admin.bot.today", v: s.today },
+    { k: "admin.bot.linked", v: s.linked },
+  ];
+  return (
+    <Card className="mt-6">
+      <h2 className="flex items-center gap-2 text-[17px]">
+        <Send size={17} /> {t("admin.bot.title")}
+      </h2>
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {cells.map((c) => (
+          <div key={c.k} className="rounded-lg bg-tint px-3 py-3">
+            <dt className="text-[12px] text-mist">{t(c.k)}</dt>
+            <dd className="mt-1 text-[24px] font-bold leading-none tabular-nums">{c.v}</dd>
+          </div>
+        ))}
+      </dl>
+      {langs.length > 0 && (
+        <p className="mt-3 text-[13px] text-mist">
+          {t("admin.bot.langs")}: {langs.map(([l, n]) => `${LANG_NAME[l] ?? l} ${n}`).join(" · ")}
+        </p>
+      )}
+      <h3 className="mt-5 text-[14px]">{t("admin.bot.chats")}</h3>
+      {s.chats.length === 0 ? (
+        <p className="mt-1 text-[13px] text-mist">{t("admin.bot.noChats")}</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-line">
+          {s.chats.map((c, i) => (
+            <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[14px]">
+              <span className="min-w-0 break-words">
+                {c.title || "—"} {c.username && <span className="text-mist">@{c.username}</span>}
+                <span className="block text-[12px] text-mist">{t(`admin.bot.type.${c.type}`)} · {when(c.at)}</span>
+              </span>
+              <Pill tone={c.status === "administrator" || c.status === "member" ? "good" : "line"}>{t(`admin.bot.st.${c.status}`)}</Pill>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
 
 export function SystemStatus() {
   const [s, setS] = useState<Status | null>(null);

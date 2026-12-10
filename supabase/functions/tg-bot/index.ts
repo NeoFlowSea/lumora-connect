@@ -87,9 +87,20 @@ const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => Stri
 
 const TEXT: Record<string, Record<Lang, string>> = {
   hello: {
-    ru: "Это бот Lumora: IT case-соревнования по всему Узбекистану.\n\n«Регистрация» открывает приложение Lumora прямо в Telegram: там можно записать команду на хакатон. «Мои команды» покажет, в какой вы команде и что дальше.\n\nЗа 2–3 дня до хакатона бот попросит подтвердить участие. Для этого нужно быть в канале {ch}, после подтверждения придёт QR-пропуск.",
-    uz: "Bu Lumora boti: butun O'zbekiston bo'ylab IT case-musobaqalar.\n\n«Ro'yxatdan o'tish» Lumora ilovasini Telegramning o'zida ochadi: u yerda jamoani xakatonga yozish mumkin. «Jamoalarim» qaysi jamoadasiz va keyin nima bo'lishini ko'rsatadi.\n\nXakatondan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi. Buning uchun {ch} kanalida bo'lish kerak, tasdiqlagach QR-ruxsatnoma keladi.",
-    en: "This is the Lumora bot: IT case competitions across Uzbekistan.\n\n\"Register\" opens the Lumora app right in Telegram, where you can sign your team up for a hackathon. \"My teams\" shows your team and what comes next.\n\n2–3 days before the hackathon the bot asks you to confirm. You need to be in {ch} for that; after you confirm, the QR pass arrives.",
+    ru: "👋 Привет{name}!\n\n🚀 Lumora — однодневные IT case-соревнования для школьников и студентов по всему Узбекистану. Команда получает реальный кейс от компании, за день делает прототип и защищает его перед жюри. Участие бесплатное.\n\nЧто умеет этот бот:\n📝 «Регистрация» — записать команду на хакатон прямо в Telegram\n👥 «Мои команды» — в какой вы команде и что дальше\n✅ за 2–3 дня до хакатона попросит подтвердить участие (нужна подписка на {ch})\n🎟 «Мой пропуск» — QR-пропуск на вход\n🌐 «Открыть сайт» — всё о Lumora",
+    uz: "👋 Salom{name}!\n\n🚀 Lumora — butun O'zbekiston bo'ylab maktab o'quvchilari va talabalar uchun bir kunlik IT case-musobaqalar. Jamoa kompaniyadan haqiqiy keys oladi, bir kunda prototip yaratadi va uni hakamlar oldida himoya qiladi. Ishtirok bepul.\n\nBu bot nima qila oladi:\n📝 «Ro'yxatdan o'tish» — jamoani xakatonga to'g'ridan-to'g'ri Telegramda yozish\n👥 «Jamoalarim» — qaysi jamoadasiz va keyin nima bo'ladi\n✅ xakatondan 2–3 kun oldin qatnashishni tasdiqlashni so'raydi ({ch} ga obuna kerak)\n🎟 «Ruxsatnomam» — kirish uchun QR-ruxsatnoma\n🌐 «Saytni ochish» — Lumora haqida hammasi",
+    en: "👋 Hi{name}!\n\n🚀 Lumora runs one-day IT case competitions for school and university students across Uzbekistan. A team gets a real case from a company, builds a prototype in a day and defends it in front of the jury. Taking part is free.\n\nWhat this bot does:\n📝 \"Register\" — sign your team up for a hackathon right in Telegram\n👥 \"My teams\" — which team you're in and what comes next\n✅ 2–3 days before the hackathon it asks you to confirm (you need to follow {ch})\n🎟 \"My pass\" — your QR pass for the entrance\n🌐 \"Open the site\" — everything about Lumora",
+  },
+  // the bot's profile: "What can this bot do?" in an empty chat, and the short line on its profile and in shares
+  about: {
+    ru: "🚀 Бот Lumora — IT case-соревнований для школьников и студентов по всему Узбекистану.\n\n📝 Регистрация команды на хакатон прямо в Telegram\n👥 Статус вашей команды\n✅ Подтверждение участия\n🎟 QR-пропуск на вход\n\nУчастие бесплатное. Нажмите «Старт».",
+    uz: "🚀 Lumora boti — butun O'zbekiston bo'ylab o'quvchilar va talabalar uchun IT case-musobaqalar.\n\n📝 Jamoani xakatonga Telegramda ro'yxatdan o'tkazish\n👥 Jamoangiz holati\n✅ Qatnashishni tasdiqlash\n🎟 Kirish uchun QR-ruxsatnoma\n\nIshtirok bepul. «Boshlash» tugmasini bosing.",
+    en: "🚀 The Lumora bot: IT case competitions for school and university students across Uzbekistan.\n\n📝 Register your team for a hackathon right in Telegram\n👥 Your team's status\n✅ Confirm your place\n🎟 QR pass for the entrance\n\nTaking part is free. Tap \"Start\".",
+  },
+  aboutShort: {
+    ru: "Lumora: IT case-соревнования по всему Узбекистану. Регистрация команды, статус и QR-пропуск.",
+    uz: "Lumora: butun O'zbekiston bo'ylab IT case-musobaqalar. Jamoani yozish, holat va QR-ruxsatnoma.",
+    en: "Lumora: IT case competitions across Uzbekistan. Register your team, see its status, get your QR pass.",
   },
   loginAsk: {
     ru: "Вход на сайт Lumora.\n\nПодтвердите, только если вы сами сейчас нажали «Войти через Telegram» на сайте Lumora. Если нет, просто ничего не нажимайте.",
@@ -342,6 +353,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
   fewerBtn: { ru: "Нас меньше {min}", uz: "Bizdan {min} kishidan kam", en: "We're fewer than {min}" },
 };
 const tx = (key: string, lang: Lang, v?: Vars) => fill(TEXT[key][lang], v);
+/** the greeting with the person's first name when Telegram gives it */
+const hello = (lang: Lang, from?: { first_name?: string; username?: string }) =>
+  tx("hello", lang, { name: from?.first_name?.trim() ? `, ${from.first_name.trim()}` : from?.username ? `, @${from.username}` : "" });
 
 type Button = { text: string; url?: string; callback_data?: string; web_app?: { url: string } };
 async function say(chatId: number, text: string, buttons?: Button[][]) {
@@ -705,17 +719,25 @@ async function webappLogin(initData: string) {
     crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), enc.encode(data));
   const secret = await hmac(enc.encode("WebAppData"), TOKEN);
   const sig = [...new Uint8Array(await hmac(secret, check))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (!hash || sig !== hash) return { status: "bad" };
-  if (!(Date.now() / 1000 - Number(p.get("auth_date") ?? 0) < 24 * 3600)) return { status: "expired" };
+  // reasons go to the function log (no data from the person, only which check failed)
+  const fail = (reason: string) => {
+    console.log("webapp_login failed:", reason, "fields:", [...p.keys(), "hash"].join(","));
+    return { status: reason === "old" ? "expired" : "bad", reason };
+  };
+  if (!hash) return fail("noHash");
+  if (sig !== hash) return fail("badSignature");
+  if (!(Date.now() / 1000 - Number(p.get("auth_date") ?? 0) < 24 * 3600)) return fail("old");
   let user: (From & { first_name?: string; last_name?: string }) | null = null;
   try {
     user = JSON.parse(p.get("user") ?? "null");
   } catch {
     user = null;
   }
-  if (!user?.id) return { status: "bad" };
+  if (!user?.id) return fail("noUser");
   await seen(user);
-  return await sessionFor(user.id, user.username?.toLowerCase() ?? null, fullName(user));
+  const out = await sessionFor(user.id, user.username?.toLowerCase() ?? null, fullName(user));
+  if (out.status !== "ok") return fail("account");
+  return out;
 }
 
 /* ---------- invites and passes ---------- */
@@ -816,7 +838,7 @@ async function showPass(from: From & { first_name?: string; last_name?: string }
 async function friendCame(code: string, from: From & { first_name?: string; last_name?: string }, chatId: number) {
   const lang = pickLang(from.language_code);
   const { data: ref } = await db.from("ref_codes").select("tg_id, name, username, lang").eq("code", code).maybeSingle();
-  if (!ref) return say(chatId, tx("hello", lang), menu(lang));
+  if (!ref) return say(chatId, hello(lang, from), menu(lang));
   if (ref.tg_id === from.id) return say(chatId, tx("ownLink", lang));
   const sub = await inChannel(from.id);
   if (sub === null) return say(chatId, tx("broken", lang));
@@ -890,7 +912,7 @@ let ready: Promise<void> | null = null;
 function ensureSetup() {
   ready ??= (async () => {
     try {
-      await tg("setWebhook", { url: `${PROJECT_URL}/functions/v1/tg-bot`, secret_token: await webhookSecret(), allowed_updates: ["message", "callback_query"] });
+      await tg("setWebhook", { url: `${PROJECT_URL}/functions/v1/tg-bot`, secret_token: await webhookSecret(), allowed_updates: ["message", "callback_query", "my_chat_member"] });
       const cmds: Record<Lang, [string, string][]> = {
         ru: [["start", "Главное меню"], ["status", "Мои команды и статус"], ["pass", "Мой QR-пропуск"]],
         uz: [["start", "Asosiy menyu"], ["status", "Jamoalarim va holat"], ["pass", "QR-ruxsatnomam"]],
@@ -899,6 +921,12 @@ function ensureSetup() {
       for (const lang of ["ru", "uz", "en"] as Lang[]) {
         const commands = cmds[lang].map(([command, description]) => ({ command, description }));
         await tg("setMyCommands", lang === "ru" ? { commands } : { commands, language_code: lang });
+      }
+      // the profile texts: "What can this bot do?" and the short line, in each language (Russian is the default)
+      for (const lang of ["ru", "uz", "en"] as Lang[]) {
+        const code = lang === "ru" ? {} : { language_code: lang };
+        await tg("setMyDescription", { description: TEXT.about[lang], ...code });
+        await tg("setMyShortDescription", { short_description: TEXT.aboutShort[lang], ...code });
       }
       // the button next to the message field opens the site inside Telegram
       await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Lumora", web_app: { url: appUrl() } } });
@@ -1042,10 +1070,18 @@ Deno.serve(async (req) => {
         else if (text.startsWith("/pass")) await showPass(msg.from, msg.chat.id);
         else {
           const lang = pickLang(msg.from?.language_code);
-          await say(msg.chat.id, tx("hello", lang), menu(lang));
+          await say(msg.chat.id, hello(lang, msg.from), menu(lang));
           // and right away where the person stands, if they are in a team
           await showStatus(msg.from, msg.chat.id);
         }
+      }
+      // the bot was added to, removed from or changed in a channel or group: keep the list (migration 0020)
+      const mc = u.my_chat_member;
+      if (mc?.chat?.id && mc.chat.type !== "private") {
+        await db.from("bot_chats").upsert({
+          chat_id: mc.chat.id, title: mc.chat.title ?? "", username: mc.chat.username ?? null,
+          type: mc.chat.type ?? "", status: mc.new_chat_member?.status ?? "", at: new Date().toISOString(),
+        });
       }
       const cb = u.callback_query;
       if (cb?.data) {
@@ -1105,7 +1141,7 @@ Deno.serve(async (req) => {
     const hook = await tg("setWebhook", {
       url: `${PROJECT_URL}/functions/v1/tg-bot`,
       secret_token: await webhookSecret(),
-      allowed_updates: ["message", "callback_query"],
+      allowed_updates: ["message", "callback_query", "my_chat_member"],
       drop_pending_updates: true,
     });
     const me = await tg("getMe", {});

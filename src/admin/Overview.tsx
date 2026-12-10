@@ -1,4 +1,4 @@
-import { SystemStatus } from "./SystemStatus";
+import { BotUsage, SystemStatus } from "./SystemStatus";
 import type { ReactNode } from "react";
 import { BadgeCheck, Building2, CalendarPlus, EyeOff, ScrollText } from "lucide-react";
 import { api, statsNow } from "../api";
@@ -49,6 +49,7 @@ export function Overview() {
       />
 
       <SystemStatus />
+      <BotUsage />
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {waiting.map((w) => (

@@ -66,6 +66,15 @@ export type Person = {
   lastSignIn: string | null;
   teams: PersonTeam[];
 };
+/** who uses the bot and the chats it is in (adm_bot_stats, migration 0020) */
+export type BotStats = {
+  people: number;
+  week: number;
+  today: number;
+  linked: number;
+  langs: Record<string, number>;
+  chats: { title: string; username: string | null; type: string; status: string; at: string }[];
+};
 export type BotHealth = { bot: string; webhook: { set: boolean; pending: number; lastError: string | null } | string; channel: string; queueSent?: number };
 
 async function call<T>(fn: string, args?: Record<string, unknown>, refresh = false): Promise<T> {
@@ -91,6 +100,7 @@ export const staff = {
   surveySummary: (hid: string) => call<SurveySummary>("survey_summary", { hid }),
 
   status: () => call<SystemStatus>("adm_status"),
+  botStats: () => call<BotStats>("adm_bot_stats"),
   async botHealth(): Promise<BotHealth | null> {
     try {
       const r = await fetch("https://ijynoxlgcpsckrepbyhw.supabase.co/functions/v1/tg-bot", { method: "GET" });

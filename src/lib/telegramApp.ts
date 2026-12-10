@@ -60,14 +60,67 @@ export async function startMiniApp(): Promise<void> {
     history.replaceState(null, "", `${location.pathname}?tg=1#${go.startsWith("/") ? go : `/${go}`}`);
   }
 
-  if (!initData) return;
+  if (!initData) {
+    remember("noData");
+    return;
+  }
   const { data: s } = await supabase.auth.getSession();
   if (s.session) return;
+  await miniAppSignIn();
+}
+
+const FAIL = "lumora-tg-fail";
+function remember(reason: string | null) {
+  try {
+    if (reason) sessionStorage.setItem(FAIL, reason);
+    else sessionStorage.removeItem(FAIL);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** why the last automatic sign-in inside Telegram did not work, if it did not */
+export function miniAppFailure(): string | null {
+  try {
+    return sessionStorage.getItem(FAIL);
+  } catch {
+    return null;
+  }
+}
+
+/** sign in with Telegram's launch data; "ok", or a short reason. Used on start and by the sign-in button. */
+export async function miniAppSignIn(): Promise<string> {
+  let initData = "";
+  try {
+    initData = sessionStorage.getItem(KEY) ?? "";
+  } catch {
+    /* ignore */
+  }
+  if (!initData) initData = window.Telegram?.WebApp?.initData ?? "";
+  if (!initData) {
+    remember("noData");
+    return "noData";
+  }
   try {
     const { data, error } = await supabase.functions.invoke("tg-bot", { body: { action: "webapp_login", initData } });
-    if (error || data?.status !== "ok" || !data.token_hash) return;
-    await supabase.auth.verifyOtp({ type: "email", token_hash: data.token_hash });
+    if (error) {
+      remember("network");
+      return "network";
+    }
+    if (data?.status !== "ok" || !data.token_hash) {
+      const reason = String(data?.reason ?? data?.status ?? "unknown");
+      remember(reason);
+      return reason;
+    }
+    const { error: e2 } = await supabase.auth.verifyOtp({ type: "email", token_hash: data.token_hash });
+    if (e2) {
+      remember("session");
+      return "session";
+    }
+    remember(null);
+    return "ok";
   } catch {
-    /* the sign-in page is still there as a fallback */
+    remember("network");
+    return "network";
   }
 }

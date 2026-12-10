@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { ArrowLeft, Building2, GraduationCap } from "lucide-react";
 import type { OrgKind } from "../api/types";
 import { botLoginPoll, botLoginStart, forgetBotLogin, rememberSignIn, startSocialSignIn, type BotLogin, type PendingSignUp } from "../api/social";
+import { inMiniApp, miniAppFailure, miniAppSignIn } from "../lib/telegramApp";
 import { useLang } from "../i18n";
 import { ErrorNote, Field, Input, Spinner } from "../components/form";
 import { go } from "../lib/router";
@@ -68,7 +69,16 @@ function SocialButtons({ next, check }: { next: string; check?: () => { error: s
   const [req, setReq] = useState<BotLogin | null>(null);
   const [waiting, setWaiting] = useState(false);
 
+  // inside the Telegram Mini App the button signs in with Telegram's own data: opening the bot
+  // would close the app (owner, 10 Dec 2026), and Google does not work in Telegram's browser
+  const tgApp = inMiniApp();
+  const [tgBusy, setTgBusy] = useState(false);
   useEffect(() => {
+    if (tgApp) {
+      const why = miniAppFailure();
+      if (why) setError(t("auth.social.tgAppFailed", { why }));
+      return;
+    }
     let live = true;
     botLoginStart().then((r) => live && setReq(r));
     return () => {
@@ -135,6 +145,32 @@ function SocialButtons({ next, check }: { next: string; check?: () => { error: s
 
   const cls =
     "flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border px-5 text-[15px] font-semibold transition-colors disabled:opacity-70";
+
+  if (tgApp)
+    return (
+      <div className="grid gap-3">
+        <button
+          type="button"
+          disabled={tgBusy}
+          onClick={async () => {
+            setError(null);
+            const signUp = signUpData();
+            if (signUp === false) return;
+            rememberSignIn(next, signUp);
+            setTgBusy(true);
+            const r = await miniAppSignIn();
+            setTgBusy(false);
+            if (r !== "ok") setError(t("auth.social.tgAppFailed", { why: r }));
+            // on "ok" the app moves on by itself
+          }}
+          className={`${cls} border-[#2AABEE]/40 bg-[#2AABEE]/10 text-ink hover:bg-[#2AABEE]/20`}
+        >
+          {tgBusy ? <Spinner /> : <TelegramMark />} {t("auth.social.telegram")}
+        </button>
+        <ErrorNote>{error}</ErrorNote>
+      </div>
+    );
+
   return (
     <div className="grid gap-3">
       <a
