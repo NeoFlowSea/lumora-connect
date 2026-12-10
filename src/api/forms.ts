@@ -42,4 +42,4 @@ export const forms = {
   },
 };
 
-export { parseMembers, leadListed, leadIndex, peopleIn, normTg, type Member } from "../lib/formMembers";
+export { parseMembers, leadListed, leadIndex, formatPhone, peopleIn, normTg, type Member } from "../lib/formMembers";

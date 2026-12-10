@@ -93,3 +93,11 @@ export function peopleIn(e: Pick<FormEntry, "leadTg" | "leadName" | "membersRaw"
   const ms = parseMembers(e.membersRaw);
   return ms.length + (leadListed(e, ms) ? 0 : 1);
 }
+
+/** Uzbek numbers as "+998 90 807 09 17"; the +998 is added when people left it out. Anything else stays as typed. */
+export function formatPhone(raw: string): string {
+  const d = raw.replace(/\D/g, "");
+  const rest = d.length === 12 && d.startsWith("998") ? d.slice(3) : d.length === 9 ? d : null;
+  if (!rest) return raw.trim();
+  return `+998 ${rest.slice(0, 2)} ${rest.slice(2, 5)} ${rest.slice(5, 7)} ${rest.slice(7, 9)}`;
+}

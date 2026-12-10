@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ClipboardList, Copy, Download, ExternalLink, RefreshCw, Search } from "lucide-react";
-import { forms, leadIndex, normTg, parseMembers, type FormEntry, type Member } from "../api/forms";
+import { forms, formatPhone, leadIndex, normTg, parseMembers, type FormEntry, type Member } from "../api/forms";
 import { useApi } from "../api/hooks";
 import { Card, ErrorNote, Skeleton, Spinner } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
@@ -92,9 +92,10 @@ export function FormEntries() {
     const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const lines = [head.join(",")];
     for (const r of shown) {
-      const base = [r.submittedAt ?? "", cityOf(r), r.teamName, r.hasTeam ? "yes" : "no", r.leadName, r.leadTg, r.phone, r.people];
-      const ms = r.members.length ? r.members : [{ name: "", phone: "", tg: "" }];
-      ms.forEach((m, i) => lines.push([...base, m.name, m.phone, m.tg, i === 0 ? r.experience : "", i === 0 ? r.motivation : ""].map(cell).join(",")));
+      const base = [r.submittedAt ?? "", cityOf(r), r.teamName, r.hasTeam ? "yes" : "no", r.leadName, r.leadTg, formatPhone(r.phone), r.people];
+      peopleOf(r).forEach((m, i) =>
+        lines.push([...base, m.name, m.phone, m.tg ? `@${m.tg}` : "", i === 0 ? r.experience : "", i === 0 ? r.motivation : ""].map(cell).join(",")),
+      );
     }
     const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -360,11 +361,27 @@ function Totals({ rows }: { rows: Row[] }) {
   );
 }
 
+type Person = { name: string; phone: string; tg: string; lead: boolean };
+
+/** the people of one answer, the lead first: the lead's own phone and username fill what the list left out */
+function peopleOf(r: Row): Person[] {
+  const at = leadIndex(r, r.members);
+  const leadTg = normTg(r.leadTg);
+  const m = at >= 0 ? r.members[at] : null;
+  const lead: Person = {
+    name: m?.name || r.leadName,
+    phone: formatPhone(m?.phone || r.phone),
+    tg: normTg(m?.tg || "") || leadTg,
+    lead: true,
+  };
+  const rest = r.members.filter((_, i) => i !== at).map((x) => ({ name: x.name, phone: x.phone ? formatPhone(x.phone) : "", tg: normTg(x.tg), lead: false }));
+  return [lead, ...rest];
+}
+
 function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => void }) {
   const toast = useToast();
   const solo = noTeam(r);
-  const leadAt = leadIndex(r, r.members);
-  const leadIn = leadAt >= 0;
+  const people = peopleOf(r);
   async function copy(s: string) {
     try {
       await navigator.clipboard.writeText(s);
@@ -373,8 +390,14 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
       /* clipboard blocked */
     }
   }
-  const tgs = [r.leadTg, ...r.members.map((m) => m.tg)].map(normTg).filter(Boolean);
-  const unique = [...new Set(tgs)].map((x) => `@${x}`);
+  // "Team: W (Tashkent)" then one line per person: name, phone, username
+  const teamText = () =>
+    [
+      `${t("admin.forms.teamLine", { name: noTeam(r) ? t("admin.forms.noTeam") : r.teamName })} (${cityLabel(cityOf(r))})`,
+      ...people.map((p, i) =>
+        [`${i + 1}. ${p.name || "—"}${p.lead ? ` (${t("admin.forms.leadMark")})` : ""}`, p.phone, p.tg ? `@${p.tg}` : ""].filter(Boolean).join(" — "),
+      ),
+    ].join("\n");
 
   return (
     <li className="rounded-xl border border-line bg-surface">
@@ -399,11 +422,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
         <div className="grid gap-5 border-t border-line px-4 py-4 md:px-5">
           <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[14px]">
             <span className="text-mist">{t("admin.forms.sent", { when: time(r.submittedAt) })}</span>
-            {r.phone && (
-              <button type="button" className="font-medium underline-offset-4 hover:underline" onClick={() => copy(r.phone)}>
-                {r.phone}
-              </button>
-            )}
+            {r.phone && <span className="font-medium tabular-nums">{formatPhone(r.phone)}</span>}
             {r.leadTg && (
               <a className="inline-flex items-center gap-1 font-medium text-sky underline-offset-4 hover:underline" href={`https://t.me/${normTg(r.leadTg)}`} target="_blank" rel="noreferrer">
                 @{normTg(r.leadTg)} <ExternalLink size={13} aria-hidden />
@@ -414,43 +433,41 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[15px] font-semibold">{t("admin.forms.members")}</h3>
-              {unique.length > 0 && (
-                <button type="button" className={`${btn.sm} border border-line text-ink hover:bg-tint`} onClick={() => copy(unique.join(" "))}>
-                  <Copy size={13} aria-hidden /> {t("admin.forms.copyAll")}
-                </button>
-              )}
+              <button type="button" className={`${btn.sm} border border-line text-ink hover:bg-tint`} onClick={() => copy(teamText())}>
+                <Copy size={13} aria-hidden /> {t("admin.forms.copyTeam")}
+              </button>
             </div>
             <ul className="divide-y divide-line/60 rounded-lg border border-line text-[14px]">
-              {!leadIn && (
-                <li className="grid gap-x-4 gap-y-0.5 px-3 py-2.5 sm:grid-cols-[1.4fr_1fr_1fr]">
+              {people.map((p, i) => (
+                <li key={i} className="grid items-center gap-x-4 gap-y-1 px-3 py-2 sm:grid-cols-[1.3fr_1fr_1fr]">
                   <span className="font-medium">
-                    {r.leadName} <span className="ml-1 text-[12px] font-semibold text-sky">{t("admin.forms.leadMark")}</span>
+                    {p.name || "—"}
+                    {p.lead && <span className="ml-2 text-[12px] font-semibold text-sky">{t("admin.forms.leadMark")}</span>}
                   </span>
-                  <span className="tabular-nums text-mist">{r.phone}</span>
-                  <span className="text-mist">{r.leadTg ? `@${normTg(r.leadTg)}` : ""}</span>
-                </li>
-              )}
-              {r.members.map((m, i) => {
-                const isLead = i === leadAt;
-                return (
-                  <li key={i} className="grid gap-x-4 gap-y-0.5 px-3 py-2.5 sm:grid-cols-[1.4fr_1fr_1fr]">
-                    <span className="font-medium">
-                      {m.name || "—"}
-                      {isLead && <span className="ml-2 text-[12px] font-semibold text-sky">{t("admin.forms.leadMark")}</span>}
-                    </span>
-                    <span className="tabular-nums text-mist">{m.phone}</span>
-                    <span>
-                      {m.tg ? (
-                        <a className="text-sky underline-offset-4 hover:underline" href={`https://t.me/${m.tg}`} target="_blank" rel="noreferrer">
-                          @{m.tg}
+                  <span className="flex min-h-9 items-center gap-1">
+                    {p.phone ? (
+                      <>
+                        <span className="tabular-nums">{p.phone}</span>
+                        <CopyIcon label={t("admin.forms.copyPhone")} onClick={() => copy(p.phone)} />
+                      </>
+                    ) : (
+                      <span className="text-mist">—</span>
+                    )}
+                  </span>
+                  <span className="flex min-h-9 items-center gap-1">
+                    {p.tg ? (
+                      <>
+                        <a className="text-sky underline-offset-4 hover:underline" href={`https://t.me/${p.tg}`} target="_blank" rel="noreferrer">
+                          @{p.tg}
                         </a>
-                      ) : (
-                        <span className="text-mist">—</span>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
+                        <CopyIcon label={t("admin.forms.copyTg")} onClick={() => copy(`@${p.tg}`)} />
+                      </>
+                    ) : (
+                      <span className="text-mist">—</span>
+                    )}
+                  </span>
+                </li>
+              ))}
             </ul>
             {r.membersRaw && (
               <details className="mt-2 text-[13px]">
@@ -475,5 +492,13 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
         </div>
       )}
     </li>
+  );
+}
+
+function CopyIcon({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-mist transition-colors hover:bg-tint hover:text-ink">
+      <Copy size={14} aria-hidden />
+    </button>
   );
 }
