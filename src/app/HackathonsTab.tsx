@@ -40,9 +40,9 @@ const langName = (l: string) => {
 const writtenText = (h: Hackathon) =>
   h.description.trim() && !/^Lumora IT case competition in /.test(h.description) && h.description !== `Case: ${h.caseBrief}` ? h.description : "";
 
-type Reg = "open" | "soon" | "closed" | "live" | "over" | "cancelled" | "draft";
+type Reg = "open" | "soon" | "closed" | "full" | "live" | "over" | "cancelled" | "draft";
 
-function regState(h: Hackathon, _teams?: number): Reg {
+function regState(h: Hackathon, teams: number): Reg {
   if (h.status === "cancelled") return "cancelled";
   if (h.status === "finished") return "over";
   if (h.status === "in_progress") return "live";
@@ -50,6 +50,7 @@ function regState(h: Hackathon, _teams?: number): Reg {
   const now = localNow();
   if (h.status === "published" || (h.regOpen && now < h.regOpen)) return "soon";
   if (h.status === "registration_closed" || (h.regClose && now > h.regClose)) return "closed";
+  if (h.maxTeams && teams >= h.maxTeams) return "full";
   return "open";
 }
 
@@ -790,7 +791,7 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
                     </a>
                   </p>
                 ) : team ? (
-                  <TeamPanel team={team} h={h} canCancel={state === "open"} onCancel={() => setConfirmCancel(true)} />
+                  <TeamPanel team={team} h={h} canCancel={state === "open" || state === "full"} onCancel={() => setConfirmCancel(true)} />
                 ) : state === "open" ? (
                   <button onClick={onRegister} className={`${btn.primary} w-full`}>
                     {t("app.hack.register")}

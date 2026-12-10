@@ -372,12 +372,15 @@ export function EventEditor({ id }: { id?: string }) {
               </div>
               <span className="text-[12px] text-mist">{t("admin.editor.tracksHint")}</span>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <Field label={t("admin.editor.teamMin")}>
                 <Stepper label={t("admin.editor.teamMin")} value={f.teamMin} min={1} max={20} onChange={(v) => set("teamMin", v)} />
               </Field>
               <Field label={t("admin.editor.teamMax")}>
                 <Stepper label={t("admin.editor.teamMax")} value={f.teamMax} min={1} max={20} onChange={(v) => set("teamMax", v)} />
+              </Field>
+              <Field label={t("admin.editor.maxTeams")} hint={t("admin.editor.maxTeamsHint")}>
+                <Stepper label={t("admin.editor.maxTeams")} value={f.maxTeams} min={0} max={1000} onChange={(v) => set("maxTeams", v)} />
               </Field>
             </div>
             <Toggle checked={f.soloAllowed} onChange={(v) => set("soloAllowed", v)} label={t("admin.editor.solo")} />

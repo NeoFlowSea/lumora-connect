@@ -120,7 +120,7 @@ export function EventsList() {
                           {h.mode === "hybrid" ? `, ${t("app.hack.mode.hybrid").toLowerCase()}` : ""}
                         </span>
                         <span className="flex items-center gap-1">
-                          <Users size={12} /> {teams} {tp("app.hack.teamsN", teams)}
+                          <Users size={12} /> {h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}
                         </span>
                         <span className="flex items-center gap-1">
                           <Trophy size={12} /> {tp("admin.events.placesN", h.places.length)}

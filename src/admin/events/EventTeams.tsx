@@ -169,7 +169,7 @@ export function EventTeams({ id }: { id: string }) {
             <h2 className="flex items-center gap-2 text-[17px]">
               <Users size={17} /> {t("admin.teams.registered")}
             </h2>
-            <span className="text-[13px] text-mist">{allTeams.length} {tp("app.hack.teamsN", allTeams.length)}</span>
+            <span className="text-[13px] text-mist">{ev.maxTeams ? t("admin.events.teamsOf", { n: allTeams.length, max: ev.maxTeams }) : `${allTeams.length} ${tp("app.hack.teamsN", allTeams.length)}`}</span>
           </div>
           <label className="relative mt-4 block">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
