@@ -27,7 +27,9 @@ export function FormEntries() {
   const toast = useToast();
   const q = useApi(() => forms.list(), []);
   const [city, setCity] = useState<string>("all");
-  const [solo, setSolo] = useState(false);
+  const [team, setTeam] = useState<"all" | "team" | "solo">("all");
+  const [size, setSize] = useState<{ from: number; to: number }>({ from: 0, to: 0 }); // 0 = no limit
+  const [order, setOrder] = useState<"new" | "old">("new");
   const [text, setText] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [sync, setSync] = useState<"idle" | "busy" | "done" | "failed">("idle");
@@ -46,14 +48,18 @@ export function FormEntries() {
 
   const shown = rows
     .filter((r) => city === "all" || r.hackathonId === city)
-    .filter((r) => !solo || noTeam(r) || r.hasTeam === false)
+    .filter((r) => team === "all" || (team === "team" ? !noTeam(r) : noTeam(r)))
+    .filter((r) => (!size.from || r.people >= size.from) && (!size.to || r.people <= size.to))
     .filter((r) => {
       const s = text.trim().toLowerCase();
       if (!s) return true;
       return [r.teamName, r.leadName, r.leadTg, r.phone, r.membersRaw].some((x) => x.toLowerCase().includes(s));
     })
     .slice()
-    .reverse(); // newest first
+    .sort((a, b) => {
+      const d = (a.submittedAt ?? "").localeCompare(b.submittedAt ?? "");
+      return order === "old" ? d : -d;
+    });
 
   async function refresh() {
     setSync("busy");
@@ -130,10 +136,6 @@ export function FormEntries() {
                 {c.label}
               </button>
             ))}
-            <label className="ml-1 inline-flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
-              <input type="checkbox" checked={solo} onChange={(e) => setSolo(e.target.checked)} className="h-4 w-4 accent-[#3D7BFA]" />
-              {t("admin.forms.onlySolo")}
-            </label>
             <div className="relative ml-auto w-full sm:w-72">
               <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
               <input
@@ -145,6 +147,8 @@ export function FormEntries() {
               />
             </div>
           </div>
+
+          <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} order={order} setOrder={setOrder} />
 
           <div className="flex items-center justify-between gap-3 text-[13px] text-mist">
             <span>{tp("admin.forms.shown", shown.length, { n: shown.length })}</span>
@@ -168,12 +172,86 @@ export function FormEntries() {
   );
 }
 
+const SIZES = [0, 1, 2, 3, 4, 5, 6, 7];
+const PRESETS: { from: number; to: number }[] = [
+  { from: 4, to: 5 },
+  { from: 2, to: 3 },
+  { from: 1, to: 1 },
+  { from: 6, to: 0 },
+];
+
+/* who has a team, how many people (from-to, with quick picks) and the order of the answers */
+function Filters({
+  team,
+  setTeam,
+  size,
+  setSize,
+  order,
+  setOrder,
+}: {
+  team: "all" | "team" | "solo";
+  setTeam: (v: "all" | "team" | "solo") => void;
+  size: { from: number; to: number };
+  setSize: (v: { from: number; to: number }) => void;
+  order: "new" | "old";
+  setOrder: (v: "new" | "old") => void;
+}) {
+  const seg = (on: boolean) => `min-h-10 px-3.5 text-[14px] font-semibold transition-colors ${on ? "bg-blue text-white" : "text-ink hover:bg-tint"}`;
+  const sel = "min-h-10 rounded-lg border border-line bg-surface px-2.5 text-[14px] outline-none focus:border-sky";
+  const label = (p: { from: number; to: number }) =>
+    p.to === 0 ? t("admin.forms.sizeFrom", { n: p.from }) : p.from === p.to ? String(p.from) : `${p.from}–${p.to}`;
+  return (
+    <div className="grid gap-3 rounded-xl border border-line p-3 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-5 md:p-4">
+      <div role="group" aria-label={t("admin.forms.teamFilter")} className="inline-flex w-fit overflow-hidden rounded-lg border border-line">
+        {(["all", "team", "solo"] as const).map((k) => (
+          <button key={k} type="button" aria-pressed={team === k} onClick={() => setTeam(k)} className={seg(team === k)}>
+            {t(`admin.forms.team.${k}`)}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 text-[14px]">
+        <span className="text-mist">{t("admin.forms.people")}</span>
+        <select aria-label={t("admin.forms.sizeMin")} className={sel} value={size.from} onChange={(e) => setSize({ ...size, from: Number(e.target.value) })}>
+          {SIZES.map((v) => (
+            <option key={v} value={v}>{v ? t("admin.forms.from", { n: v }) : t("admin.forms.fromAny")}</option>
+          ))}
+        </select>
+        <select aria-label={t("admin.forms.sizeMax")} className={sel} value={size.to} onChange={(e) => setSize({ ...size, to: Number(e.target.value) })}>
+          {SIZES.map((v) => (
+            <option key={v} value={v}>{v ? t("admin.forms.to", { n: v }) : t("admin.forms.toAny")}</option>
+          ))}
+        </select>
+        {PRESETS.map((p) => {
+          const on = size.from === p.from && size.to === p.to;
+          return (
+            <button
+              key={`${p.from}-${p.to}`}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setSize(on ? { from: 0, to: 0 } : p)}
+              className={`min-h-10 rounded-lg px-3 text-[13px] font-semibold transition-colors ${on ? "bg-blue text-white" : "border border-line text-ink hover:bg-tint"}`}
+            >
+              {label(p)}
+            </button>
+          );
+        })}
+      </div>
+
+      <select aria-label={t("admin.forms.order")} className={sel} value={order} onChange={(e) => setOrder(e.target.value as "new" | "old")}>
+        <option value="new">{t("admin.forms.orderNew")}</option>
+        <option value="old">{t("admin.forms.orderOld")}</option>
+      </select>
+    </div>
+  );
+}
+
 /* one table for all cities: answers, with and without a team, people in the lists */
 function Totals({ rows }: { rows: Row[] }) {
   const line = (list: Row[]) => ({
     answers: list.length,
-    teams: list.filter((r) => r.hasTeam && !noTeam(r)).length,
-    solo: list.filter((r) => !r.hasTeam || noTeam(r)).length,
+    teams: list.filter((r) => !noTeam(r)).length,
+    solo: list.filter((r) => noTeam(r)).length,
     people: list.reduce((s, r) => s + r.people, 0),
   });
   const all = line(rows);
@@ -221,7 +299,7 @@ function Totals({ rows }: { rows: Row[] }) {
 
 function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => void }) {
   const toast = useToast();
-  const solo = !r.hasTeam || noTeam(r);
+  const solo = noTeam(r);
   const leadAt = leadIndex(r, r.members);
   const leadIn = leadAt >= 0;
   async function copy(s: string) {
