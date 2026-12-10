@@ -28,7 +28,8 @@ export function FormEntries() {
   const q = useApi(() => forms.list(), []);
   const [city, setCity] = useState<string>("all");
   const [team, setTeam] = useState<"all" | "team" | "solo">("all");
-  const [size, setSize] = useState<"all" | "one" | "full">("all");
+  const [size, setSize] = useState<Size>("all");
+  const [range, setRange] = useState<Range>({ from: 2, to: 4 });
   const [order, setOrder] = useState<"new" | "old">("new");
   const [text, setText] = useState("");
   const [open, setOpen] = useState<number | null>(null);
@@ -50,7 +51,9 @@ export function FormEntries() {
     .filter((r) => city === "all" || r.hackathonId === city)
     // "with a team" hides everyone who came alone; "without" shows only them (owner, 11 Dec 2026)
     .filter((r) => team === "all" || (team === "team" ? r.people > 1 : r.people <= 1))
-    .filter((r) => size === "all" || (size === "one" ? r.people <= 1 : r.people >= 4 && r.people <= 5))
+    .filter((r) =>
+      size === "all" ? true : size === "one" ? r.people <= 1 : size === "full" ? r.people >= 4 && r.people <= 5 : r.people >= range.from && r.people <= range.to,
+    )
     .filter((r) => {
       const s = text.trim().toLowerCase();
       if (!s) return true;
@@ -149,7 +152,7 @@ export function FormEntries() {
             </div>
           </div>
 
-          <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} order={order} setOrder={setOrder} />
+          <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} range={range} setRange={setRange} order={order} setOrder={setOrder} />
 
           <div className="flex items-center justify-between gap-3 text-[13px] text-mist">
             <span>{tp("admin.forms.shown", shown.length, { n: shown.length })}</span>
@@ -174,6 +177,43 @@ export function FormEntries() {
 }
 
 type Opt<T extends string> = { value: T; label: string };
+type Size = "all" | "one" | "full" | "range";
+type Range = { from: number; to: number };
+/** the most people an answer lists (the form allows a lead and up to 5 members) */
+const MAX_PEOPLE = 7;
+
+/* "from [- 2 +] to [- 4 +]": the people range, each end moved by one; from never passes to */
+function RangePicker({ value, onChange }: { value: Range; onChange: (f: (v: Range) => Range) => void }) {
+  // from the latest value, so quick taps all count
+  const step = (k: keyof Range, d: number) =>
+    onChange((cur) => {
+      const next = { ...cur, [k]: Math.min(MAX_PEOPLE, Math.max(1, cur[k] + d)) };
+      if (next.from > next.to) {
+        if (k === "from") next.to = next.from;
+        else next.from = next.to;
+      }
+      return next;
+    });
+  const end = (k: keyof Range, label: string) => (
+    <div className="flex items-center gap-1">
+      <span className="px-1 text-[13px] text-mist">{label}</span>
+      <button type="button" onClick={() => step(k, -1)} disabled={value[k] <= 1} aria-label={`${label} −1`} className="grid h-10 w-9 place-items-center rounded-md text-[18px] font-semibold text-ink hover:bg-tint disabled:opacity-30">
+        −
+      </button>
+      <output aria-live="polite" className="w-6 text-center text-[15px] font-bold tabular-nums">{value[k]}</output>
+      <button type="button" onClick={() => step(k, 1)} disabled={value[k] >= MAX_PEOPLE} aria-label={`${label} +1`} className="grid h-10 w-9 place-items-center rounded-md text-[18px] font-semibold text-ink hover:bg-tint disabled:opacity-30">
+        +
+      </button>
+    </div>
+  );
+  return (
+    <div role="group" aria-label={t("admin.forms.size.range")} className="flex w-full items-center justify-between gap-2 rounded-lg border border-sky bg-surface p-1 sm:w-fit">
+      {end("from", t("admin.forms.size.from"))}
+      <span className="h-6 w-px bg-line" aria-hidden />
+      {end("to", t("admin.forms.size.to"))}
+    </div>
+  );
+}
 
 /* one labelled row of buttons; the chosen one is blue */
 function Segment<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Opt<T>[]; onChange: (v: T) => void }) {
@@ -203,13 +243,17 @@ export function Filters({
   setTeam,
   size,
   setSize,
+  range,
+  setRange,
   order,
   setOrder,
 }: {
   team: "all" | "team" | "solo";
   setTeam: (v: "all" | "team" | "solo") => void;
-  size: "all" | "one" | "full";
-  setSize: (v: "all" | "one" | "full") => void;
+  size: Size;
+  setSize: (v: Size) => void;
+  range: Range;
+  setRange: (f: (v: Range) => Range) => void;
   order: "new" | "old";
   setOrder: (v: "new" | "old") => void;
 }) {
@@ -225,16 +269,20 @@ export function Filters({
           { value: "solo", label: t("admin.forms.team.solo") },
         ]}
       />
-      <Segment
-        label={t("admin.forms.people")}
-        value={size}
-        onChange={setSize}
-        options={[
-          { value: "all", label: t("admin.forms.size.all") },
-          { value: "one", label: "1" },
-          { value: "full", label: "4–5" },
-        ]}
-      />
+      <div className="flex flex-wrap items-end gap-2">
+        <Segment
+          label={t("admin.forms.people")}
+          value={size}
+          onChange={setSize}
+          options={[
+            { value: "all", label: t("admin.forms.size.all") },
+            { value: "one", label: "1" },
+            { value: "full", label: "4–5" },
+            { value: "range", label: t("admin.forms.size.range") },
+          ]}
+        />
+        {size === "range" && <RangePicker value={range} onChange={setRange} />}
+      </div>
       <Segment
         label={t("admin.forms.order")}
         value={order}
