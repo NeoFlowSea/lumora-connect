@@ -72,8 +72,21 @@ export type BotStats = {
   week: number;
   today: number;
   linked: number;
+  blocked?: number;
   langs: Record<string, number>;
   chats: { title: string; username: string | null; type: string; status: string; at: string }[];
+};
+/** one person the bot knows (adm_bot_people, migration 0021) */
+export type BotPerson = {
+  username: string | null;
+  name: string;
+  lang: string | null;
+  firstAt: string;
+  lastAt: string;
+  blockedAt: string | null;
+  account: string | null;
+  accountId: string | null;
+  teams: number;
 };
 export type BotHealth = { bot: string; webhook: { set: boolean; pending: number; lastError: string | null } | string; channel: string; queueSent?: number };
 
@@ -101,6 +114,7 @@ export const staff = {
 
   status: () => call<SystemStatus>("adm_status"),
   botStats: () => call<BotStats>("adm_bot_stats"),
+  botPeople: () => call<BotPerson[]>("adm_bot_people"),
   async botHealth(): Promise<BotHealth | null> {
     try {
       const r = await fetch("https://ijynoxlgcpsckrepbyhw.supabase.co/functions/v1/tg-bot", { method: "GET" });

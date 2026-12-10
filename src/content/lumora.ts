@@ -89,7 +89,7 @@ export const lumora = {
       the previous site's About page, plus Diyorbek (added by the owner, 26 Nov 2026). Photos in public/photos/team/<photo> (.webp unless the name has an extension),
       roles in home.about.role.<key> */
   team: [
-    { name: "Khurshid Fayzullayev", role: "Founder", key: "founder", photo: "khurshid-fayzullayev.jpg" },
+    { name: "Khurshid Fayzullayev", role: "Founder & CEO", key: "founder", photo: "khurshid-fayzullayev.jpg" },
     { name: "Komron Sobirjonov", role: "Chief Executive Officer", key: "ceo", photo: "kamron-sobirjonov" },
     { name: "Anvarjon Sobirov", role: "Chief Operating Officer", key: "coo", photo: "anvarjon-sobirov" },
     { name: "Nuriddin Mukhiddinjonov", role: "Chief Financial Officer", key: "cfo", photo: "nuriddin-mukhiddinjonov" },

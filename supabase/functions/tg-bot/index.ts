@@ -98,9 +98,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "🚀 The Lumora bot: IT case competitions for school and university students across Uzbekistan.\n\n📝 Register your team for a hackathon right in Telegram\n👥 Your team's status\n✅ Confirm your place\n🎟 QR pass for the entrance\n\nTaking part is free. Tap \"Start\".",
   },
   aboutShort: {
-    ru: "Lumora: IT case-соревнования по всему Узбекистану. Регистрация команды, статус и QR-пропуск.",
-    uz: "Lumora: butun O'zbekiston bo'ylab IT case-musobaqalar. Jamoani yozish, holat va QR-ruxsatnoma.",
-    en: "Lumora: IT case competitions across Uzbekistan. Register your team, see its status, get your QR pass.",
+    ru: "🚀 Lumora: IT case-соревнования по Узбекистану. 📝 Регистрация команды, 👥 статус, 🎟 QR-пропуск.",
+    uz: "🚀 Lumora: O'zbekiston bo'ylab IT case-musobaqalar. 📝 Jamoani yozish, 👥 holat, 🎟 QR-ruxsatnoma.",
+    en: "🚀 Lumora: IT case competitions across Uzbekistan. 📝 Register a team, 👥 its status, 🎟 QR pass.",
   },
   loginAsk: {
     ru: "Вход на сайт Lumora.\n\nПодтвердите, только если вы сами сейчас нажали «Войти через Telegram» на сайте Lumora. Если нет, просто ничего не нажимайте.",
@@ -359,7 +359,12 @@ const hello = (lang: Lang, from?: { first_name?: string; username?: string }) =>
 
 type Button = { text: string; url?: string; callback_data?: string; web_app?: { url: string } };
 async function say(chatId: number, text: string, buttons?: Button[][]) {
-  return await tg("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true, ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}) });
+  const r = await tg("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true, ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}) });
+  // the person blocked the bot or deleted their account: remember it for the admin list (migration 0021)
+  if (!r.ok && chatId > 0 && /blocked|deactivated/i.test(r.description ?? "")) {
+    await db.from("tg_seen").update({ blocked_at: new Date().toISOString() }).eq("tg_id", chatId);
+  }
+  return r;
 }
 
 const MONTHS: Record<Lang, string[]> = {
@@ -1027,11 +1032,14 @@ async function surveyAnswer(hid: string, q: number, value: string, from: From, c
 }
 
 /** remember the person's Telegram language for later messages, and follow a changed @username */
-async function seen(from?: From) {
+async function seen(from?: From & { first_name?: string; last_name?: string }) {
   if (!from?.id) return;
   const uname = from.username?.toLowerCase() ?? null;
   const { data: before } = await db.from("tg_seen").select("username").eq("tg_id", from.id).maybeSingle();
-  await db.from("tg_seen").upsert({ tg_id: from.id, lang: from.language_code ?? null, username: uname, at: new Date().toISOString() });
+  await db.from("tg_seen").upsert({
+    tg_id: from.id, lang: from.language_code ?? null, username: uname, at: new Date().toISOString(),
+    name: [from.first_name, from.last_name].filter(Boolean).join(" ").trim() || null, blocked_at: null,
+  });
   // the person changed their @username: their account link and team rows follow (migration 0017)
   const prev = before?.username ?? null;
   if (uname && prev !== uname) {
@@ -1087,6 +1095,10 @@ Deno.serve(async (req) => {
       }
       // the bot was added to, removed from or changed in a channel or group: keep the list (migration 0020)
       const mc = u.my_chat_member;
+      if (mc?.chat?.type === "private" && mc.from?.id) {
+        const st = mc.new_chat_member?.status;
+        await db.from("tg_seen").update({ blocked_at: st === "kicked" ? new Date().toISOString() : null }).eq("tg_id", mc.from.id);
+      }
       if (mc?.chat?.id && mc.chat.type !== "private") {
         await db.from("bot_chats").upsert({
           chat_id: mc.chat.id, title: mc.chat.title ?? "", username: mc.chat.username ?? null,

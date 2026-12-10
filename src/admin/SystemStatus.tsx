@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Activity, Check, RefreshCw, Send, TriangleAlert } from "lucide-react";
-import { staff, type BotHealth, type BotStats, type SystemStatus as Status } from "../api/staff";
+import { staff, type BotHealth, type BotPerson, type BotStats, type SystemStatus as Status } from "../api/staff";
+import { Modal, btn } from "../components/ui";
 import { useApi } from "../api/hooks";
 import { Card, Skeleton } from "../components/form";
 import { Pill } from "../components/ui";
@@ -21,6 +22,7 @@ const LANG_NAME: Record<string, string> = { ru: "Русский", uz: "O'zbekcha
 /** the people who use the bot, their Telegram languages, and the channels and groups it is in */
 export function BotUsage() {
   const stats = useApi(() => staff.botStats(), []);
+  const [open, setOpen] = useState(false);
   const s = stats.data as BotStats | undefined;
   if (!s) return stats.error ? <Card className="mt-6"><p className="text-[13px] text-mist">{stats.error}</p></Card> : null;
   const langs = Object.entries(s.langs).sort((a, b) => b[1] - a[1]);
@@ -29,13 +31,19 @@ export function BotUsage() {
     { k: "admin.bot.week", v: s.week },
     { k: "admin.bot.today", v: s.today },
     { k: "admin.bot.linked", v: s.linked },
+    { k: "admin.bot.blocked", v: s.blocked ?? 0 },
   ];
   return (
     <Card className="mt-6">
-      <h2 className="flex items-center gap-2 text-[17px]">
-        <Send size={17} /> {t("admin.bot.title")}
-      </h2>
-      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[17px]">
+          <Send size={17} /> {t("admin.bot.title")}
+        </h2>
+        <button type="button" onClick={() => setOpen(true)} className={`${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint md:min-h-9`}>
+          {t("admin.bot.details")}
+        </button>
+      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {cells.map((c) => (
           <div key={c.k} className="rounded-lg bg-tint px-3 py-3">
             <dt className="text-[12px] text-mist">{t(c.k)}</dt>
@@ -64,7 +72,91 @@ export function BotUsage() {
           ))}
         </ul>
       )}
+      <Modal open={open} onClose={() => setOpen(false)} wide>
+        {open && <BotPeople onClose={() => setOpen(false)} />}
+      </Modal>
     </Card>
+  );
+}
+
+type PeopleFilter = "all" | "active" | "blocked" | "noAccount";
+
+/** everyone the bot knows: name, @username, language, first and last time, account, teams, blocked */
+function BotPeople({ onClose }: { onClose: () => void }) {
+  const people = useApi(() => staff.botPeople(), []);
+  const [f, setF] = useState<PeopleFilter>("all");
+  const list = (people.data ?? []).filter((p: BotPerson) =>
+    f === "blocked" ? !!p.blockedAt : f === "active" ? !p.blockedAt && Date.now() - new Date(p.lastAt).getTime() < 7 * 864e5 : f === "noAccount" ? !p.account : true,
+  );
+  return (
+    <div className="grid gap-4">
+      <h2 className="text-[22px]">{t("admin.bot.peopleTitle")}</h2>
+      <p className="text-[13px] text-mist">{t("admin.bot.peopleLead")}</p>
+      <div className="flex flex-wrap gap-2">
+        {(["all", "active", "blocked", "noAccount"] as PeopleFilter[]).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setF(k)}
+            aria-pressed={f === k}
+            className={`min-h-11 rounded-lg border px-3 text-[13px] font-semibold md:min-h-9 ${f === k ? "border-sky bg-tint" : "border-line hover:border-sky"}`}
+          >
+            {t(`admin.bot.f.${k}`)}
+          </button>
+        ))}
+      </div>
+      {people.loading && !people.data ? (
+        <Skeleton rows={4} className="h-10" />
+      ) : !list.length ? (
+        <p className="text-[14px] text-mist">{t("admin.bot.none")}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] border-collapse text-[13px]">
+            <thead>
+              <tr className="border-b border-line text-left text-[12px] text-mist">
+                <th className="py-2 pr-3 font-medium">{t("admin.bot.col.person")}</th>
+                <th className="py-2 pr-3 font-medium">{t("admin.bot.col.lang")}</th>
+                <th className="py-2 pr-3 font-medium">{t("admin.bot.col.first")}</th>
+                <th className="py-2 pr-3 font-medium">{t("admin.bot.col.last")}</th>
+                <th className="py-2 pr-3 font-medium">{t("admin.bot.col.account")}</th>
+                <th className="py-2 font-medium">{t("admin.bot.col.status")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((p, i) => (
+                <tr key={i} className="border-b border-line align-top">
+                  <td className="py-2 pr-3">
+                    <div className="font-semibold">{p.name || "—"}</div>
+                    {p.username ? (
+                      <a href={`https://t.me/${p.username}`} target="_blank" rel="noopener noreferrer" className="text-sky hover:underline">
+                        @{p.username}
+                      </a>
+                    ) : (
+                      <span className="text-mist">{t("admin.people.tgNoUsername")}</span>
+                    )}
+                  </td>
+                  <td className="py-2 pr-3">{LANG_NAME[(p.lang ?? "").split("-")[0]] ?? p.lang ?? "—"}</td>
+                  <td className="py-2 pr-3 tabular-nums">{when(p.firstAt)}</td>
+                  <td className="py-2 pr-3 tabular-nums">{when(p.lastAt)}</td>
+                  <td className="py-2 pr-3">
+                    {p.account ?? <span className="text-mist">{t("admin.bot.noAccount")}</span>}
+                    {p.teams > 0 && <div className="text-[12px] text-mist">{t("admin.bot.teamsN", { n: p.teams })}</div>}
+                  </td>
+                  <td className="py-2">
+                    {p.blockedAt ? <Pill tone="line">{t("admin.bot.isBlocked", { when: when(p.blockedAt) })}</Pill> : <Pill tone="good">{t("admin.bot.isActive")}</Pill>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div>
+        <button type="button" onClick={onClose} className={btn.ghost}>
+          {t("admin.teams.close")}
+        </button>
+      </div>
+    </div>
   );
 }
 

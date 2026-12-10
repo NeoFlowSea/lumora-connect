@@ -926,7 +926,8 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
   });
   const [done, setDone] = useState(false);
   const me = user?.kind === "talent" ? user : null;
-  const [leadName, setLeadName] = useState(me?.name ?? "");
+  // empty on purpose: the account name is often a Telegram nickname, the jury needs the real name (owner, 11 Dec 2026)
+  const [leadName, setLeadName] = useState("");
   const [f, setF] = useState({ teamName: "", track: h.tracks[0] ?? "", contact: "", github: me?.github ?? "", portfolio: me?.portfolio ?? "", motivation: "", phone: "" });
   const [rows, setRows] = useState<TeamMemberInput[]>(() => Array.from({ length: Math.max(0, Math.min(h.teamMin, h.teamMax) - 1) }, () => ({ name: "", username: "" })));
   const [consent, setConsent] = useState(false);
