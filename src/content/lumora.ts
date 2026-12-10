@@ -34,26 +34,29 @@ export const lumora = {
   regions: ["karakalpakstan", "khorezm", "navoiy", "bukhara", "samarkand", "kashkadarya", "surkhandarya", "jizzakh", "syrdarya", "tashkentRegion", "tashkent", "namangan", "andijan", "fergana"],
 
   /** the next rounds: three on one day (Lumora channel, 9 Dec 2026: Tashkent, Namangan, Surkhandarya
-      on 13 December, registration until 12 December). Samsung partners the Tashkent round only
-      (owner, 10 Dec). Times follow the programme on Lumora's eventflow.uz pages (supabase/migrations/0019).
-      Venues: "" until announced. */
+      on 13 December, registration until 12 December 23:59). The Telegram post and the Google Form
+      (owner, 11 Dec): Samsung partners all three rounds, venues School 21 / NIS AI School /
+      Presidential School, a cash prize of up to 5,000,000 so'm, Samsung gifts, a RoniPizza pizza
+      party in Tashkent, teams of 4-5. Times follow Lumora's eventflow.uz pages (migration 0019). */
   nextRound: {
     date: "2026-12-13",
     // the programme from Lumora's eventflow.uz pages: 11:00 registration, 15:00 pitches, until 16:00
     start: "2026-12-13T11:00:00+05:00",
     timeTbc: false,
     regClose: "2026-12-12",
-    teamMin: 2,
+    teamMin: 4,
     teamMax: 5,
+    /** the biggest cash prize, in so'm (the post: "5 000 000 so'mgacha pul mukofoti") */
+    prizeMoney: 5_000_000,
+    /** the post's "Hamkorlar" */
+    partners: ["SQB Ventures", "Yoshlar Ventures", "Aloqa Ventures", "UZ Combinator"],
     /** each city is its own event in the database (supabase/migrations/0010), where people register */
     cities: [
-      { id: "r-tashkent-2026-12", city: "Tashkent", venue: "", partner: "Samsung" },
-      { id: "r-namangan-2026-12", city: "Namangan", venue: "", partner: "" },
-      { id: "r-surkhandarya-2026-12", city: "Surkhandarya", venue: "", partner: "" },
+      { id: "r-tashkent-2026-12", city: "Tashkent", venue: "School 21", partner: "Samsung", pizza: "RoniPizza" },
+      { id: "r-namangan-2026-12", city: "Namangan", venue: "NIS AI School", partner: "Samsung", pizza: "" },
+      { id: "r-surkhandarya-2026-12", city: "Surkhandarya", venue: "Presidential School", partner: "Samsung", pizza: "" },
     ],
-    /** the city whose round has the prizes below */
-    prizeCity: "Tashkent",
-    /** prizes for the top three. Stand-in models (owner, 3 Dec 2026: "ordinary mid-range Samsung devices
+    /** Samsung gifts on the podium below. Stand-in models (owner, 3 Dec 2026: "ordinary mid-range Samsung devices
         until the exact models are known"); the site says the models are still being confirmed. */
     prizes: [
       { place: 1, kind: "tablet", model: "Galaxy Tab S10 FE" },

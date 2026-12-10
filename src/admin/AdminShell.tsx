@@ -2,7 +2,7 @@ import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
-import { BadgeCheck, BarChart3, Briefcase, Building2, CalendarDays, ExternalLink, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
+import { BadgeCheck, BarChart3, Briefcase, Building2, CalendarDays, ClipboardList, ExternalLink, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
 import { LangSwitch } from "../components/LangSwitch";
 import { NotificationBell } from "../app/Notifications";
@@ -11,7 +11,7 @@ import { useSession } from "../api/hooks";
 import { t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
-export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "checkin" | "results" | "judging" | "opportunities" | "audit";
+export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "forms" | "checkin" | "results" | "judging" | "opportunities" | "audit";
 
 const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] = [
   { key: "overview", icon: LayoutGrid, href: "#/admin" },
@@ -19,6 +19,7 @@ const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] =
   { key: "companies", icon: Building2, href: "#/admin/companies" },
   { key: "users", icon: UsersIcon, href: "#/admin/users" },
   { key: "events", icon: CalendarDays, href: "#/admin/events" },
+  { key: "forms", icon: ClipboardList, href: "#/admin/forms" },
   { key: "checkin", icon: QrCode, href: "#/admin/checkin" },
   { key: "results", icon: BarChart3, href: "#/admin/results" },
   { key: "judging", icon: Gavel, href: "#/admin/judging" },

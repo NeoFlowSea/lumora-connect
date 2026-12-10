@@ -89,6 +89,10 @@ function NextRound() {
           <Check size={18} aria-hidden /> <Stable k="app.hack.free" />
         </span>
       </div>
+      {/* the post's headline: the cash prize */}
+      <p className="mt-6 text-[clamp(20px,2.4vw,28px)] font-bold leading-tight tracking-[-0.02em] text-accent">
+        <Stable k="landing.next.prizeMoney" vars={{ sum: r.prizeMoney.toLocaleString(locale()) }} />
+      </p>
       <div className="mt-8">
         <div className="mb-3 text-[14px] font-medium text-mist">
           <Stable k="landing.next.startsIn" />
@@ -107,6 +111,9 @@ function NextRound() {
         ))}
       </ul>
       <Prizes />
+      <p className="mt-6 text-[14px] text-mist">
+        <span className="font-semibold text-ink"><Stable k="landing.next.partners" /></span> {r.partners.join(" · ")}
+      </p>
     </div>
   );
 }
@@ -125,6 +132,11 @@ function CityRow({ c }: { c: (typeof lumora.nextRound.cities)[number] }) {
         )}
       </div>
       <p className="mt-1 text-[14px] text-mist">{c.venue ? c.venue : <Stable k="landing.next.venueTbc" />}</p>
+      {c.pizza && (
+        <p className="mt-1 text-[14px] text-mist">
+          <Stable k="landing.next.pizza" vars={{ by: c.pizza }} />
+        </p>
+      )}
       <div className="mt-4">
         <CodeRegister href={`#/app/hackathons/${c.id}?register=1`} wide city={c.city} />
       </div>

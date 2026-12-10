@@ -13,6 +13,7 @@ import { EventTeams } from "./events/EventTeams";
 import { Checkin } from "./Checkin";
 import { Judging } from "./Judging";
 import { Results } from "./Results";
+import { FormEntries } from "./FormEntries";
 import { registerArea, useLang } from "../i18n";
 import { admin as adminTexts } from "../i18n/dict/admin";
 
@@ -23,7 +24,7 @@ registerArea("admin", adminTexts);
 export function AdminApp({ path }: { path: string[] }) {
   useLang(); // every admin screen below re-renders when the language changes
   const [first, second, third] = path;
-  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "checkin", "results", "judging", "opportunities", "audit"];
+  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "forms", "checkin", "results", "judging", "opportunities", "audit"];
   const user = useSession();
   const level = user?.kind === "admin" ? (user as AdminProfile).level : null;
   // volunteers only have the desk, judges only the judging screen
@@ -52,6 +53,9 @@ export function AdminApp({ path }: { path: string[] }) {
       break;
     case "judging":
       page = <Judging />;
+      break;
+    case "forms":
+      page = <FormEntries />;
       break;
     case "results":
       page = <Results id={second} />;

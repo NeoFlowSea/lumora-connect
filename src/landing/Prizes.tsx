@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { animate, motion, useAnimationFrame, useInView, useMotionValue } from "framer-motion";
-import { cityLabel, t, useLang } from "../i18n";
+import { useLang } from "../i18n";
 import { lumora } from "../content/lumora";
 import { Stable } from "../i18n/Stable";
 import { Shield } from "../components/Logo";
@@ -121,7 +121,7 @@ export function Prizes() {
   return (
     <div className="mt-8">
       <h4 className="text-[15px] font-semibold">
-        {t("landing.next.prizesCity", { partner: "Samsung", city: cityLabel(lumora.nextRound.prizeCity) })}
+        <Stable k="landing.next.samsungGifts" />
       </h4>
       <ol className="mt-4 grid grid-cols-3 items-end gap-2 sm:gap-3">
         {prizes.map((p) => (
