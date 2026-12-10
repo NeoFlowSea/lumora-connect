@@ -147,14 +147,14 @@ const TEXT: Record<string, Record<Lang, string>> = {
   stLead: { ru: "Вы тимлид.", uz: "Siz sardorsiz.", en: "You're the team lead." },
   stMember: { ru: "Вас записал(а) {lead}.", uz: "Sizni {lead} yozgan.", en: "Signed up by {lead}." },
   stRegistered: {
-    ru: "заявка принята. За 2–3 дня до хакатона бот попросит подтвердить участие.",
-    uz: "ariza qabul qilindi. Xakatondan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi.",
-    en: "registered. 2–3 days before the hackathon the bot will ask you to confirm.",
+    ru: "📝 зарегистрирована. За 2–3 дня до хакатона бот попросит подтвердить участие.",
+    uz: "📝 ro'yxatdan o'tgan. Xakatondan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi.",
+    en: "📝 registered. 2–3 days before the hackathon the bot will ask you to confirm.",
   },
-  stAsk: { ru: "ждём вашего подтверждения, нажмите кнопку ниже.", uz: "tasdig'ingizni kutyapmiz, quyidagi tugmani bosing.", en: "waiting for you to confirm, tap the button below." },
-  stConfirmed: { ru: "вы подтвердили участие.", uz: "qatnashishni tasdiqladingiz.", en: "you confirmed your place." },
-  stPass: { ru: "подтверждено, QR-пропуск выдан (/pass).", uz: "tasdiqlangan, QR-ruxsatnoma berilgan (/pass).", en: "confirmed, QR pass issued (/pass)." },
-  stArrived: { ru: "вы на месте, удачи!", uz: "siz joydasiz, omad!", en: "you're checked in, good luck!" },
+  stAsk: { ru: "⏳ ждём вашего подтверждения, нажмите кнопку ниже.", uz: "⏳ tasdig'ingizni kutyapmiz, quyidagi tugmani bosing.", en: "⏳ waiting for you to confirm, tap the button below." },
+  stConfirmed: { ru: "✅ вы подтвердили участие.", uz: "✅ qatnashishni tasdiqladingiz.", en: "✅ you confirmed your place." },
+  stPass: { ru: "✅ участие подтверждено, 🎟 QR-пропуск выдан (/pass).", uz: "✅ qatnashish tasdiqlangan, 🎟 QR-ruxsatnoma berilgan (/pass).", en: "✅ place confirmed, 🎟 QR pass issued (/pass)." },
+  stArrived: { ru: "📍 вы на месте, удачи!", uz: "📍 siz joydasiz, omad!", en: "📍 you're checked in, good luck!" },
   stConfirmBtn: { ru: "Подтвердить: «{team}»", uz: "Tasdiqlash: «{team}»", en: "Confirm: \"{team}\"" },
   siteBtn: { ru: "Открыть сайт", uz: "Saytni ochish", en: "Open the site" },
   friendHello: {
@@ -449,7 +449,7 @@ function inviteText(team: Team, event: Event, lang: Lang) {
 
 /** a pass for this person at this event: the one they have, or a new one */
 async function passForMember(tgId: number, ev: Event, name: string, username: string | null): Promise<string> {
-  const { data: old } = await db.from("passes").select("code").eq("tg_id", tgId).eq("hackathon_id", ev.id).maybeSingle();
+  const { data: old } = await db.from("passes").select("code").eq("tg_id", tgId).eq("hackathon_id", ev.id).eq("reason", "team").maybeSingle();
   if (old) return old.code;
   for (let i = 0; i < 5; i++) {
     const code = passCode();
@@ -498,7 +498,7 @@ async function confirmedSpot(tgId: number): Promise<{ ev: Event; member: { name:
 async function grantIfReady(tgId: number, lang: Lang) {
   const spot = await confirmedSpot(tgId);
   if (!spot) return;
-  const { data: had } = await db.from("passes").select("code").eq("tg_id", tgId).eq("hackathon_id", spot.ev.id).maybeSingle();
+  const { data: had } = await db.from("passes").select("code").eq("tg_id", tgId).eq("hackathon_id", spot.ev.id).eq("reason", "team").maybeSingle();
   if (had) return;
   if ((await friendsInChannel(tgId)) < FRIENDS_NEEDED) return;
   const code = await passForMember(tgId, spot.ev, spot.member.name, spot.member.username);
@@ -880,7 +880,7 @@ async function showStatus(from: From & { first_name?: string; last_name?: string
     db.from("teams").select("id, confirm_code, confirm_requested_at, data").in("id", teamIds.length ? teamIds : ["-"]),
     db.from("hackathons").select("id, status, data").in("id", eventIds.length ? eventIds : ["-"]),
     db.from("team_members").select("team_id, name, username").eq("is_lead", true).in("team_id", teamIds.length ? teamIds : ["-"]),
-    db.from("passes").select("hackathon_id").eq("tg_id", from.id),
+    db.from("passes").select("hackathon_id").eq("tg_id", from.id).eq("reason", "team"),
   ]);
   const lines: string[] = [];
   const buttons: Button[][] = [];
