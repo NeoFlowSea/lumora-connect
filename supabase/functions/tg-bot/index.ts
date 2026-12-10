@@ -942,6 +942,16 @@ async function health() {
   const me = await tg("getMe", {});
   const hook = await tg("getWebhookInfo", {});
   const ch = me.ok ? await tg("getChatMember", { chat_id: CHANNEL, user_id: me.result.id }) : { ok: false, description: me.description };
+  // the channel the bot works with always shows in the admin list of chats (migration 0020)
+  if (ch.ok) {
+    const info = await tg("getChat", { chat_id: CHANNEL });
+    if (info.ok) {
+      await db.from("bot_chats").upsert({
+        chat_id: info.result.id, title: info.result.title ?? "", username: info.result.username ?? null,
+        type: info.result.type ?? "channel", status: ch.result.status ?? "", at: new Date().toISOString(),
+      });
+    }
+  }
   return {
     bot: me.ok ? `@${me.result.username}` : me.description,
     webhook: hook.ok ? { set: hook.result.url === `${PROJECT_URL}/functions/v1/tg-bot`, pending: hook.result.pending_update_count, lastError: hook.result.last_error_message ?? null } : hook.description,
