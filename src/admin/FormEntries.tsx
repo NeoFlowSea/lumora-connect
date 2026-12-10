@@ -422,7 +422,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
         <div className="grid gap-5 border-t border-line px-4 py-4 md:px-5">
           <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-[14px]">
             <span className="text-mist">{t("admin.forms.sent", { when: time(r.submittedAt) })}</span>
-            {r.phone && <span className="font-medium tabular-nums">{formatPhone(r.phone)}</span>}
+            {r.phone && <PhoneText phone={formatPhone(r.phone)} />}
             {r.leadTg && (
               <a className="inline-flex items-center gap-1 font-medium text-sky underline-offset-4 hover:underline" href={`https://t.me/${normTg(r.leadTg)}`} target="_blank" rel="noreferrer">
                 @{normTg(r.leadTg)} <ExternalLink size={13} aria-hidden />
@@ -447,7 +447,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
                   <span className="flex min-h-9 items-center gap-1">
                     {p.phone ? (
                       <>
-                        <span className="tabular-nums">{p.phone}</span>
+                        <PhoneText phone={p.phone} />
                         <CopyIcon label={t("admin.forms.copyPhone")} onClick={() => copy(p.phone)} />
                       </>
                     ) : (
@@ -500,5 +500,18 @@ function CopyIcon({ label, onClick }: { label: string; onClick: () => void }) {
     <button type="button" onClick={onClick} aria-label={label} title={label} className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-mist transition-colors hover:bg-tint hover:text-ink">
       <Copy size={14} aria-hidden />
     </button>
+  );
+}
+
+/* "+998 90 807 09 17": the country code quieter, the number itself larger and evenly spaced,
+   so it reads like a phone shows it. Copying still gives the whole number. */
+function PhoneText({ phone }: { phone: string }) {
+  const m = phone.match(/^(\+998)\s(.+)$/);
+  if (!m) return <span className="tabular-nums">{phone}</span>;
+  return (
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap tabular-nums">
+      <span className="text-[13px] text-mist">{m[1]}</span>
+      <span className="text-[15px] font-semibold tracking-[0.04em] text-ink">{m[2]}</span>
+    </span>
   );
 }
