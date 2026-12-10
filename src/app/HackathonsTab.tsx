@@ -931,6 +931,7 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
   const [f, setF] = useState({ teamName: "", track: h.tracks[0] ?? "", contact: "", github: me?.github ?? "", portfolio: me?.portfolio ?? "", motivation: "", phone: "" });
   const [rows, setRows] = useState<TeamMemberInput[]>(() => Array.from({ length: Math.max(0, Math.min(h.teamMin, h.teamMax) - 1) }, () => ({ name: "", username: "" })));
   const [consent, setConsent] = useState(false);
+  const [smallOk, setSmallOk] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
   const filled = 1 + rows.filter((m) => m.name.trim() || m.username.trim()).length;
 
@@ -939,7 +940,7 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const r = await reg.run({ ...f, members: rows, consent }, leadName.trim());
+    const r = await reg.run({ ...f, members: rows, consent, smallOk: filled < h.teamMin && smallOk }, leadName.trim());
     if (r) {
       setDone(true);
       toast(t("app.hack.toastRegistered"));
@@ -1034,6 +1035,13 @@ function RegisterForm({ h, onClose }: { h: Hackathon; onClose: () => void }) {
             })}
           </div>
         </div>
+      )}
+      {/* fewer than the minimum: allowed with a promise (owner, 11 Dec 2026; supabase/migrations/0024) */}
+      {filled < h.teamMin && (
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-sky/40 bg-tint p-3 text-[14px] leading-relaxed">
+          <input type="checkbox" required checked={smallOk} onChange={(e) => setSmallOk(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-blue" />
+          <span>{t("app.team.smallPromise", { n: filled, min: h.teamMin, date: h.regClose ? when(h.regClose) : when(h.start) })}</span>
+        </label>
       )}
       <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[14px] leading-relaxed text-mist">
         <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-blue" />
@@ -1170,6 +1178,12 @@ function TeamPanel({ team, h, canCancel, onCancel }: { team: TeamRegistration; h
           <MemberLine key={m.id} m={m} asked={asked} />
         ))}
       </ul>
+
+      {open && list.length < min && (
+        <p className="mt-3 rounded-lg bg-tint px-3 py-2.5 text-[13px] text-ink">
+          {t("app.team.smallNotice", { n: list.length, min, date: h.regClose ? when(h.regClose) : when(h.start) })}
+        </p>
+      )}
 
       {asked && !team.confirmedAt && open && (
         <div className="mt-4 grid gap-2 border-t border-line pt-4">

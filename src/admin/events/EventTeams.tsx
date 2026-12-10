@@ -209,6 +209,7 @@ export function EventTeams({ id }: { id: string }) {
                         ) : x.confirmRequestedAt ? (
                           <Pill tone="line">{t("admin.teams.stWaiting", { n: x.people.filter((m) => m.confirmedAt).length, min: ev.teamMin })}</Pill>
                         ) : null}
+                        {x.people.length < ev.teamMin && <Pill tone="line">{t("admin.teams.stSmall", { n: x.people.length, min: ev.teamMin })}</Pill>}
                         {x.mergeOk && <Pill tone="blue">{t("admin.teams.stMerge")}</Pill>}
                         {x.track && <Pill tone="tint">{trackLabel(x.track)}</Pill>}
                       </div>

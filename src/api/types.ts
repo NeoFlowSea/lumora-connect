@@ -449,6 +449,8 @@ export type HackathonInput = Omit<Hackathon, "id" | "createdAt" | "updatedAt" | 
 export type OpportunityInput = Omit<Opportunity, "id" | "companyId" | "postedAt" | "hidden" | "hiddenReason" | "demo">;
 
 export type TeamInput = Omit<TeamRegistration, "id" | "hackathonId" | "leadId" | "createdAt" | "members" | "confirmCode" | "confirmRequestedAt" | "confirmedAt" | "mergeOk"> & {
+  /** fewer than teamMin: the lead promises to grow to it by the deadline or to be merged */
+  smallOk?: boolean;
   members: TeamMemberInput[];
   consent: boolean;
 };

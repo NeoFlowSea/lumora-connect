@@ -661,7 +661,8 @@ const hackathons = {
     }
     const size = listed.length + 1;
     if (size === 1 && !h.soloAllowed && h.teamMin > 1) fail("noSolo", { n: h.teamMin });
-    if (size > 1 && size < h.teamMin) fail("teamMin", { n: h.teamMin });
+    // fewer than the minimum only with the promise: grow to it by the deadline or be merged (migration 0024)
+    if (size < h.teamMin && !input.smallOk) fail("smallTeam", { v: h.teamMin });
     if (size > h.teamMax) fail("teamMax", { n: h.teamMax });
     if (input.track && !h.tracks.includes(input.track)) fail("badTrack");
     if (h.registrationFields.github && !input.github.trim()) fail("needGithub");
