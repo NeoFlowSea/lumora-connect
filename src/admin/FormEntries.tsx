@@ -27,11 +27,19 @@ export function FormEntries() {
   const toast = useToast();
   const q = useApi(() => forms.list(), []);
   const [city, setCity] = useState<string>("all");
+  const [text, setText] = useState("");
   const [team, setTeam] = useState<"all" | "team" | "solo">("all");
   const [size, setSize] = useState<Size>("all");
   const [range, setRange] = useState<Range>({ from: 2, to: 4 });
   const [order, setOrder] = useState<"new" | "old">("new");
-  const [text, setText] = useState("");
+  const filtered = city !== "all" || team !== "all" || size !== "all" || order !== "new" || text.trim() !== "";
+  function reset() {
+    setCity("all");
+    setTeam("all");
+    setSize("all");
+    setOrder("new");
+    setText("");
+  }
   const [open, setOpen] = useState<number | null>(null);
   const [sync, setSync] = useState<"idle" | "busy" | "done" | "failed">("idle");
 
@@ -128,38 +136,43 @@ export function FormEntries() {
         <>
           <Totals rows={rows} />
 
-          <div className="flex flex-wrap items-center gap-2">
-            {[{ id: "all", label: t("admin.forms.allCities") }, ...CITIES.map((c) => ({ id: c.id, label: cityLabel(c.city) }))].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCity(c.id)}
-                aria-pressed={city === c.id}
-                className={`min-h-10 rounded-lg px-3.5 text-[14px] font-semibold transition-colors ${city === c.id ? "bg-blue text-white" : "border border-line text-ink hover:bg-tint"}`}
-              >
-                {c.label}
-              </button>
-            ))}
-            <div className="relative ml-auto w-full sm:w-72">
-              <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
-              <input
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={t("admin.forms.search")}
-                aria-label={t("admin.forms.search")}
-                className="min-h-10 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[14px] outline-none focus:border-sky"
+          {/* every filter in one frame: city and search on top, then team, people and order, the count below */}
+          <section aria-label={t("admin.forms.filters")} className="rounded-xl border border-line bg-surface">
+            <div className="flex flex-wrap items-end justify-between gap-4 p-4">
+              <Segment
+                label={t("admin.forms.city")}
+                value={city}
+                onChange={setCity}
+                options={[{ value: "all", label: t("admin.forms.allCities") }, ...CITIES.map((c) => ({ value: c.id, label: cityLabel(c.city) }))]}
               />
+              <label className="grid w-full gap-1.5 sm:w-72">
+                <span className="text-[12px] font-medium text-mist">{t("admin.forms.find")}</span>
+                <span className="relative">
+                  <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
+                  <input
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder={t("admin.forms.search")}
+                    className="min-h-11 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-[14px] outline-none focus:border-sky"
+                  />
+                </span>
+              </label>
             </div>
-          </div>
-
-          <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} range={range} setRange={setRange} order={order} setOrder={setOrder} />
-
-          <div className="flex items-center justify-between gap-3 text-[13px] text-mist">
-            <span>{tp("admin.forms.shown", shown.length, { n: shown.length })}</span>
-            <button type="button" className={`${btn.sm} border border-line text-ink hover:bg-tint`} onClick={exportCsv} disabled={!shown.length}>
-              <Download size={14} aria-hidden /> {t("admin.forms.csv")}
-            </button>
-          </div>
+            <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} range={range} setRange={setRange} order={order} setOrder={setOrder} />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px]">
+              <span className="font-semibold">{tp("admin.forms.shown", shown.length, { n: shown.length })}</span>
+              <div className="flex flex-wrap gap-2">
+                {filtered && (
+                  <button type="button" className={`${btn.sm} text-sky hover:bg-tint`} onClick={reset}>
+                    {t("admin.forms.reset")}
+                  </button>
+                )}
+                <button type="button" className={`${btn.sm} border border-line text-ink hover:bg-tint`} onClick={exportCsv} disabled={!shown.length}>
+                  <Download size={14} aria-hidden /> {t("admin.forms.csv")}
+                </button>
+              </div>
+            </div>
+          </section>
 
           {shown.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line p-8 text-center text-[14px] text-mist">{t("admin.forms.none")}</p>
@@ -207,7 +220,7 @@ function RangePicker({ value, onChange }: { value: Range; onChange: (f: (v: Rang
     </div>
   );
   return (
-    <div role="group" aria-label={t("admin.forms.size.range")} className="flex w-full items-center justify-between gap-2 rounded-lg border border-sky bg-surface p-1 sm:w-fit">
+    <div role="group" aria-label={t("admin.forms.size.range")} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-blue bg-surface px-1 sm:w-fit">
       {end("from", t("admin.forms.size.from"))}
       <span className="h-6 w-px bg-line" aria-hidden />
       {end("to", t("admin.forms.size.to"))}
@@ -215,19 +228,19 @@ function RangePicker({ value, onChange }: { value: Range; onChange: (f: (v: Rang
   );
 }
 
-/* one labelled row of buttons; the chosen one is blue */
+/* one labelled row of buttons joined into one control, split by thin lines; the chosen one is blue */
 function Segment<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Opt<T>[]; onChange: (v: T) => void }) {
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 max-w-full gap-1.5">
       <span className="text-[12px] font-medium text-mist">{label}</span>
-      <div role="group" aria-label={label} className="flex w-full rounded-lg border border-line bg-surface p-1 sm:w-fit">
+      <div role="group" aria-label={label} className="flex max-w-full divide-x divide-line overflow-x-auto rounded-lg border border-line bg-surface">
         {options.map((o) => (
           <button
             key={o.value}
             type="button"
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`min-h-10 flex-1 whitespace-nowrap rounded-md px-3.5 text-[14px] font-semibold transition-colors sm:flex-none ${value === o.value ? "bg-blue text-white" : "text-ink hover:bg-tint"}`}
+            className={`min-h-11 min-w-12 shrink-0 whitespace-nowrap px-4 text-center text-[14px] font-semibold transition-colors ${value === o.value ? "bg-blue text-white" : "text-ink hover:bg-tint"}`}
           >
             {o.label}
           </button>
@@ -258,7 +271,7 @@ export function Filters({
   setOrder: (v: "new" | "old") => void;
 }) {
   return (
-    <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-xl border border-line bg-paper/40 p-4">
+    <div className="flex flex-wrap items-end gap-x-6 gap-y-4 border-t border-line bg-paper/40 p-4">
       <Segment
         label={t("admin.forms.teamFilter")}
         value={team}
