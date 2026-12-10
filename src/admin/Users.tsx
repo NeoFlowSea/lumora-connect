@@ -149,7 +149,7 @@ function PersonRow({ p, isMe, onOpen }: { p: Person; isMe: boolean; onOpen: () =
             {p.verified && <BadgeCheck size={14} className="shrink-0 text-sky" aria-label={t("common.status.verified")} />}
             {isMe && <span className="shrink-0 text-[12px] text-mist">{t("admin.users.you")}</span>}
           </div>
-          <div className="truncate text-[13px] text-mist">{p.tg ? `@${p.tg}` : p.email ?? t("admin.people.noTg")}</div>
+          <div className="truncate text-[13px] text-mist">{p.tg ? `@${p.tg}` : p.email ?? (p.via === "telegram" ? t("admin.people.tgNoUsername") : t("admin.people.noTg"))}</div>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 lg:contents">
@@ -240,7 +240,7 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
               </a>
             </span>
           ) : (
-            <span className="text-mist">{p.tgLinked ? t("admin.people.tgNoUsername") : t("admin.people.noTg")}</span>
+            <span className="text-mist">{p.tgLinked || p.via === "telegram" ? t("admin.people.tgNoUsername") : t("admin.people.noTg")}</span>
           )}
         </Info>
         <Info label={t("admin.people.email")}>

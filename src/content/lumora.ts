@@ -46,7 +46,7 @@ export const lumora = {
     teamMax: 5,
     /** each city is its own event in the database (supabase/migrations/0010), where people register */
     cities: [
-      { id: "r-tashkent-2026-12", city: "Tashkent", venue: "Holiday Inn", partner: "Samsung" },
+      { id: "r-tashkent-2026-12", city: "Tashkent", venue: "", partner: "Samsung" },
       { id: "r-namangan-2026-12", city: "Namangan", venue: "", partner: "" },
       { id: "r-surkhandarya-2026-12", city: "Surkhandarya", venue: "", partner: "" },
     ],
