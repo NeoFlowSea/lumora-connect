@@ -47,6 +47,15 @@ function detect(): Lang {
 let current: Lang = detect();
 document.documentElement.lang = current;
 
+/** true once the person has picked a language (the first-visit chooser shows until then) */
+export function langChosen(): boolean {
+  try {
+    return !!localStorage.getItem(KEY);
+  } catch {
+    return true; // no storage: never ask on every page
+  }
+}
+
 export function getLang(): Lang {
   return current;
 }

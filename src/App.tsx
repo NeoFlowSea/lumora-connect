@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Splash } from "./components/Splash";
+import { LanguageGate } from "./components/LanguageGate";
 import { ToastProvider } from "./components/ui";
 import { Loading } from "./components/form";
 import { Home } from "./landing/Home";
@@ -172,6 +173,8 @@ export default function App() {
     <ToastProvider>
       <Suspense fallback={<div className="grid min-h-[100svh] place-items-center bg-paper"><Loading /></div>}>{page}</Suspense>
       {intro && <Splash onDone={() => setIntro(false)} />}
+      {/* first visit: pick the language before anything else (after the intro) */}
+      {!intro && <LanguageGate />}
     </ToastProvider>
   );
 }

@@ -17,7 +17,7 @@ export type DeskMember = {
   pooledAt: string | null;
 };
 export type DeskTeam = { id: string; name: string; track: string; confirmedAt: string | null; mergeOk: boolean; madeAtDesk: boolean; members: DeskMember[] };
-export type PoolPerson = { id: string; name: string; username: string | null; arrivedAt: string | null; teamId: string; teamName: string };
+export type PoolPerson = { id: string; name: string; username: string | null; arrivedAt: string | null; teamId: string; teamName: string; note?: string };
 export type DeskEvent = { id: string; title: string; city?: string; start: string; status: string };
 export type SurveySummary = { people: number; q1: { avg: number | null; n: number }; q2: { avg: number | null; n: number }; q3: Record<string, number> };
 export type SystemStatus = {
@@ -83,6 +83,8 @@ export const staff = {
   poolList: (hid: string) => call<PoolPerson[]>("desk_pool_list", { hid }),
   makeTeam: (hid: string, ids: string[], name: string) => call<string>("desk_make_team", { hid, ids, team_name: name }, true),
   move: (ids: string[], tid: string) => call<void>("desk_move", { ids, tid }, true),
+  /** what a person in the merge group is good at, written by the desk (migration 0018) */
+  note: (id: string, note: string) => call<void>("desk_note", { mid: id, note }),
 
   broadcast: (hid: string, audience: "all" | "confirmed" | "leads" | "arrived", text: string) => call<number>("ev_broadcast", { hid, audience, msg: text }),
   survey: (hid: string) => call<number>("ev_survey", { hid }, true),

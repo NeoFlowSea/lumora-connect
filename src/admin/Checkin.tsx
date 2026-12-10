@@ -52,6 +52,67 @@ export function Checkin() {
   );
 }
 
+/* ---------- what a person is good at, for balanced teams ---------- */
+
+const STRENGTHS = ["Frontend", "Backend", "Mobile", "UI/UX", "Data & AI", "Product", "Pitch"];
+
+/** the note next to a person in the merge group: shown as a tag, changed in place */
+function StrengthNote({ p, busy, run }: { p: PoolPerson; busy: boolean; run: (f: () => Promise<unknown>, done: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(p.note ?? "");
+  useEffect(() => setText(p.note ?? ""), [p.note]);
+
+  function save(e?: FormEvent) {
+    e?.preventDefault();
+    run(() => staff.note(p.id, text), t("admin.desk.noteSaved"));
+    setEditing(false);
+  }
+
+  if (!editing)
+    return (
+      <div className="ml-8 flex flex-wrap items-center gap-2">
+        {p.note ? <Pill tone="tint">{p.note}</Pill> : null}
+        <button type="button" onClick={() => setEditing(true)} className="min-h-9 text-[13px] font-semibold text-sky hover:underline">
+          {p.note ? t("admin.desk.noteEdit") : t("admin.desk.noteAdd")}
+        </button>
+      </div>
+    );
+
+  return (
+    <form onSubmit={save} className="ml-8 grid gap-2">
+      <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={120} autoFocus placeholder={t("admin.desk.notePh")} aria-label={t("admin.desk.noteAdd")} />
+      {/* quick picks: one tap adds the word */}
+      <div className="flex flex-wrap gap-1.5">
+        {STRENGTHS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setText((v) => (v.toLowerCase().includes(s.toLowerCase()) ? v : v.trim() ? `${v.trim()}, ${s}` : s))}
+            className="min-h-9 rounded-md border border-line px-2 text-[12px] hover:border-sky"
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy} className={`${btn.sm} min-h-11 bg-blue text-white hover:bg-blue-deep disabled:opacity-60 md:min-h-9`}>
+          {t("admin.desk.noteSave")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setText(p.note ?? "");
+            setEditing(false);
+          }}
+          className={`${btn.sm} min-h-11 border border-line md:min-h-9`}
+        >
+          {t("admin.teams.cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /* ---------- QR pass ---------- */
 
 function PassCheck({ initial }: { initial: string }) {
@@ -303,7 +364,7 @@ function Pool({
         ) : (
           <ul className="grid gap-1">
             {pool.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="border-b border-line pb-2 last:border-b-0">
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px]">
                   <input type="checkbox" checked={ids.includes(p.id)} onChange={() => toggle(p.id)} className="h-5 w-5 shrink-0 cursor-pointer accent-blue" />
                   <span className="min-w-0 break-words">
@@ -314,6 +375,7 @@ function Pool({
                     </span>
                   </span>
                 </label>
+                <StrengthNote p={p} busy={busy} run={run} />
               </li>
             ))}
           </ul>
