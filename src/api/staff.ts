@@ -100,7 +100,9 @@ export const staff = {
   demote: (userId: string) => call<void>("adm_demote", { uid: userId }, true),
 
   /** take a team out of its event (super admins only); with notify the bot tells its members they did not pass. Returns messages queued. */
-  removeTeam: (teamId: string, notify: boolean) => call<number>("adm_team_remove", { tid: teamId, notify }, true),
+  removeTeam: (teamId: string, notify: boolean, msg: string | null = null) => call<number>("adm_team_remove", { tid: teamId, notify, msg }, true),
+  /** a message to one person through the bot (super admins only) */
+  message: (userId: string, msg: string) => call<void>("adm_message", { uid: userId, msg }),
 
   /** make a person an admin, moderator, volunteer or judge (super admins only) */
   promote: (userId: string, level: AdminLevel) => call<void>("adm_promote_id", { target: userId, new_level: level }, true),

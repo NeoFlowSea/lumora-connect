@@ -97,6 +97,7 @@ export const home = {
     "map.noPhotos": "No photos from here yet",
     "about.regions": "{n} regions connected through one competition.", // [site*]
     "about.role.ceo": "Chief Executive Officer", // [site]
+    "about.role.founder": "Founder",
     "about.role.coo": "Chief Operating Officer",
     "about.role.cfo": "Chief Financial Officer",
     "about.role.cto": "Chief Technology Officer",
@@ -287,6 +288,7 @@ export const home = {
     "map.noPhotos": "Фото отсюда пока нет",
     "about.regions": "{n} регионов в одном соревновании.",
     "about.role.ceo": "Генеральный директор (CEO)",
+    "about.role.founder": "Основатель",
     "about.role.coo": "Операционный директор (COO)",
     "about.role.cfo": "Финансовый директор (CFO)",
     "about.role.cto": "Технический директор (CTO)",
@@ -471,6 +473,7 @@ export const home = {
     "map.noPhotos": "Bu yerdan hali suratlar yo'q",
     "about.regions": "Bitta musobaqada {n} ta hudud.",
     "about.role.ceo": "Bosh ijrochi direktor (CEO)",
+    "about.role.founder": "Asoschi",
     "about.role.coo": "Operatsion direktor (COO)",
     "about.role.cfo": "Moliya direktori (CFO)",
     "about.role.cto": "Texnologiya direktori (CTO)",

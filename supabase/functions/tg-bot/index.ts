@@ -923,7 +923,10 @@ async function sendOut(r: OutRow, lang: Lang) {
     case "resultsOut":
       return await say(r.tg_id, tx(r.kind, lang, v), open);
     case "notSelected":
-      return await say(r.tg_id, tx("notSelected", lang, v), [[{ text: tx("openChannel", lang), url: CHANNEL_URL }]]);
+      // the organizers' own text when they wrote one, otherwise the standard one in the person's language
+      return await say(r.tg_id, typeof v.text === "string" && v.text.trim() ? v.text : tx("notSelected", lang, v), [[{ text: tx("openChannel", lang), url: CHANNEL_URL }]]);
+    case "direct":
+      return await say(r.tg_id, String(v.text ?? ""));
     case "broadcast":
       return await say(r.tg_id, `${v.title}\n\n${v.text}`, open);
     case "survey":

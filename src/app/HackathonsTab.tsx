@@ -8,7 +8,7 @@ import { ProjectLinks } from "./parts/ProjectLinks";
 import { Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner, Textarea, when } from "../components/form";
 import { Modal, Pill, btn, useToast } from "../components/ui";
 import { lumora, photo } from "../content/lumora";
-import { getLang, locale, t, tp, trackLabel, useLang } from "../i18n";
+import { cityLabel, fmtDate, getLang, locale, t, tp, trackLabel, useLang } from "../i18n";
 import { go, useRoute } from "../lib/router";
 
 /* #/app/hackathons and #/app/hackathons/:id
@@ -60,11 +60,7 @@ function regLine(h: Hackathon, state: Reg): string {
   return t(`app.hack.reg.${state}`);
 }
 
-function spotsLeft(h: Hackathon, teams: number): string {
-  if (!h.maxTeams) return t("app.hack.noLimit");
-  const left = Math.max(0, h.maxTeams - teams);
-  return tp("app.hack.spots", left, { max: num(h.maxTeams) });
-}
+/* places left are never shown to participants (owner, 10 Dec 2026): the admin numbers have them */
 
 const teamSize = (h: Hackathon) =>
   h.teamMin === h.teamMax ? tp("app.hack.teamOf", h.teamMin) : t("app.hack.teamRange", { min: h.teamMin, max: h.teamMax });
@@ -177,8 +173,13 @@ export function HackathonsTab({ focusId }: { focusId?: string } = {}) {
     );
   }
 
-  const featured = upcoming.find((h) => h.status !== "cancelled");
-  const rest = upcoming.filter((h) => h !== featured);
+  // several cities on the same day are one hackathon: people see it once and pick their region
+  const open = upcoming.filter((h) => h.status !== "cancelled");
+  const firstDay = open[0]?.start.slice(0, 10);
+  const group = firstDay ? open.filter((h) => h.start.slice(0, 10) === firstDay) : [];
+  const roundGroup = group.length > 1 ? group : null;
+  const featured = roundGroup ? undefined : open[0];
+  const rest = upcoming.filter((h) => h !== featured && !roundGroup?.includes(h));
 
   return (
     <div className="min-w-0">
@@ -199,7 +200,20 @@ export function HackathonsTab({ focusId }: { focusId?: string } = {}) {
             <h2 id="h-upcoming" className="text-[19px]">
               {t("app.hack.upcoming")}
             </h2>
-            {!featured ? (
+            {roundGroup ? (
+              <>
+                <RoundPicker events={roundGroup} teamBy={teamBy} teamsOf={teamsOf} isTalent={isTalent} onRegister={setRegisterFor} />
+                {rest.length > 0 && (
+                  <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {rest.map((h) => (
+                      <li key={h.id} className="min-w-0">
+                        <UpcomingCard h={h} team={teamBy[h.id]} teams={teamsOf(h)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : !featured ? (
               <div className="mt-4">
                 <Empty icon={<CalendarDays size={22} />} title={t("app.hack.noUpcoming")} text={t("app.hack.noUpcomingText")} />
               </div>
@@ -307,7 +321,7 @@ function Featured({ h, team, teams, isTalent, onRegister }: { h: Hackathon; team
               {h.mode === "hybrid" ? `, ${modeName(h).toLowerCase()}` : ""}
             </MetaLine>
             <MetaLine icon={<Users size={15} />}>
-              {teamSize(h)}. {spotsLeft(h, teams)}
+              {teamSize(h)}
             </MetaLine>
           </div>
           {h.short && <p className="mt-4 max-w-[58ch] text-[14px] leading-relaxed">{h.short}</p>}
@@ -328,6 +342,97 @@ function Featured({ h, team, teams, isTalent, onRegister }: { h: Hackathon; team
           </div>
         </div>
       </div>
+    </article>
+  );
+}
+
+/** one hackathon in several cities on the same day: register first, then pick the region */
+function RoundPicker({
+  events,
+  teamBy,
+  teamsOf,
+  isTalent,
+  onRegister,
+}: {
+  events: Hackathon[];
+  teamBy: Record<string, TeamRegistration>;
+  teamsOf: (h: Hackathon) => number;
+  isTalent: boolean;
+  onRegister: (h: Hackathon) => void;
+}) {
+  const [pick, setPick] = useState<string>("");
+  const first = events[0];
+  const mineIn = events.find((h) => teamBy[h.id]);
+  const chosen = events.find((h) => h.id === pick) ?? null;
+  const anyOpen = events.some((h) => regState(h, teamsOf(h)) === "open");
+  const date = fmtDate(new Date(`${first.start.slice(0, 10)}T12:00`), { day: "numeric", month: "long", year: "numeric" });
+
+  return (
+    <article className="mt-4 rounded-xl border border-line bg-surface p-5 md:p-7">
+      <div className="text-[13px] font-semibold text-sky">{t("app.hack.nextUp")}</div>
+      <h3 className="mt-2 break-words text-[clamp(22px,2.6vw,30px)] leading-tight">{t("app.hack.round.title", { date })}</h3>
+      <div className="mt-3 grid gap-1.5 text-[14px] text-mist">
+        <MetaLine icon={<CalendarDays size={15} />}>{when(first.start)}</MetaLine>
+        <MetaLine icon={<MapPin size={15} />}>{tp("app.hack.round.regions", events.length, { list: events.map((h) => cityLabel(h.city)).join(", ") })}</MetaLine>
+        <MetaLine icon={<Users size={15} />}>{teamSize(first)}</MetaLine>
+      </div>
+      <div className="mt-5">
+        <div className="mb-2 text-[13px] text-mist">{t("app.hack.startsIn")}</div>
+        <Countdown to={first.start} />
+      </div>
+      <p className="mt-4 text-[13px] text-mist">
+        <Clock size={13} className="mr-1.5 inline align-[-2px]" />
+        {regLine(first, regState(first, teamsOf(first)))}
+      </p>
+
+      {mineIn ? (
+        <div className="mt-5 grid gap-3">
+          <span className="inline-flex w-fit items-center gap-2 rounded-lg bg-good/15 px-4 py-2.5 text-[15px] font-semibold text-good">
+            <Check size={16} /> {t("app.hack.round.youreIn", { team: teamBy[mineIn.id].teamName, city: cityLabel(mineIn.city) })}
+          </span>
+          <button onClick={() => go(`#/app/hackathons/${mineIn.id}`)} className={`${btn.ghost} w-fit`}>
+            {t("app.hack.round.myTeam")}
+          </button>
+        </div>
+      ) : (
+        isTalent &&
+        anyOpen && (
+          <fieldset className="mt-6">
+            <legend className="text-[16px] font-semibold">{t("app.hack.round.pick")}</legend>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {events.map((h) => {
+                const on = pick === h.id;
+                const can = regState(h, teamsOf(h)) === "open";
+                return (
+                  <label
+                    key={h.id}
+                    className={`flex min-h-11 cursor-pointer flex-col gap-0.5 rounded-lg border p-3 transition-colors ${on ? "border-accent bg-tint" : "border-line hover:border-sky"} ${can ? "" : "cursor-not-allowed opacity-50"}`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input type="radio" name="round-city" value={h.id} checked={on} disabled={!can} onChange={() => setPick(h.id)} className="h-4 w-4 accent-blue" />
+                      <span className="text-[16px] font-semibold">{cityLabel(h.city)}</span>
+                    </span>
+                    <span className="pl-6 text-[13px] text-mist">{h.venue || t("app.hack.round.venueTbc")}</span>
+                    {h.sponsors?.length > 0 && <span className="pl-6 text-[12px] font-semibold text-sky">{t("app.hack.round.with", { partner: h.sponsors.join(", ") })}</span>}
+                  </label>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button type="button" disabled={!chosen} onClick={() => chosen && onRegister(chosen)} className={`${btn.primary} disabled:opacity-50`}>
+                {t("app.hack.register")}
+              </button>
+              {chosen ? (
+                <button type="button" onClick={() => go(`#/app/hackathons/${chosen.id}`)} className={btn.ghost}>
+                  {t("app.hack.details")}
+                </button>
+              ) : (
+                <span className="text-[13px] text-mist">{t("app.hack.round.pickFirst")}</span>
+              )}
+            </div>
+          </fieldset>
+        )
+      )}
     </article>
   );
 }
@@ -364,7 +469,6 @@ function UpcomingCard({ h, team, teams }: { h: Hackathon; team?: TeamRegistratio
             {whereShort(h)}, {modeName(h).toLowerCase()}
           </MetaLine>
           <MetaLine icon={<Clock size={14} />}>{regLine(h, state)}</MetaLine>
-          <MetaLine icon={<Users size={14} />}>{spotsLeft(h, teams)}</MetaLine>
         </div>
         {h.tracks.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -677,7 +781,6 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
               <dl className="text-[14px]">
                 <Row k={t("app.hack.status")} v={regLine(h, state)} />
                 <Row k={t("app.hack.deadline")} v={h.regClose ? when(h.regClose) : ""} />
-                <Row k={t("app.hack.spotsLabel")} v={spotsLeft(h, teams)} />
               </dl>
               <div className="mt-4">
                 {!isTalent ? (

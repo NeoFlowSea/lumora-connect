@@ -5,7 +5,7 @@ import { staff } from "../../api/staff";
 import { judging } from "../../api/judging";
 import { useAction, useApi, useSession } from "../../api/hooks";
 import type { AdminProfile } from "../../api/types";
-import { ErrorNote, Spinner } from "../../components/form";
+import { ErrorNote, Spinner, Textarea } from "../../components/form";
 import { Modal, Pill, btn, useToast } from "../../components/ui";
 import { lumora } from "../../content/lumora";
 import { fmtDate, t, trackLabel } from "../../i18n";
@@ -188,7 +188,11 @@ function Details({ team, onClose }: { team: TeamWithLead; onClose: () => void })
 
 function Remove({ team, onClose }: { team: TeamWithLead; onClose: () => void }) {
   const toast = useToast();
-  const remove = useAction(async (notify: boolean) => staff.removeTeam(team.id, notify));
+  // the standard text, shown ready to edit; left as it is, the bot sends it in each person's own language
+  const standard = t("admin.teams.removeMsg", { team: team.teamName });
+  const [msg, setMsg] = useState(standard);
+  const custom = msg.trim() && msg.trim() !== standard.trim() ? msg.trim() : null;
+  const remove = useAction(async (notify: boolean) => staff.removeTeam(team.id, notify, notify ? custom : null));
   const reachable = team.people.length;
 
   async function go(notify: boolean) {
@@ -202,10 +206,18 @@ function Remove({ team, onClose }: { team: TeamWithLead; onClose: () => void }) 
     <div className="grid gap-4">
       <h2 className="text-[22px]">{t("admin.teams.removeTitle", { team: team.teamName })}</h2>
       <p className="text-[14px] text-mist">{t("admin.teams.removeText", { n: reachable })}</p>
-      <div className="rounded-lg border border-line bg-paper/40 p-3 text-[13px]">
-        <p className="font-semibold">{t("admin.teams.removeMsgTitle")}</p>
-        <p className="mt-1 text-mist">{t("admin.teams.removeMsg", { team: team.teamName })}</p>
-      </div>
+      <label className="grid gap-1.5">
+        <span className="text-[13px] font-semibold">{t("admin.teams.removeMsgTitle")}</span>
+        <Textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={5} maxLength={3500} />
+        <span className="flex flex-wrap items-center gap-x-3 text-[12px] text-mist">
+          {custom ? t("admin.teams.removeMsgCustom") : t("admin.teams.removeMsgStandard")}
+          {custom && (
+            <button type="button" onClick={() => setMsg(standard)} className="min-h-9 font-semibold text-sky hover:underline">
+              {t("admin.teams.removeMsgReset")}
+            </button>
+          )}
+        </span>
+      </label>
       <ErrorNote>{remove.error}</ErrorNote>
       <div className="grid gap-2 sm:flex sm:flex-wrap">
         <button type="button" disabled={remove.pending} onClick={() => go(true)} className={`${btn.sm} min-h-11 bg-bad px-4 text-white hover:opacity-90 disabled:opacity-60`}>

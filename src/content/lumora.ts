@@ -84,10 +84,11 @@ export const lumora = {
     { key: "money", q: { en: "Who will pay for it?", ru: "Кто будет за это платить?", uz: "Buning uchun kim pul to'laydi?" } as L },
   ],
 
-  /** core team: the four from the previous site's About page, plus Diyorbek (added by the owner,
-      26 Nov 2026). Photos in public/photos/team/<photo> (.webp unless the name has an extension),
+  /** core team: the founder Khurshid Fayzullayev (added by the owner, 10 Dec 2026), the four from
+      the previous site's About page, plus Diyorbek (added by the owner, 26 Nov 2026). Photos in public/photos/team/<photo> (.webp unless the name has an extension),
       roles in home.about.role.<key> */
   team: [
+    { name: "Khurshid Fayzullayev", role: "Founder", key: "founder", photo: "khurshid-fayzullayev.jpg" },
     { name: "Komron Sobirjonov", role: "Chief Executive Officer", key: "ceo", photo: "kamron-sobirjonov" },
     { name: "Anvarjon Sobirov", role: "Chief Operating Officer", key: "coo", photo: "anvarjon-sobirov" },
     { name: "Nuriddin Mukhiddinjonov", role: "Chief Financial Officer", key: "cfo", photo: "nuriddin-mukhiddinjonov" },

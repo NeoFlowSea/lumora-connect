@@ -186,6 +186,7 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
   const [role, setRole] = useState<Role>(roleOf(p) === "company" ? "participant" : (roleOf(p) as Role));
   const [awarding, setAwarding] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [writing, setWriting] = useState(false);
   useEffect(() => setRole(roleOf(p) === "company" ? "participant" : (roleOf(p) as Role)), [p]);
 
   const copy = async (text: string) => {
@@ -347,6 +348,17 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
               </button>
             )}
             {isSuper && (
+              <button
+                type="button"
+                onClick={() => setWriting(true)}
+                disabled={!p.tgLinked && !p.tg}
+                title={!p.tgLinked && !p.tg ? t("admin.people.noTgToWrite") : undefined}
+                className={`${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint disabled:opacity-50 md:min-h-9`}
+              >
+                <Send size={15} /> {t("admin.people.write")}
+              </button>
+            )}
+            {isSuper && (
               <button type="button" onClick={() => setDeleting(true)} className={`${btn.sm} min-h-11 border border-line text-bad-ink hover:border-bad hover:bg-bad/10 md:min-h-9`}>
                 <Trash2 size={15} /> {t("admin.users.delete")}
               </button>
@@ -363,6 +375,9 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
       </div>
 
       <AwardModal talent={awarding ? { id: p.id, name: p.name } : null} onClose={() => setAwarding(false)} />
+      <Modal open={writing} onClose={() => setWriting(false)}>
+        {writing && <WriteModal p={p} onClose={() => setWriting(false)} />}
+      </Modal>
       <DeleteModal
         user={deleting ? { id: p.id, name: p.name } : null}
         onClose={() => {
@@ -372,6 +387,50 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
         onDeleted={onClose}
       />
     </div>
+  );
+}
+
+/** a message to one person through the Lumora bot */
+function WriteModal({ p, onClose }: { p: Person; onClose: () => void }) {
+  const toast = useToast();
+  const [text, setText] = useState("");
+  const send = useAction(async () => {
+    await staff.message(p.id, text);
+    return true;
+  });
+  return (
+    <form
+      className="grid gap-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await send.run()) {
+          toast(t("admin.people.sent", { name: p.name }));
+          onClose();
+        }
+      }}
+    >
+      <h2 className="break-words text-[22px]">{t("admin.people.writeTitle", { name: p.name })}</h2>
+      <p className="text-[14px] text-mist">{t("admin.people.writeLead", { who: p.tg ? `@${p.tg}` : p.name })}</p>
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={6}
+        maxLength={3500}
+        autoFocus
+        placeholder={t("admin.people.writeHint")}
+        aria-label={t("admin.people.writeTitle", { name: p.name })}
+        className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-[15px] outline-none focus:border-sky"
+      />
+      <ErrorNote>{send.error}</ErrorNote>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" disabled={send.pending || !text.trim()} className={`${btn.primary} disabled:opacity-50`}>
+          {send.pending ? <Spinner /> : <Send size={16} />} {t("admin.people.send")}
+        </button>
+        <button type="button" onClick={onClose} className={btn.ghost}>
+          {t("common.action.cancel")}
+        </button>
+      </div>
+    </form>
   );
 }
 
