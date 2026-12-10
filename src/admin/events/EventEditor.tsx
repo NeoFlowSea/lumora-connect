@@ -312,7 +312,7 @@ export function EventEditor({ id }: { id?: string }) {
               </Field>
               {f.mode !== "online" && (
                 <Field label={t("app.hack.venue")}>
-                  <Input value={f.venue} onChange={(e) => set("venue", e.target.value)} placeholder="School 21" />
+                  <Input value={f.venue} onChange={(e) => set("venue", e.target.value)} />
                 </Field>
               )}
             </div>
@@ -385,10 +385,10 @@ export function EventEditor({ id }: { id?: string }) {
             </div>
             <Toggle checked={f.soloAllowed} onChange={(v) => set("soloAllowed", v)} label={t("admin.editor.solo")} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("admin.editor.ageFrom")}>
+              <Field label={t("admin.editor.ageFrom")} hint={t("admin.editor.maxTeamsHint")}>
                 <Stepper label={t("admin.editor.ageFrom")} value={f.ageMin} min={0} max={99} onChange={(v) => set("ageMin", v)} />
               </Field>
-              <Field label={t("admin.editor.ageTo")}>
+              <Field label={t("admin.editor.ageTo")} hint={t("admin.editor.maxTeamsHint")}>
                 <Stepper label={t("admin.editor.ageTo")} value={f.ageMax} min={0} max={99} onChange={(v) => set("ageMax", v)} />
               </Field>
             </div>

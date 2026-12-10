@@ -830,7 +830,19 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
           <Block title={t("app.hack.whoCanJoin")}>
             <dl className="text-[14px]">
               <Row k={t("app.hack.teamSize")} v={`${teamSize(h)}${h.soloAllowed ? `, ${t("app.hack.soloOk")}` : ""}`} />
-              <Row k={t("app.hack.ages")} v={h.ageMin || h.ageMax ? t("app.hack.ageRange", { min: h.ageMin, max: h.ageMax }) : t("app.hack.anyAge")} />
+              <Row
+                  k={t("app.hack.ages")}
+                  v={
+                    // 0 on either side means no limit there
+                    h.ageMin && h.ageMax
+                      ? t("app.hack.ageRange", { min: h.ageMin, max: h.ageMax })
+                      : h.ageMin
+                        ? t("app.hack.ageFrom", { min: h.ageMin })
+                        : h.ageMax
+                          ? t("app.hack.ageUpTo", { max: h.ageMax })
+                          : t("app.hack.anyAge")
+                  }
+                />
               <Row k={t("app.hack.languages")} v={h.languages.map(langName).join(", ")} />
               <Row k={t("app.hack.eligibility")} v={h.eligibility} />
             </dl>
