@@ -299,9 +299,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "To confirm, subscribe to the Lumora channel: the case, the schedule and all news on the day will be there. Then tap \"I subscribed\".",
   },
   confirmedWaiting: {
-    ru: "Вы подтверждены в команде «{team}». Подтвердились {n} из минимум {min}. Перешлите ссылку остальным: {link}",
-    uz: "Siz «{team}» jamoasida tasdiqlandingiz. {n} kishi tasdiqladi, kamida {min} kerak. Havolani qolganlarga yuboring: {link}",
-    en: "You're confirmed in team \"{team}\". {n} of at least {min} have confirmed. Send the link to the rest: {link}",
+    ru: "👥 В команде «{team}» подтвердились {n} из минимум {min}. Каждый получает свой QR-пропуск, когда подтвердит участие сам. Перешлите ссылку остальным: {link}",
+    uz: "👥 «{team}» jamoasida {n} kishi tasdiqladi, kamida {min} kerak. Har kim o'zi tasdiqlaganda o'z QR-ruxsatnomasini oladi. Havolani qolganlarga yuboring: {link}",
+    en: "👥 In team \"{team}\" {n} of at least {min} have confirmed. Everyone gets their own QR pass when they confirm. Send the link to the rest: {link}",
   },
   invite: {
     ru: "Приглашение на {title}\n\nКоманда: {team}\nКогда: {when}\nГде: {where}{agenda}\n\nВсе детали и изменения будут в канале {ch} и на сайте: {url}",
@@ -486,8 +486,6 @@ async function passOrAskFriends(tgId: number, ev: Event, member: { name: string;
 async function confirmedSpot(tgId: number): Promise<{ ev: Event; member: { name: string; username: string | null } } | null> {
   const { data: rows } = await db.from("team_members").select("name, username, team_id, hackathon_id").eq("tg_id", tgId).not("confirmed_at", "is", null).is("declined_at", null);
   for (const r of rows ?? []) {
-    const { data: t } = await db.from("teams").select("confirmed_at").eq("id", r.team_id).maybeSingle();
-    if (!t?.confirmed_at) continue;
     const { data: ev } = await db.from("hackathons").select("id, status, data").eq("id", r.hackathon_id).maybeSingle();
     if (ev && !["finished", "cancelled", "draft"].includes(ev.status)) return { ev: ev as Event, member: { name: r.name, username: r.username } };
   }
@@ -540,22 +538,18 @@ async function confirmMember(code: string, from: From, chatId: number) {
   const { data: confirmed } = await db.from("team_members").select("id, tg_id, name, username").eq("team_id", team.id).is("declined_at", null).not("confirmed_at", "is", null);
   const n = confirmed?.length ?? 0;
 
-  if (n < min) {
-    return say(chatId, tx("confirmedWaiting", lang, { team: team.data.teamName, n, min, link: teamLink(code) }));
-  }
-  if (!team.confirmed_at) {
-    // the team just reached its minimum: everyone who confirmed gets the invitation
+  if (n >= min && !team.confirmed_at) {
+    // the team just reached its minimum: it counts as confirmed for the organizers
     await db.from("teams").update({ confirmed_at: now }).eq("id", team.id);
     await db.rpc("notify", {
       target: team.lead_id, kind: "event", t_code: "n.teamConfirmedTitle", t_vars: { team: team.data.teamName },
       b_code: "n.teamConfirmedBody", b_vars: { title: event.data.title }, link: `#/app/hackathons/${event.id}`, body_text: null,
     });
-    for (const m of confirmed ?? []) {
-      if (m.tg_id && m.tg_id !== from.id) await sendInvitation(m.tg_id, team, event, m, await langOf(m.tg_id));
-    }
   }
-  // the invitation comes with a QR pass for the entrance
-  return sendInvitation(chatId, team, event, { name: me.name || fullName(from), username: me.username }, lang);
+  // the pass is personal: everyone who confirmed while subscribed gets theirs at once, without
+  // waiting for the rest of the team (owner, 11 Dec 2026)
+  await sendInvitation(chatId, team, event, { name: me.name || fullName(from), username: me.username }, lang);
+  if (n < min) await say(chatId, tx("confirmedWaiting", lang, { team: team.data.teamName, n, min, link: teamLink(code) }));
 }
 
 /** "We're fewer than N": first ask, and record the answer only after "yes" */
