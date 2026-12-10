@@ -28,7 +28,7 @@ export function FormEntries() {
   const q = useApi(() => forms.list(), []);
   const [city, setCity] = useState<string>("all");
   const [team, setTeam] = useState<"all" | "team" | "solo">("all");
-  const [size, setSize] = useState<{ from: number; to: number }>({ from: 0, to: 0 }); // 0 = no limit
+  const [size, setSize] = useState<"all" | "one" | "full">("all");
   const [order, setOrder] = useState<"new" | "old">("new");
   const [text, setText] = useState("");
   const [open, setOpen] = useState<number | null>(null);
@@ -48,8 +48,9 @@ export function FormEntries() {
 
   const shown = rows
     .filter((r) => city === "all" || r.hackathonId === city)
-    .filter((r) => team === "all" || (team === "team" ? !noTeam(r) : noTeam(r)))
-    .filter((r) => (!size.from || r.people >= size.from) && (!size.to || r.people <= size.to))
+    // "with a team" hides everyone who came alone; "without" shows only them (owner, 11 Dec 2026)
+    .filter((r) => team === "all" || (team === "team" ? r.people > 1 : r.people <= 1))
+    .filter((r) => size === "all" || (size === "one" ? r.people <= 1 : r.people >= 4 && r.people <= 5))
     .filter((r) => {
       const s = text.trim().toLowerCase();
       if (!s) return true;
@@ -172,16 +173,32 @@ export function FormEntries() {
   );
 }
 
-const SIZES = [0, 1, 2, 3, 4, 5, 6, 7];
-const PRESETS: { from: number; to: number }[] = [
-  { from: 4, to: 5 },
-  { from: 2, to: 3 },
-  { from: 1, to: 1 },
-  { from: 6, to: 0 },
-];
+type Opt<T extends string> = { value: T; label: string };
 
-/* who has a team, how many people (from-to, with quick picks) and the order of the answers */
-function Filters({
+/* one labelled row of buttons; the chosen one is blue */
+function Segment<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Opt<T>[]; onChange: (v: T) => void }) {
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      <span className="text-[12px] font-medium text-mist">{label}</span>
+      <div role="group" aria-label={label} className="flex w-full rounded-lg border border-line bg-surface p-1 sm:w-fit">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={`min-h-10 flex-1 whitespace-nowrap rounded-md px-3.5 text-[14px] font-semibold transition-colors sm:flex-none ${value === o.value ? "bg-blue text-white" : "text-ink hover:bg-tint"}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* who came with a team, how many people, and the order of the answers */
+export function Filters({
   team,
   setTeam,
   size,
@@ -191,57 +208,42 @@ function Filters({
 }: {
   team: "all" | "team" | "solo";
   setTeam: (v: "all" | "team" | "solo") => void;
-  size: { from: number; to: number };
-  setSize: (v: { from: number; to: number }) => void;
+  size: "all" | "one" | "full";
+  setSize: (v: "all" | "one" | "full") => void;
   order: "new" | "old";
   setOrder: (v: "new" | "old") => void;
 }) {
-  const seg = (on: boolean) => `min-h-10 px-3.5 text-[14px] font-semibold transition-colors ${on ? "bg-blue text-white" : "text-ink hover:bg-tint"}`;
-  const sel = "min-h-10 rounded-lg border border-line bg-surface px-2.5 text-[14px] outline-none focus:border-sky";
-  const label = (p: { from: number; to: number }) =>
-    p.to === 0 ? t("admin.forms.sizeFrom", { n: p.from }) : p.from === p.to ? String(p.from) : `${p.from}–${p.to}`;
   return (
-    <div className="grid gap-3 rounded-xl border border-line p-3 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-5 md:p-4">
-      <div role="group" aria-label={t("admin.forms.teamFilter")} className="inline-flex w-fit overflow-hidden rounded-lg border border-line">
-        {(["all", "team", "solo"] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={team === k} onClick={() => setTeam(k)} className={seg(team === k)}>
-            {t(`admin.forms.team.${k}`)}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 text-[14px]">
-        <span className="text-mist">{t("admin.forms.people")}</span>
-        <select aria-label={t("admin.forms.sizeMin")} className={sel} value={size.from} onChange={(e) => setSize({ ...size, from: Number(e.target.value) })}>
-          {SIZES.map((v) => (
-            <option key={v} value={v}>{v ? t("admin.forms.from", { n: v }) : t("admin.forms.fromAny")}</option>
-          ))}
-        </select>
-        <select aria-label={t("admin.forms.sizeMax")} className={sel} value={size.to} onChange={(e) => setSize({ ...size, to: Number(e.target.value) })}>
-          {SIZES.map((v) => (
-            <option key={v} value={v}>{v ? t("admin.forms.to", { n: v }) : t("admin.forms.toAny")}</option>
-          ))}
-        </select>
-        {PRESETS.map((p) => {
-          const on = size.from === p.from && size.to === p.to;
-          return (
-            <button
-              key={`${p.from}-${p.to}`}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setSize(on ? { from: 0, to: 0 } : p)}
-              className={`min-h-10 rounded-lg px-3 text-[13px] font-semibold transition-colors ${on ? "bg-blue text-white" : "border border-line text-ink hover:bg-tint"}`}
-            >
-              {label(p)}
-            </button>
-          );
-        })}
-      </div>
-
-      <select aria-label={t("admin.forms.order")} className={sel} value={order} onChange={(e) => setOrder(e.target.value as "new" | "old")}>
-        <option value="new">{t("admin.forms.orderNew")}</option>
-        <option value="old">{t("admin.forms.orderOld")}</option>
-      </select>
+    <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-xl border border-line bg-paper/40 p-4">
+      <Segment
+        label={t("admin.forms.teamFilter")}
+        value={team}
+        onChange={setTeam}
+        options={[
+          { value: "all", label: t("admin.forms.team.all") },
+          { value: "team", label: t("admin.forms.team.team") },
+          { value: "solo", label: t("admin.forms.team.solo") },
+        ]}
+      />
+      <Segment
+        label={t("admin.forms.people")}
+        value={size}
+        onChange={setSize}
+        options={[
+          { value: "all", label: t("admin.forms.size.all") },
+          { value: "one", label: "1" },
+          { value: "full", label: "4–5" },
+        ]}
+      />
+      <Segment
+        label={t("admin.forms.order")}
+        value={order}
+        onChange={setOrder}
+        options={[
+          { value: "new", label: t("admin.forms.orderNew") },
+          { value: "old", label: t("admin.forms.orderOld") },
+        ]}
+      />
     </div>
   );
 }
@@ -250,8 +252,8 @@ function Filters({
 function Totals({ rows }: { rows: Row[] }) {
   const line = (list: Row[]) => ({
     answers: list.length,
-    teams: list.filter((r) => !noTeam(r)).length,
-    solo: list.filter((r) => noTeam(r)).length,
+    teams: list.filter((r) => r.people > 1).length,
+    solo: list.filter((r) => r.people <= 1).length,
     people: list.reduce((s, r) => s + r.people, 0),
   });
   const all = line(rows);
