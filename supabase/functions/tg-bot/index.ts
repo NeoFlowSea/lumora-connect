@@ -988,10 +988,18 @@ async function surveyAnswer(hid: string, q: number, value: string, from: From, c
   return say(chatId, tx("sThanks", lang));
 }
 
-/** remember the person's Telegram language for later messages */
+/** remember the person's Telegram language for later messages, and follow a changed @username */
 async function seen(from?: From) {
   if (!from?.id) return;
-  await db.from("tg_seen").upsert({ tg_id: from.id, lang: from.language_code ?? null, username: from.username?.toLowerCase() ?? null, at: new Date().toISOString() });
+  const uname = from.username?.toLowerCase() ?? null;
+  const { data: before } = await db.from("tg_seen").select("username").eq("tg_id", from.id).maybeSingle();
+  await db.from("tg_seen").upsert({ tg_id: from.id, lang: from.language_code ?? null, username: uname, at: new Date().toISOString() });
+  // the person changed their @username: their account link and team rows follow (migration 0017)
+  const prev = before?.username ?? null;
+  if (uname && prev !== uname) {
+    const { error } = await db.rpc("tg_rename", { tgid: from.id, old_name: prev, new_name: uname });
+    if (error) console.error("tg_rename", error.message);
+  }
 }
 
 /* ---------- entry ---------- */
