@@ -639,6 +639,21 @@ async function accountFor(tgId: number, username: string | null, name: string): 
   }
   // a placeholder nobody can guess (the check comes from the bot token); ".invalid" never gets mail
   const email = `tg${tgId}-${(await sha256(`lumora-email:${TOKEN}:${tgId}`)).slice(0, 10)}@telegram.invalid`;
+
+  // one Telegram, one account: an account from the old Telegram sign-in (no tg_links row, see
+  // migration 0016) is connected and used instead of making a second one
+  if (username) {
+    const { data: legacy } = await db.rpc("legacy_tg_account", { uname: username });
+    if (typeof legacy === "string" && legacy) {
+      const { data: old } = await db.auth.admin.getUserById(legacy);
+      if (!old.user?.email) await db.auth.admin.updateUserById(legacy, { email, email_confirm: true });
+      const { error: linkErr } = await db.from("tg_links").insert({ user_id: legacy, tg_id: tgId, username, at: new Date().toISOString() });
+      if (!linkErr) {
+        await db.from("team_members").update({ user_id: legacy, tg_id: tgId }).eq("username", username).is("declined_at", null).is("user_id", null);
+        return { email: old.user?.email ?? email };
+      }
+    }
+  }
   const { data: created, error } = await db.auth.admin.createUser({
     email,
     email_confirm: true,
