@@ -57,6 +57,10 @@ export type Person = {
   via: "google" | "telegram" | "email";
   tg: string | null;
   tgLinked: boolean;
+  /** made with the old Telegram sign-in: nobody can sign in to it any more */
+  oldSignIn?: boolean;
+  /** names of other accounts with the same Telegram */
+  sameTg?: string[];
   channelOkAt: string | null;
   createdAt: string;
   lastSignIn: string | null;

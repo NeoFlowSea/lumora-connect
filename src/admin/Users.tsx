@@ -150,6 +150,7 @@ function PersonRow({ p, isMe, onOpen }: { p: Person; isMe: boolean; onOpen: () =
             {isMe && <span className="shrink-0 text-[12px] text-mist">{t("admin.users.you")}</span>}
           </div>
           <div className="truncate text-[13px] text-mist">{p.tg ? `@${p.tg}` : p.email ?? (p.via === "telegram" ? t("admin.people.tgNoUsername") : t("admin.people.noTg"))}</div>
+          <Warnings p={p} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 lg:contents">
@@ -212,7 +213,8 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
   });
 
   const current = roleOf(p);
-  const canRole = isSuper && !isMe && p.kind !== "company";
+  // nobody can sign in to an old-sign-in account, so a role there would do nothing
+  const canRole = isSuper && !isMe && p.kind !== "company" && !p.oldSignIn;
 
   return (
     <div className="grid gap-6">
@@ -227,6 +229,13 @@ function PersonDetails({ p, isSuper, isMe, onClose, onChanged }: { p: Person; is
           </div>
         </div>
       </div>
+
+      {(p.oldSignIn || (p.sameTg?.length ?? 0) > 0) && (
+        <div className="grid gap-1.5 rounded-lg border border-line bg-tint px-4 py-3 text-[13px]">
+          {p.oldSignIn && <p>{t("admin.people.oldSignInText")}</p>}
+          {(p.sameTg?.length ?? 0) > 0 && <p>{t("admin.people.sameTgText", { tg: p.tg ?? "", names: (p.sameTg ?? []).join(", ") })}</p>}
+        </div>
+      )}
 
       <section className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
         <Info label="Telegram">
@@ -431,6 +440,17 @@ function WriteModal({ p, onClose }: { p: Person; onClose: () => void }) {
         </button>
       </div>
     </form>
+  );
+}
+
+/** small flags under the name: the account can't be used, or another account has the same Telegram */
+function Warnings({ p }: { p: Person }) {
+  if (!p.oldSignIn && !(p.sameTg?.length ?? 0)) return null;
+  return (
+    <div className="mt-1 flex flex-wrap gap-1">
+      {p.oldSignIn && <Pill tone="line">{t("admin.people.oldSignIn")}</Pill>}
+      {(p.sameTg?.length ?? 0) > 0 && <Pill tone="tint">{t("admin.people.sameTg", { names: (p.sameTg ?? []).join(", ") })}</Pill>}
+    </div>
   );
 }
 
