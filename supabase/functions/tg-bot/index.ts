@@ -32,8 +32,8 @@ import QRCode from "npm:qrcode@1.5.4";
 const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const PROJECT_URL = "https://ijynoxlgcpsckrepbyhw.supabase.co";
 const BOT = "Lumora_connect_bot";
-// the channel people subscribe to. Testing on @Lumora_test1 for now; the real one is @thelumoraa
-const CHANNEL = "@Lumora_test1";
+// the channel people subscribe to (main channel since 11 Dec 2026; testing used @Lumora_test1)
+const CHANNEL = "@thelumoraa";
 const CHANNEL_URL = `https://t.me/${CHANNEL.slice(1)}`;
 /** friends to invite before the QR pass. 0 since 9 Dec 2026: the channel alone is enough (owner) */
 const FRIENDS_NEEDED = 0;
