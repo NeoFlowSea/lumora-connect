@@ -6,29 +6,12 @@ This is a front-end preview hosted on GitHub Pages. The "backend" is a mock API 
 
 The interface is in Uzbek, Russian and English (switch in the header). Dictionaries live in `src/i18n/dict/<area>.ts`.
 
-## Demo accounts
-
-These logins are listed only here, never on the site.
-
-| Role | Email | Password | What it shows |
-|---|---|---|---|
-| Talent | talent.winner@demo.lumora.uz | Demo1234! | Verified, 1st place badge from the sample Demo Cup, matched with NovaSoft |
-| Talent | talent.verified@demo.lumora.uz | Demo1234! | Verified by university email, no badge |
-| Talent | talent.new@demo.lumora.uz | Demo1234! | New and unverified, goes through the onboarding |
-| Company | company.approved@demo.lumora.uz | Demo1234! | NovaSoft, postings with applicants |
-| Company | company.pending@demo.lumora.uz | Demo1234! | Silk Road Labs, waiting for admin approval |
-| Organization | org.partner@demo.lumora.uz | Demo1234! | Kelajak Tech Community, runs a partner hackathon |
-| Super admin | admin@demo.lumora.uz | Admin1234! | Everything, including deleting and managing admins |
-| Moderator | moderator@demo.lumora.uz | Mod1234! | Reviews and verifies, cannot delete or manage admins |
-
-These passwords are for the mock only and must never be reused with a real backend. To start over, clear the site data for the page in the browser (or remove the `lumora-db` and `lumora-session` keys from localStorage).
-
 The preview has no mail server. Password reset and email confirmation letters land in a "Preview mailbox" shown on the reset and confirmation screens, so the links can be tested.
 
 ## Real data and sample data
 
 - Real: Lumora's numbers, team, partners, judges, the 15 past rounds, 6 winning projects and the event photos (`src/content/lumora.ts`, `public/photos`), collected from the previous Lumora site and the Lumora Telegram channel.
-- Samples: all people, companies, job postings and upcoming events in `src/api/seed.ts`. They carry `demo: true` and the interface marks them as "Demo profile" or "Sample". Company names are fictional. Demo badges come from a sample event ("Lumora Demo Cup 2026"), never from real rounds.
+- Samples: the demo logins and the sample data file (`src/api/seed.ts`) were removed on 11 Dec 2026. The `demo` flag is still in the data model, so anything marked `demo: true` is shown as "Demo profile" or "Sample".
 
 ## Account levels
 
