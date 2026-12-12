@@ -21,7 +21,7 @@ Lumora Connect is the talent network of Lumora IT case competitions in Uzbekista
 - Lumora Connect (swipes, jobs, companies) shows "coming soon" except to super admins: `CONNECT_LAUNCHED` in `src/lib/access.ts`.
 - GitHub Actions: `deploy.yml` (site), `keepalive.yml` (daily ping so the free Supabase does not pause), `backup.yml` (encrypted daily backup, only when the data changed; needs secrets SUPABASE_DB_URL and BACKUP_PASSPHRASE).
 - Hash routes in `src/lib/router.ts`, guards in `src/App.tsx`.
-- Backend (`src/api`): `supabase.ts` client, `db.ts` in-memory cache filled from Supabase and kept fresh by Realtime (`getDb()` reads synchronously), `index.ts` the API (reads from the cache, every write is a database function), `social.ts` sign-in through the bot or Google, `hooks.ts` (`useApi`, `useAction`, `useSession`). Database schema, access rules and functions: `supabase/migrations/`. Bot: `supabase/functions/tg-bot/index.ts` (deployed in the Supabase dashboard; its `CHANNEL` is the test channel `@Lumora_test1` until the owner says otherwise). Shared primitives in `src/components/form.tsx` and `src/components/ui.tsx`.
+- Backend (`src/api`): `supabase.ts` client, `db.ts` in-memory cache filled from Supabase and kept fresh by Realtime (`getDb()` reads synchronously), `index.ts` the API (reads from the cache, every write is a database function), `social.ts` sign-in through the bot or Google, `hooks.ts` (`useApi`, `useAction`, `useSession`). Database schema, access rules and functions: `supabase/migrations/`. Bot: `supabase/functions/tg-bot/index.ts` (deployed in the Supabase dashboard; its `CHANNEL` is the main channel `@thelumoraa` since 12 Dec 2026, the test channel `@Lumora_test1` is being closed). Shared primitives in `src/components/form.tsx` and `src/components/ui.tsx`.
 - Real Lumora facts, past rounds, winning projects and photos: `src/content/lumora.ts`, `public/photos`. Sample people, companies, postings and upcoming events carry `demo: true` and show a "Demo profile" / "Sample" tag. Never attribute sample people to real rounds; never post fake jobs under real company names. Exception the team asked for: past rounds with no published data carry stand-in participant counts and winner names, listed per round in `placeholder` in `lumora.ts`; replace them with real data when known.
 - `src/data.ts` holds the track list.
 
@@ -41,3 +41,25 @@ Vite + React 18 + TypeScript, Tailwind v4 (`@import "tailwindcss"` in `src/index
 
 ## Commands
 `npm run dev` starts the dev server on http://localhost:5173. `npm run build` type-checks and builds into `dist`.
+
+## Working rules (from the owner)
+- A removal or fix applies everywhere: site, admin, Telegram Mini App and bot texts. Search the code to confirm nothing was missed. Never put back or redo something the owner removed unless asked.
+- No demo or invented data in the live database. Test rows made during a check are deleted afterwards.
+- Places left are never shown to participants (admin numbers only). Team limit is the event's "Max teams", 0 means no limit.
+- One Telegram is one account: accounts are tied to the Telegram id, not the @username.
+- QR pass: personal, given by the bot to a member who confirms their place (after organizers ask teams to confirm) while subscribed to the channel.
+- Never type passwords. When Supabase or another site needs a sign-in, ask the owner to sign in in the browser pane.
+- The owner writes in Russian: answer in Russian, plainly, and say what was checked and what was not.
+
+## Two computers (owner's PC and laptop, since 12 Dec 2026)
+The owner works with Claude Code on two computers. GitHub is the only shared place, so:
+- Start every task with `git pull --rebase origin main`. If there are uncommitted changes you did not make, leave them alone and ask.
+- Finish every task with a commit and `git push origin main`, so the other computer sees it. Never leave work only on one computer.
+- After each task add an entry at the top of `WORKLOG.md`: date, computer (PC or laptop), what changed, commit, what was applied by hand in Supabase (migrations, bot deploy) and what is left. The other computer reads it before starting.
+- Migration numbers: take the next free number after `git pull`; if two computers used the same number, rename the later file (nothing to re-run).
+
+## Applying database changes and deploying the bot
+- A migration is applied by hand in the Supabase SQL editor (project `ijynoxlgcpsckrepbyhw`): push the commit, open the SQL editor, paste the file, Run, confirm the "destructive operation" dialog when it appears, then check the result with a select. Write in `WORKLOG.md` that it was applied.
+- The bot is deployed in Supabase: Edge Functions, `tg-bot`, Code tab. First check that the code there is the previous committed version, then replace it with the new file and press "Deploy updates". Check it at https://ijynoxlgcpsckrepbyhw.supabase.co/functions/v1/tg-bot (should say the webhook is set and the channel is "administrator").
+- The site deploys itself on every push to `main` (GitHub Actions, about 1–2 minutes).
+
