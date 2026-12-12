@@ -737,6 +737,16 @@ const hackathons = {
     return out;
   },
 
+  /** every platform team of each event with its number of people (admins see all teams) */
+  async teamSizes(): Promise<Record<string, { name: string; size: number }[]>> {
+    const d = getDb();
+    const size = new Map<string, number>();
+    for (const m of d.teamMembers) if (!m.declinedAt) size.set(m.teamId, (size.get(m.teamId) ?? 0) + 1);
+    const out: Record<string, { name: string; size: number }[]> = {};
+    for (const x of d.teams) (out[x.hackathonId] ??= []).push({ name: x.teamName, size: size.get(x.id) ?? 0 });
+    return out;
+  },
+
   /** assign results and award badges to the team leads */
   async setResults(hackathonId: string, results: Result[]): Promise<void> {
     meAdmin();

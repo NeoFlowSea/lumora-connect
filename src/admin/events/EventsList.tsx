@@ -10,7 +10,7 @@ import { t, tp } from "../../i18n";
 import { FilterChip } from "../AdminShell";
 import { statusTone, typeLabel } from "./shared";
 import { forms } from "../../api/forms";
-import { formPeopleByEvent } from "../FormEntries";
+import { formPeopleByEvent, formTeamsByEvent } from "../FormEntries";
 
 type Filter = "all" | "drafts" | "open" | "upcoming" | "finished" | "cancelled";
 
@@ -44,6 +44,8 @@ export function EventsList() {
   // people from the Google Form answers too (owner, 12 Dec 2026); the list works without them
   const formData = useApi(() => forms.list().catch(() => null), []);
   const formPeople = useMemo(() => formPeopleByEvent(formData.data), [formData.data]);
+  const formTeams = useMemo(() => formTeamsByEvent(formData.data), [formData.data]);
+  const teamSizes = useApi(() => api.hackathons.teamSizes(), []);
   const [filter, setFilter] = useState<Filter>("upcoming");
   const [toDelete, setToDelete] = useState<Hackathon | null>(null);
   const del = useAction(async (id: string) => {
@@ -145,6 +147,23 @@ export function EventsList() {
                               <b className="font-semibold text-ink">{t("admin.events.peopleTotal", { n: total })}</b>
                               <span>· {t("admin.events.fromPlatform", { n: onSite })}</span>
                               <span>· {t("admin.events.fromForm", { n: f?.form ?? 0 })}</span>
+                            </span>
+                          );
+                        })()}
+                        {(() => {
+                          // full teams: at least the event's minimum, from the platform and the form; a team
+                          // under the same name in both counts once. Bigger than the maximum still counts,
+                          // shown apart (owner, 12 Dec 2026)
+                          const byName = new Map<string, number>();
+                          for (const x of [...(formTeams[h.id] ?? []), ...(teamSizes.data?.[h.id] ?? [])]) byName.set(x.name.trim().toLowerCase(), x.size);
+                          if (!byName.size) return null;
+                          const sizes = [...byName.values()];
+                          const full = sizes.filter((n) => n >= h.teamMin).length;
+                          const over = sizes.filter((n) => n > h.teamMax).length;
+                          return (
+                            <span className="flex flex-wrap items-center gap-x-1">
+                              <b className="font-semibold text-ink">{t("admin.events.fullTeams", { n: full, min: h.teamMin })}</b>
+                              {over > 0 && <span className="rounded-md bg-tint px-1.5 text-sky">{t("admin.events.overMax", { n: over, max: h.teamMax })}</span>}
                             </span>
                           );
                         })()}

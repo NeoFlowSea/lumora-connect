@@ -105,6 +105,17 @@ export function formPeopleByEvent(data: { entries: FormEntry[]; platform?: Platf
   return out;
 }
 
+/** per event: the teams of the Google Form (counted answers with a team name) and their sizes */
+export function formTeamsByEvent(data: { entries: FormEntry[]; platform?: PlatformUser[] } | null | undefined): Record<string, { name: string; size: number }[]> {
+  const platform: Platform = new Map((data?.platform ?? []).map((p) => [normTg(p.u), p]));
+  const out: Record<string, { name: string; size: number }[]> = {};
+  for (const r of formRows(data?.entries ?? [], platform)) {
+    if (r.test || r.repeatOf !== null || !r.hackathonId || noTeam(r)) continue;
+    (out[r.hackathonId] ??= []).push({ name: r.teamName.trim(), size: r.people });
+  }
+  return out;
+}
+
 export function FormEntries() {
   useLang();
   const toast = useToast();
