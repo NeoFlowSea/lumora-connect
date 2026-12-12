@@ -348,6 +348,19 @@ const TEXT: Record<string, Record<Lang, string>> = {
   },
   openChannel: { ru: "Открыть канал", uz: "Kanalni ochish", en: "Open the channel" },
   subscribed: { ru: "Я подписался", uz: "Obuna bo'ldim", en: "I subscribed" },
+  // asking everyone to subscribe, with nothing attached to it (owner, 12 Dec 2026)
+  chanAsk: {
+    ru: "📢 Подпишитесь на канал Lumora {ch}: там анонсы хакатонов, регистрация и все новости. После подписки нажмите «✅ Проверить подписку».",
+    uz: "📢 Lumora kanaliga obuna bo'ling {ch}: xakaton e'lonlari, ro'yxatdan o'tish va barcha yangiliklar o'sha yerda. Obuna bo'lgach «✅ Obunani tekshirish» tugmasini bosing.",
+    en: "📢 Subscribe to the Lumora channel {ch}: hackathon announcements, registration and all the news are there. Then tap \"✅ Check my subscription\".",
+  },
+  chanCheck: { ru: "✅ Проверить подписку", uz: "✅ Obunani tekshirish", en: "✅ Check my subscription" },
+  chanOk: { ru: "✅ Вы подписаны на {ch}. Спасибо!", uz: "✅ Siz {ch} kanaliga obunasiz. Rahmat!", en: "✅ You're subscribed to {ch}. Thank you!" },
+  chanNo: {
+    ru: "Пока не видим вашей подписки на {ch}. Откройте канал, нажмите «Подписаться» и проверьте ещё раз.",
+    uz: "Hozircha {ch} kanaliga obunangizni ko'rmayapmiz. Kanalni oching, «Obuna bo'lish» tugmasini bosing va yana tekshiring.",
+    en: "We don't see your subscription to {ch} yet. Open the channel, tap \"Join\" and check again.",
+  },
   backToSite: { ru: "Вернуться на сайт", uz: "Saytga qaytish", en: "Back to the site" },
   confirmBtn: { ru: "Подтвердить участие", uz: "Qatnashishni tasdiqlash", en: "Confirm our place" },
   fewerBtn: { ru: "Нас меньше {min}", uz: "Bizdan {min} kishidan kam", en: "We're fewer than {min}" },
@@ -854,6 +867,21 @@ async function friendCame(code: string, from: From & { first_name?: string; last
   await grantIfReady(ref.tg_id, refLang);
 }
 
+/** ask to subscribe to the channel (quiet when the person already is, unless they asked to check) */
+async function channelAsk(from: From, chatId: number, checking: boolean) {
+  const lang = pickLang(from.language_code);
+  const sub = await inChannel(from.id);
+  if (sub === null) return say(chatId, tx("broken", lang));
+  const buttons: Button[][] = [[{ text: tx("openChannel", lang), url: CHANNEL_URL }], [{ text: tx("chanCheck", lang), callback_data: "ch" }]];
+  if (sub) {
+    const { data: link } = await db.from("tg_links").select("user_id").eq("tg_id", from.id).maybeSingle();
+    if (link?.user_id) await db.from("profiles").update({ channel_ok_at: new Date().toISOString() }).eq("id", link.user_id);
+    if (checking) return say(chatId, tx("chanOk", lang));
+    return;
+  }
+  return say(chatId, tx(checking ? "chanNo" : "chanAsk", lang), buttons);
+}
+
 const menu = (lang: Lang): Button[][] => [
   [{ text: tx("appBtn", lang), web_app: { url: appUrl() } }],
   [{ text: tx("statusBtn", lang), callback_data: "st" }, { text: tx("passBtn", lang), callback_data: "pass" }],
@@ -913,9 +941,9 @@ function ensureSetup() {
     try {
       await tg("setWebhook", { url: `${PROJECT_URL}/functions/v1/tg-bot`, secret_token: await webhookSecret(), allowed_updates: ["message", "callback_query", "my_chat_member"] });
       const cmds: Record<Lang, [string, string][]> = {
-        ru: [["start", "Главное меню"], ["status", "Мои команды и статус"], ["pass", "Мой QR-пропуск"]],
-        uz: [["start", "Asosiy menyu"], ["status", "Jamoalarim va holat"], ["pass", "QR-ruxsatnomam"]],
-        en: [["start", "Main menu"], ["status", "My teams and status"], ["pass", "My QR pass"]],
+        ru: [["start", "Главное меню"], ["status", "Мои команды и статус"], ["pass", "Мой QR-пропуск"], ["channel", "Проверить подписку на канал"]],
+        uz: [["start", "Asosiy menyu"], ["status", "Jamoalarim va holat"], ["pass", "QR-ruxsatnomam"], ["channel", "Kanalga obunani tekshirish"]],
+        en: [["start", "Main menu"], ["status", "My teams and status"], ["pass", "My QR pass"], ["channel", "Check the channel subscription"]],
       };
       for (const lang of ["ru", "uz", "en"] as Lang[]) {
         const commands = cmds[lang].map(([command, description]) => ({ command, description }));
@@ -1080,11 +1108,14 @@ Deno.serve(async (req) => {
         else if (text.startsWith("/invite")) await showInvite(msg.from, msg.chat.id);
         else if (text.startsWith("/status")) await showStatus(msg.from, msg.chat.id);
         else if (text.startsWith("/pass")) await showPass(msg.from, msg.chat.id);
+        else if (text.startsWith("/channel")) await channelAsk(msg.from, msg.chat.id, true);
         else {
           const lang = pickLang(msg.from?.language_code);
           await say(msg.chat.id, hello(lang, msg.from), menu(lang));
           // and right away where the person stands, if they are in a team
           await showStatus(msg.from, msg.chat.id);
+          // then the channel: everyone is asked to subscribe, and can check it with a button
+          await channelAsk(msg.from, msg.chat.id, false);
         }
       }
       // the bot was added to, removed from or changed in a channel or group: keep the list (migration 0020)
@@ -1109,6 +1140,7 @@ Deno.serve(async (req) => {
         if (kind === "inv") await showInvite(cb.from, cb.message.chat.id);
         if (kind === "pass") await showPass(cb.from, cb.message.chat.id);
         if (kind === "st") await showStatus(cb.from, cb.message.chat.id);
+        if (kind === "ch") await channelAsk(cb.from, cb.message.chat.id, true);
         if (kind === "t") await confirmMember(code, cb.from, cb.message.chat.id);
         if (kind === "m") await merge("ask", code, cb.from, cb.message.chat.id);
         if (kind === "my") await merge("yes", code, cb.from, cb.message.chat.id);
