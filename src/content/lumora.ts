@@ -93,7 +93,7 @@ export const lumora = {
       roles in home.about.role.<key> */
   team: [
     { name: "Khurshid Fayzullayev", role: "Founder & CEO", key: "founder", photo: "khurshid-fayzullayev.jpg" },
-    { name: "Komron Sobirjonov", role: "Chief Executive Officer", key: "ceo", photo: "kamron-sobirjonov" },
+    { name: "Komron Sobirjonov", role: "Chief Operating Officer", key: "coo", photo: "kamron-sobirjonov" },
     { name: "Anvarjon Sobirov", role: "Chief Operating Officer", key: "coo", photo: "anvarjon-sobirov" },
     { name: "Nuriddin Mukhiddinjonov", role: "Chief Financial Officer", key: "cfo", photo: "nuriddin-mukhiddinjonov" },
     { name: "Nurulloxon Valixonov", role: "Chief Technology Officer", key: "cto", photo: "nurulloxon-valixonov" },
