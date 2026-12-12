@@ -20,7 +20,11 @@ export type FormEntry = {
   /** checked by hand (migration 0025); checkedMembers replaces the list read from the text when set */
   checked?: boolean;
   checkedMembers?: { name: string; phone: string; tg: string }[] | null;
+  /** a test answer (the organizers' own, migration 0026): shown, but left out of numbers and exports */
+  test?: boolean;
 };
+/** a Telegram username on the platform: with an account, and/or in a team of the 13 December rounds */
+export type PlatformUser = { u: string; account: boolean; team: string | null; hid: string | null };
 export type FormSync = { finishedAt: string | null; rows: number | null; error: string | null } | null;
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -32,7 +36,7 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const forms = {
-  list: () => call<{ sync: FormSync; entries: FormEntry[] }>("adm_form_entries"),
+  list: () => call<{ sync: FormSync; entries: FormEntry[]; platform?: PlatformUser[] }>("adm_form_entries"),
   /** fetch the sheet again: the database asks Google, then reads the answer a moment later */
   async sync(): Promise<{ status: string; rows?: number; error?: string }> {
     await call("adm_form_sync", { step: "start" });

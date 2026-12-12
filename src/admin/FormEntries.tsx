@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ClipboardList, Copy, Download, ExternalLink, RefreshCw, Search } from "lucide-react";
-import { forms, formatPhone, leadIndex, normTg, parseMembers, type FormEntry, type Member } from "../api/forms";
+import { forms, formatPhone, leadIndex, normTg, parseMembers, type FormEntry, type Member, type PlatformUser } from "../api/forms";
+import { exportRegion } from "./formExport";
 import { useApi } from "../api/hooks";
 import { Card, ErrorNote, Skeleton, Spinner } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
@@ -22,7 +23,18 @@ const noTeam = (e: FormEntry) => !e.teamName || /^(none|no|yo'?q|нет|-+)$/i.t
 
 /** repeatOf: the newer answer that already has every person of this one (the same team sent again);
     fresh: people of this answer not counted in a newer one */
-type Row = FormEntry & { members: Member[]; people: number; repeatOf: string | null; fresh: number };
+type Row = FormEntry & {
+  members: Member[];
+  people: number;
+  repeatOf: string | null;
+  fresh: number;
+  /** people of this answer already on the platform; freshOn: of those, the ones counted here */
+  on: number;
+  freshOn: number;
+};
+type Platform = Map<string, PlatformUser>;
+/** what the platform knows about one person, by Telegram username */
+const onPlatform = (platform: Platform, tg: string) => (tg ? (platform.get(normTg(tg)) ?? null) : null);
 
 /** one person, matched across answers by Telegram username or by two words of the name */
 function personKeys(p: { name: string; tg: string }): string[] {
@@ -50,39 +62,61 @@ export function FormEntries() {
   const [size, setSize] = useState<Size>("all");
   const [range, setRange] = useState<Range>({ from: 2, to: 4 });
   const [order, setOrder] = useState<"new" | "old">("new");
-  const filtered = city !== "all" || team !== "all" || size !== "all" || order !== "new" || text.trim() !== "";
+  const [plat, setPlat] = useState<"all" | "on" | "off">("all");
+  const filtered = city !== "all" || team !== "all" || size !== "all" || order !== "new" || plat !== "all" || text.trim() !== "";
   function reset() {
     setCity("all");
     setTeam("all");
     setSize("all");
     setOrder("new");
+    setPlat("all");
     setText("");
   }
   const [open, setOpen] = useState<number | null>(null);
   const [sync, setSync] = useState<"idle" | "busy" | "done" | "failed">("idle");
 
+  const platform: Platform = useMemo(() => new Map((q.data?.platform ?? []).map((p) => [normTg(p.u), p])), [q.data]);
+
   const rows: Row[] = useMemo(() => {
     const list = (q.data?.entries ?? []).map((e) => {
       const members: Member[] = e.checkedMembers ?? parseMembers(e.membersRaw);
-      return { ...e, members, people: members.length + (leadIndex(e, members) >= 0 ? 0 : 1), repeatOf: null, fresh: 0 } as Row;
+      return { ...e, members, people: members.length + (leadIndex(e, members) >= 0 ? 0 : 1), repeatOf: null, fresh: 0, on: 0, freshOn: 0 } as Row;
     });
-    // newest first: the latest answer of a team counts, older copies of the same people do not
+    // newest first: the latest answer of a team counts. An older answer is left out when a newer one
+    // has all its people, or is the same team (city and name) sharing at least one person: the team
+    // sent its list again, maybe with people changed. Test answers count nowhere.
     const seen = new Map<string, string>(); // person key -> team of the answer that counted them
+    const teams = new Map<string, Set<string>>(); // city|team -> person keys of the counted answer
     for (const r of [...list].sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""))) {
-      const ppl = peopleOf(r).map(personKeys);
-      const known = ppl.map((ks) => ks.map((k) => seen.get(k)).find(Boolean) ?? null);
-      r.fresh = known.filter((x) => x === null).length;
-      if (r.fresh === 0) r.repeatOf = known[0] ?? "";
+      const ppl = peopleOf(r);
+      r.on = ppl.filter((p) => onPlatform(platform, p.tg)).length;
+      if (r.test) continue;
+      const keys = ppl.map(personKeys);
       const label = noTeam(r) ? r.leadName : r.teamName;
-      ppl.forEach((ks) => ks.forEach((k) => !seen.has(k) && seen.set(k, label)));
+      const tk = noTeam(r) ? "" : `${r.hackathonId}|${r.teamName.trim().toLowerCase()}`;
+      const sameTeam = tk ? teams.get(tk) : undefined;
+      if (sameTeam && keys.some((ks) => ks.some((k) => sameTeam.has(k)))) {
+        r.repeatOf = r.teamName.trim();
+        continue;
+      }
+      const known = keys.map((ks) => ks.map((k) => seen.get(k)).find(Boolean) ?? null);
+      r.fresh = known.filter((x) => x === null).length;
+      r.freshOn = ppl.filter((p, i) => known[i] === null && onPlatform(platform, p.tg)).length;
+      if (r.fresh === 0) {
+        r.repeatOf = known[0] ?? "";
+        continue;
+      }
+      keys.forEach((ks) => ks.forEach((k) => !seen.has(k) && seen.set(k, label)));
+      if (tk && !teams.has(tk)) teams.set(tk, new Set(keys.flat()));
     }
     return list;
-  }, [q.data]);
+  }, [q.data, platform]);
 
   const shown = rows
     .filter((r) => city === "all" || r.hackathonId === city)
     // "with a team" hides everyone who came alone; "without" shows only them (owner, 11 Dec 2026)
     .filter((r) => team === "all" || (team === "team" ? r.people > 1 : r.people <= 1))
+    .filter((r) => plat === "all" || (plat === "on" ? r.on > 0 : r.on === 0))
     .filter((r) =>
       size === "all" ? true : size === "one" ? r.people <= 1 : size === "full" ? r.people >= 4 && r.people <= 5 : r.people >= range.from && r.people <= range.to,
     )
@@ -159,7 +193,7 @@ export function FormEntries() {
         <Skeleton rows={3} className="h-20" />
       ) : (
         <>
-          <Totals rows={rows} />
+          <Totals rows={rows} onExport={(id, kind) => exportRegion(kind, id, CITIES, rows.filter((r) => !r.test && r.repeatOf === null && (id === "all" || r.hackathonId === id)).map((r) => ({ city: cityOf(r), team: noTeam(r) ? "" : r.teamName.trim(), submittedAt: r.submittedAt, people: peopleOf(r).map((p) => ({ ...p, platform: onPlatform(platform, p.tg) })) })))} />
 
           {/* every filter in one frame: city and search on top, then team, people and order, the count below */}
           <section aria-label={t("admin.forms.filters")} className="rounded-xl border border-line bg-surface">
@@ -183,7 +217,7 @@ export function FormEntries() {
                 </span>
               </label>
             </div>
-            <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} range={range} setRange={setRange} order={order} setOrder={setOrder} />
+            <Filters team={team} setTeam={setTeam} size={size} setSize={setSize} range={range} setRange={setRange} order={order} setOrder={setOrder} plat={plat} setPlat={setPlat} />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px]">
               <span className="font-semibold">{tp("admin.forms.shown", shown.length, { n: shown.length })}</span>
               <div className="flex flex-wrap gap-2">
@@ -204,7 +238,7 @@ export function FormEntries() {
           ) : (
             <ul className="grid gap-2">
               {shown.map((r) => (
-                <Entry key={r.id} r={r} open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} />
+                <Entry key={r.id} r={r} platform={platform} open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} />
               ))}
             </ul>
           )}
@@ -285,6 +319,8 @@ export function Filters({
   setRange,
   order,
   setOrder,
+  plat,
+  setPlat,
 }: {
   team: "all" | "team" | "solo";
   setTeam: (v: "all" | "team" | "solo") => void;
@@ -294,6 +330,9 @@ export function Filters({
   setRange: (f: (v: Range) => Range) => void;
   order: "new" | "old";
   setOrder: (v: "new" | "old") => void;
+  /** the platform filter shows only where these are given (the form answers page) */
+  plat?: "all" | "on" | "off";
+  setPlat?: (v: "all" | "on" | "off") => void;
 }) {
   return (
     <div className="flex flex-wrap items-end gap-x-6 gap-y-4 border-t border-line bg-paper/40 p-4">
@@ -321,6 +360,18 @@ export function Filters({
         />
         {size === "range" && <RangePicker value={range} onChange={setRange} />}
       </div>
+      {plat && setPlat && (
+        <Segment
+          label={t("admin.forms.platform")}
+          value={plat}
+          onChange={setPlat}
+          options={[
+            { value: "all", label: t("admin.forms.team.all") },
+            { value: "on", label: t("admin.forms.plat.on") },
+            { value: "off", label: t("admin.forms.plat.off") },
+          ]}
+        />
+      )}
       <Segment
         label={t("admin.forms.order")}
         value={order}
@@ -335,18 +386,20 @@ export function Filters({
 }
 
 /* one table for all cities: answers, with and without a team, people in the lists */
-function Totals({ rows }: { rows: Row[] }) {
-  // answers sent again by the same people are left out; each person is counted once
+function Totals({ rows, onExport }: { rows: Row[]; onExport: (id: string, kind: "docx" | "csv") => void }) {
+  // answers sent again and test answers are left out; each person is counted once
   const line = (all: Row[]) => {
-    const list = all.filter((r) => r.repeatOf === null);
+    const list = all.filter((r) => r.repeatOf === null && !r.test);
     return {
       answers: list.length,
       teams: list.filter((r) => r.people > 1).length,
       solo: list.filter((r) => r.people <= 1).length,
       people: all.reduce((s, r) => s + r.fresh, 0),
+      on: all.reduce((s, r) => s + r.freshOn, 0),
     };
   };
   const repeats = rows.filter((r) => r.repeatOf !== null).length;
+  const tests = rows.filter((r) => r.test).length;
   const unchecked = rows.filter((r) => !r.checked).length;
   const all = line(rows);
   const cols: { k: keyof ReturnType<typeof line>; label: string }[] = [
@@ -354,16 +407,30 @@ function Totals({ rows }: { rows: Row[] }) {
     { k: "teams", label: t("admin.forms.col.teams") },
     { k: "solo", label: t("admin.forms.col.solo") },
     { k: "people", label: t("admin.forms.col.people") },
+    { k: "on", label: t("admin.forms.col.on") },
   ];
+  const exportCell = (id: string) => (
+    <td className="px-4 py-2 text-right">
+      <span className="inline-flex divide-x divide-line overflow-hidden rounded-lg border border-line">
+        <button type="button" onClick={() => onExport(id, "docx")} className="min-h-9 px-3 text-[13px] font-semibold hover:bg-tint">
+          Word
+        </button>
+        <button type="button" onClick={() => onExport(id, "csv")} className="min-h-9 px-3 text-[13px] font-semibold hover:bg-tint">
+          CSV
+        </button>
+      </span>
+    </td>
+  );
   return (
     <Card className="overflow-x-auto p-0 md:p-0">
-      <table className="w-full min-w-[480px] text-left text-[14px]">
+      <table className="w-full min-w-[640px] text-left text-[14px]">
         <thead>
           <tr className="border-b border-line text-[12px] text-mist">
             <th className="px-5 py-3 font-medium">{t("admin.forms.col.city")}</th>
             {cols.map((c) => (
               <th key={c.k} className="px-4 py-3 text-right font-medium">{c.label}</th>
             ))}
+            <th className="px-4 py-3 text-right font-medium">{t("admin.forms.col.export")}</th>
           </tr>
         </thead>
         <tbody>
@@ -373,21 +440,25 @@ function Totals({ rows }: { rows: Row[] }) {
               <tr key={c.id} className="border-b border-line/60">
                 <td className="px-5 py-3 font-semibold">{cityLabel(c.city)}</td>
                 {cols.map((col) => (
-                  <td key={col.k} className="px-4 py-3 text-right tabular-nums">{n(v[col.k])}</td>
+                  <td key={col.k} className={`px-4 py-3 text-right tabular-nums ${col.k === "on" ? "text-good" : ""}`}>{n(v[col.k])}</td>
                 ))}
+                {exportCell(c.id)}
               </tr>
             );
           })}
           <tr>
             <td className="px-5 py-3 font-semibold">{t("admin.forms.total")}</td>
             {cols.map((col) => (
-              <td key={col.k} className={`px-4 py-3 text-right font-bold tabular-nums ${col.k === "answers" ? "text-accent" : ""}`}>{n(all[col.k])}</td>
+              <td key={col.k} className={`px-4 py-3 text-right font-bold tabular-nums ${col.k === "answers" ? "text-accent" : col.k === "on" ? "text-good" : ""}`}>{n(all[col.k])}</td>
             ))}
+            {exportCell("all")}
           </tr>
         </tbody>
       </table>
       <p className="border-t border-line px-5 py-2.5 text-[12px] text-mist">
         {tp("admin.forms.repeatsNote", repeats, { n: repeats })}{" "}
+        {tests > 0 && `${tp("admin.forms.testsNote", tests, { n: tests })} `}
+        {t("admin.forms.onNote")}{" "}
         {unchecked === 0 ? t("admin.forms.allChecked") : tp("admin.forms.uncheckedNote", unchecked, { n: unchecked })}
       </p>
     </Card>
@@ -411,7 +482,7 @@ function peopleOf(r: Row): Person[] {
   return [lead, ...rest];
 }
 
-function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => void }) {
+function Entry({ r, platform, open, onToggle }: { r: Row; platform: Platform; open: boolean; onToggle: () => void }) {
   const toast = useToast();
   const solo = noTeam(r);
   const people = peopleOf(r);
@@ -438,7 +509,9 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
         <span className="min-w-0">
           <span className="block truncate text-[16px] font-semibold">{solo ? t("admin.forms.noTeam") : r.teamName}</span>
           <span className="mt-0.5 flex flex-wrap gap-1.5">
+            {r.test && <Pill tone="line">{t("admin.forms.test")}</Pill>}
             {r.repeatOf !== null && <Pill tone="line">{t("admin.forms.repeatOf", { team: r.repeatOf })}</Pill>}
+            {r.on > 0 && <Pill tone="good">{t("admin.forms.onN", { n: r.on, of: r.people })}</Pill>}
             {r.hasTeam === false && !solo && <Pill tone="line">{t("admin.forms.notFull")}</Pill>}
           </span>
         </span>
@@ -476,6 +549,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
                   <span className="font-medium">
                     {p.name || "—"}
                     {p.lead && <span className="ml-2 text-[12px] font-semibold text-sky">{t("admin.forms.leadMark")}</span>}
+                    <PlatformMark u={onPlatform(platform, p.tg)} />
                   </span>
                   <span className="flex min-h-9 items-center gap-1">
                     {p.phone ? (
@@ -541,4 +615,14 @@ export function CopyIcon({ label, onClick }: { label: string; onClick: () => voi
 export function PhoneText({ phone }: { phone: string }) {
   const m = phone.match(/^\+998 (\d{2}) (.+)$/);
   return <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums">{m ? `+998 (${m[1]}) ${m[2]}` : phone}</span>;
+}
+
+/* under a person: registered in a team on the platform, or only has an account */
+function PlatformMark({ u }: { u: PlatformUser | null }) {
+  if (!u) return null;
+  return (
+    <span className="mt-0.5 block text-[12px] font-medium text-good">
+      {u.team ? t("admin.forms.inTeam", { team: u.team, city: cityLabel(CITIES.find((c) => c.id === u.hid)?.city ?? "") }) : t("admin.forms.hasAccount")}
+    </span>
+  );
 }
