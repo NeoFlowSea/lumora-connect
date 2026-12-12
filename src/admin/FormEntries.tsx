@@ -31,6 +31,8 @@ type Row = FormEntry & {
   /** people of this answer already on the platform; freshOn: of those, the ones counted here */
   on: number;
   freshOn: number;
+  /** counted people of this answer who are also in a platform team of the same event */
+  freshInTeam: number;
 };
 type Platform = Map<string, PlatformUser>;
 /** what the platform knows about one person, by Telegram username */
@@ -50,6 +52,57 @@ function personKeys(p: { name: string; tg: string }): string[] {
     .sort();
   if (words.length >= 2) keys.push(words.slice(0, 2).join(" "));
   return keys;
+}
+
+/** the answers with their people counted once: repeats and test answers marked (see FormEntries) */
+function formRows(entries: FormEntry[], platform: Platform): Row[] {
+    const list = entries.map((e) => {
+      const members: Member[] = e.checkedMembers ?? parseMembers(e.membersRaw);
+      return { ...e, members, people: members.length + (leadIndex(e, members) >= 0 ? 0 : 1), repeatOf: null, fresh: 0, on: 0, freshOn: 0, freshInTeam: 0 } as Row;
+    });
+    // newest first: the latest answer of a team counts. An older answer is left out when a newer one
+    // has all its people, or is the same team (city and name) sharing at least one person: the team
+    // sent its list again, maybe with people changed. Test answers count nowhere.
+    const seen = new Map<string, string>(); // person key -> team of the answer that counted them
+    const teams = new Map<string, Set<string>>(); // city|team -> person keys of the counted answer
+    for (const r of [...list].sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""))) {
+      const ppl = peopleOf(r);
+      r.on = ppl.filter((p) => onPlatform(platform, p.tg)).length;
+      if (r.test) continue;
+      const keys = ppl.map(personKeys);
+      const label = noTeam(r) ? r.leadName : r.teamName;
+      const tk = noTeam(r) ? "" : `${r.hackathonId}|${r.teamName.trim().toLowerCase()}`;
+      const sameTeam = tk ? teams.get(tk) : undefined;
+      if (sameTeam && keys.some((ks) => ks.some((k) => sameTeam.has(k)))) {
+        r.repeatOf = r.teamName.trim();
+        continue;
+      }
+      const known = keys.map((ks) => ks.map((k) => seen.get(k)).find(Boolean) ?? null);
+      r.fresh = known.filter((x) => x === null).length;
+      r.freshOn = ppl.filter((p, i) => known[i] === null && onPlatform(platform, p.tg)).length;
+      r.freshInTeam = ppl.filter((p, i) => known[i] === null && onPlatform(platform, p.tg)?.hid === r.hackathonId).length;
+      if (r.fresh === 0) {
+        r.repeatOf = known[0] ?? "";
+        continue;
+      }
+      keys.forEach((ks) => ks.forEach((k) => !seen.has(k) && seen.set(k, label)));
+      if (tk && !teams.has(tk)) teams.set(tk, new Set(keys.flat()));
+    }
+    return list;
+}
+
+/** per event: people counted from the Google Form, and how many of them are also in a platform team
+    of that event (so the total counts them once). For the events list (owner, 12 Dec 2026). */
+export function formPeopleByEvent(data: { entries: FormEntry[]; platform?: PlatformUser[] } | null | undefined): Record<string, { form: number; both: number }> {
+  const platform: Platform = new Map((data?.platform ?? []).map((p) => [normTg(p.u), p]));
+  const out: Record<string, { form: number; both: number }> = {};
+  for (const r of formRows(data?.entries ?? [], platform)) {
+    if (r.test || r.repeatOf !== null || !r.hackathonId) continue;
+    const o = (out[r.hackathonId] ??= { form: 0, both: 0 });
+    o.form += r.fresh;
+    o.both += r.freshInTeam;
+  }
+  return out;
 }
 
 export function FormEntries() {
@@ -77,40 +130,7 @@ export function FormEntries() {
 
   const platform: Platform = useMemo(() => new Map((q.data?.platform ?? []).map((p) => [normTg(p.u), p])), [q.data]);
 
-  const rows: Row[] = useMemo(() => {
-    const list = (q.data?.entries ?? []).map((e) => {
-      const members: Member[] = e.checkedMembers ?? parseMembers(e.membersRaw);
-      return { ...e, members, people: members.length + (leadIndex(e, members) >= 0 ? 0 : 1), repeatOf: null, fresh: 0, on: 0, freshOn: 0 } as Row;
-    });
-    // newest first: the latest answer of a team counts. An older answer is left out when a newer one
-    // has all its people, or is the same team (city and name) sharing at least one person: the team
-    // sent its list again, maybe with people changed. Test answers count nowhere.
-    const seen = new Map<string, string>(); // person key -> team of the answer that counted them
-    const teams = new Map<string, Set<string>>(); // city|team -> person keys of the counted answer
-    for (const r of [...list].sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""))) {
-      const ppl = peopleOf(r);
-      r.on = ppl.filter((p) => onPlatform(platform, p.tg)).length;
-      if (r.test) continue;
-      const keys = ppl.map(personKeys);
-      const label = noTeam(r) ? r.leadName : r.teamName;
-      const tk = noTeam(r) ? "" : `${r.hackathonId}|${r.teamName.trim().toLowerCase()}`;
-      const sameTeam = tk ? teams.get(tk) : undefined;
-      if (sameTeam && keys.some((ks) => ks.some((k) => sameTeam.has(k)))) {
-        r.repeatOf = r.teamName.trim();
-        continue;
-      }
-      const known = keys.map((ks) => ks.map((k) => seen.get(k)).find(Boolean) ?? null);
-      r.fresh = known.filter((x) => x === null).length;
-      r.freshOn = ppl.filter((p, i) => known[i] === null && onPlatform(platform, p.tg)).length;
-      if (r.fresh === 0) {
-        r.repeatOf = known[0] ?? "";
-        continue;
-      }
-      keys.forEach((ks) => ks.forEach((k) => !seen.has(k) && seen.set(k, label)));
-      if (tk && !teams.has(tk)) teams.set(tk, new Set(keys.flat()));
-    }
-    return list;
-  }, [q.data, platform]);
+  const rows: Row[] = useMemo(() => formRows(q.data?.entries ?? [], platform), [q.data, platform]);
 
   const shown = rows
     .filter((r) => city === "all" || r.hackathonId === city)

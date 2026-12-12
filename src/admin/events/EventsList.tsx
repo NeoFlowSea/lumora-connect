@@ -9,6 +9,8 @@ import { go } from "../../lib/router";
 import { t, tp } from "../../i18n";
 import { FilterChip } from "../AdminShell";
 import { statusTone, typeLabel } from "./shared";
+import { forms } from "../../api/forms";
+import { formPeopleByEvent } from "../FormEntries";
 
 type Filter = "all" | "drafts" | "open" | "upcoming" | "finished" | "cancelled";
 
@@ -39,6 +41,9 @@ export function EventsList() {
   const events = useApi(() => api.hackathons.list({ includeDrafts: true }), []);
   const counts = useApi(() => api.hackathons.teamCounts(), []);
   const peopleCounts = useApi(() => api.hackathons.peopleCounts(), []);
+  // people from the Google Form answers too (owner, 12 Dec 2026); the list works without them
+  const formData = useApi(() => forms.list().catch(() => null), []);
+  const formPeople = useMemo(() => formPeopleByEvent(formData.data), [formData.data]);
   const [filter, setFilter] = useState<Filter>("upcoming");
   const [toDelete, setToDelete] = useState<Hackathon | null>(null);
   const del = useAction(async (id: string) => {
@@ -127,10 +132,22 @@ export function EventsList() {
                               the same number the public page shows (owner, 11 Dec 2026) */}
                           {!teams && h.participants
                             ? `${h.participants} ${tp("app.hack.participantsN", h.participants)}`
-                            : `${h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}${
-                                teams ? `, ${peopleCounts.data?.[h.id] ?? 0} ${tp("app.hack.participantsN", peopleCounts.data?.[h.id] ?? 0)}` : ""
-                              }`}
+                            : h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}
                         </span>
+                        {(() => {
+                          const onSite = peopleCounts.data?.[h.id] ?? 0;
+                          const f = formPeople[h.id];
+                          if (!onSite && !f?.form) return null;
+                          // someone both in a platform team and in the form counts once in the total
+                          const total = onSite + (f?.form ?? 0) - (f?.both ?? 0);
+                          return (
+                            <span className="flex flex-wrap items-center gap-x-1">
+                              <b className="font-semibold text-ink">{t("admin.events.peopleTotal", { n: total })}</b>
+                              <span>· {t("admin.events.fromPlatform", { n: onSite })}</span>
+                              <span>· {t("admin.events.fromForm", { n: f?.form ?? 0 })}</span>
+                            </span>
+                          );
+                        })()}
                         <span className="flex items-center gap-1">
                           <Trophy size={12} /> {tp("admin.events.placesN", h.places.length)}
                           {h.results.length ? `, ${tp("admin.events.resultsN", h.results.length)}` : ""}
