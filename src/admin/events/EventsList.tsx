@@ -12,7 +12,8 @@ import { statusTone, typeLabel } from "./shared";
 
 type Filter = "all" | "drafts" | "open" | "upcoming" | "finished" | "cancelled";
 
-const FILTERS: Filter[] = ["all", "drafts", "open", "upcoming", "finished", "cancelled"];
+// "Soon" first and open by default, "All" next (owner, 12 Dec 2026)
+const FILTERS: Filter[] = ["upcoming", "all", "drafts", "open", "finished", "cancelled"];
 
 function matches(h: Hackathon, f: Filter, nowLocal: string): boolean {
   switch (f) {
@@ -37,7 +38,8 @@ export function EventsList() {
   const toast = useToast();
   const events = useApi(() => api.hackathons.list({ includeDrafts: true }), []);
   const counts = useApi(() => api.hackathons.teamCounts(), []);
-  const [filter, setFilter] = useState<Filter>("all");
+  const peopleCounts = useApi(() => api.hackathons.peopleCounts(), []);
+  const [filter, setFilter] = useState<Filter>("upcoming");
   const [toDelete, setToDelete] = useState<Hackathon | null>(null);
   const del = useAction(async (id: string) => {
     await api.hackathons.remove(id);
@@ -125,7 +127,9 @@ export function EventsList() {
                               the same number the public page shows (owner, 11 Dec 2026) */}
                           {!teams && h.participants
                             ? `${h.participants} ${tp("app.hack.participantsN", h.participants)}`
-                            : h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}
+                            : `${h.maxTeams ? t("admin.events.teamsOf", { n: teams, max: h.maxTeams }) : `${teams} ${tp("app.hack.teamsN", teams)}`}${
+                                teams ? `, ${peopleCounts.data?.[h.id] ?? 0} ${tp("app.hack.participantsN", peopleCounts.data?.[h.id] ?? 0)}` : ""
+                              }`}
                         </span>
                         <span className="flex items-center gap-1">
                           <Trophy size={12} /> {tp("admin.events.placesN", h.places.length)}

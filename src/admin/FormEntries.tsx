@@ -215,8 +215,8 @@ export function FormEntries() {
 }
 
 type Opt<T extends string> = { value: T; label: string };
-type Size = "all" | "one" | "full" | "range";
-type Range = { from: number; to: number };
+export type Size = "all" | "one" | "full" | "range";
+export type Range = { from: number; to: number };
 /** the most people an answer lists (the form allows a lead and up to 5 members) */
 const MAX_PEOPLE = 7;
 
@@ -529,7 +529,7 @@ function Entry({ r, open, onToggle }: { r: Row; open: boolean; onToggle: () => v
   );
 }
 
-function CopyIcon({ label, onClick }: { label: string; onClick: () => void }) {
+export function CopyIcon({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-mist transition-colors hover:bg-tint hover:text-ink">
       <Copy size={14} aria-hidden />
@@ -538,7 +538,7 @@ function CopyIcon({ label, onClick }: { label: string; onClick: () => void }) {
 }
 
 /* shown as "+998 (90) 807 09 17" so the operator code stands out; copying still gives "+998 90 807 09 17" */
-function PhoneText({ phone }: { phone: string }) {
+export function PhoneText({ phone }: { phone: string }) {
   const m = phone.match(/^\+998 (\d{2}) (.+)$/);
   return <span className="whitespace-nowrap text-[15px] font-semibold tabular-nums">{m ? `+998 (${m[1]}) ${m[2]}` : phone}</span>;
 }

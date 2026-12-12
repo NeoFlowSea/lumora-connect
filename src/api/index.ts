@@ -730,6 +730,12 @@ const hackathons = {
   async teamCounts(): Promise<Record<string, number>> {
     return { ...getDb().teamCounts };
   },
+  /** people in the teams of each event (admins see every team member) */
+  async peopleCounts(): Promise<Record<string, number>> {
+    const out: Record<string, number> = {};
+    for (const m of getDb().teamMembers) if (!m.declinedAt) out[m.hackathonId] = (out[m.hackathonId] ?? 0) + 1;
+    return out;
+  },
 
   /** assign results and award badges to the team leads */
   async setResults(hackathonId: string, results: Result[]): Promise<void> {

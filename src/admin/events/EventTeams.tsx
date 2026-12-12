@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, Check, Copy, Pencil, Search, Send, Trophy, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Pencil, Send, Trophy, Users } from "lucide-react";
 import { api, statusLabel } from "../../api";
 import { useAction, useApi } from "../../api/hooks";
 import type { Result } from "../../api/types";
-import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, inputCls, when } from "../../components/form";
+import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, when } from "../../components/form";
 import { Pill, btn, useToast } from "../../components/ui";
-import { t, tp, trackLabel } from "../../i18n";
+import { t, tp } from "../../i18n";
 import { go } from "../../lib/router";
 import { placeTitle } from "../../app/HackathonsTab";
-import { lumora } from "../../content/lumora";
 import { BotTools } from "./BotTools";
-import { TeamActions } from "./TeamActions";
+import { TeamList } from "./TeamList";
 import { statusTone } from "./shared";
 
 const smallBtn = `${btn.sm} min-h-11 border border-line hover:border-sky hover:bg-tint md:min-h-9`;
@@ -19,7 +18,6 @@ export function EventTeams({ id }: { id: string }) {
   const toast = useToast();
   const event = useApi(() => api.hackathons.get(id), [id]);
   const teams = useApi(() => api.hackathons.teams(id), [id]);
-  const [q, setQ] = useState("");
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [savedNote, setSavedNote] = useState(false);
   const initFor = useRef<string | null>(null);
@@ -41,11 +39,6 @@ export function EventTeams({ id }: { id: string }) {
     initFor.current = id;
     setPicks(Object.fromEntries(event.data.results.map((r) => [r.key, r.teamId])));
   }, [event.data, id]);
-
-  const list = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return (teams.data ?? []).filter((x) => !s || `${x.teamName} ${x.lead?.name ?? ""} ${x.members.join(" ")} ${x.track}`.toLowerCase().includes(s));
-  }, [teams.data, q]);
 
   if (event.loading && !event.data) return <Skeleton rows={3} className="h-40" />;
   const ev = event.data;
@@ -89,14 +82,6 @@ export function EventTeams({ id }: { id: string }) {
   async function onFinish() {
     if (await finish.run()) toast(t("admin.teams.finishedToast"));
   }
-
-  const extra = (label: string, v: string) =>
-    v ? (
-      <div className="min-w-0">
-        <span className="text-mist">{label}: </span>
-        <span className="break-words">{v}</span>
-      </div>
-    ) : null;
 
   return (
     <div className="grid gap-6">
@@ -169,89 +154,18 @@ export function EventTeams({ id }: { id: string }) {
             <h2 className="flex items-center gap-2 text-[17px]">
               <Users size={17} /> {t("admin.teams.registered")}
             </h2>
-            <span className="text-[13px] text-mist">{ev.maxTeams ? t("admin.events.teamsOf", { n: allTeams.length, max: ev.maxTeams }) : `${allTeams.length} ${tp("app.hack.teamsN", allTeams.length)}`}</span>
+            <span className="text-[13px] text-mist">
+              {ev.maxTeams ? t("admin.events.teamsOf", { n: allTeams.length, max: ev.maxTeams }) : `${allTeams.length} ${tp("app.hack.teamsN", allTeams.length)}`}
+              {" · "}
+              {(() => {
+                const n = allTeams.reduce((sum, x) => sum + x.people.length, 0);
+                return `${n} ${tp("app.hack.participantsN", n)}`;
+              })()}
+            </span>
           </div>
-          <label className="relative mt-4 block">
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("admin.teams.search")} aria-label={t("admin.teams.search")} className={`${inputCls} pl-9`} />
-          </label>
           <div className="mt-4">
             {teams.error && <ErrorNote>{teams.error}</ErrorNote>}
-            {teams.loading && !teams.data ? (
-              <Skeleton rows={3} className="h-28" />
-            ) : allTeams.length === 0 ? (
-              <Empty icon={<Users size={20} />} title={t("admin.teams.noneTitle")} text={t(ev.status === "registration_open" ? "admin.teams.noneOpen" : "admin.teams.noneClosed")} />
-            ) : list.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-mist">{t("admin.teams.noMatch")}</p>
-            ) : (
-              <ul className="grid gap-3">
-                {list.map((x) => (
-                  <li key={x.id} className="min-w-0 rounded-lg border border-line bg-paper/40 p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="break-words text-[15px] font-semibold">{x.teamName}</div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-mist">
-                          <span className="flex items-center gap-1">
-                            {t("admin.teams.lead")}: <span className="text-ink">{x.lead?.name ?? t("admin.teams.deleted")}</span>
-                            {x.lead?.verified && <BadgeCheck size={13} className="text-sky" aria-label={t("common.status.verified")} />}
-                          </span>
-                          {/* the lead may be staff now (no badges list) */}
-                          {(x.lead?.badges?.length ?? 0) > 0 && (
-                            <span className="flex items-center gap-1">
-                              <Trophy size={12} /> {tp("admin.teams.badgesN", x.lead?.badges?.length ?? 0)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {x.confirmedAt ? (
-                          <Pill tone="good">{t("admin.teams.stConfirmed")}</Pill>
-                        ) : x.confirmRequestedAt ? (
-                          <Pill tone="line">{t("admin.teams.stWaiting", { n: x.people.filter((m) => m.confirmedAt).length, min: ev.teamMin })}</Pill>
-                        ) : null}
-                        {x.people.length < ev.teamMin && <Pill tone="line">{t("admin.teams.stSmall", { n: x.people.length, min: ev.teamMin })}</Pill>}
-                        {x.mergeOk && <Pill tone="blue">{t("admin.teams.stMerge")}</Pill>}
-                        {x.track && <Pill tone="tint">{trackLabel(x.track)}</Pill>}
-                      </div>
-                    </div>
-                    <ul className="mt-3 grid gap-1 text-[13px]">
-                      {x.people.map((m) => (
-                        <li key={m.id} className="flex min-w-0 flex-wrap items-center gap-x-2">
-                          {m.confirmedAt ? <Check size={13} className="text-good" aria-label={t("admin.teams.stConfirmed")} /> : <span className="w-[13px]" aria-hidden />}
-                          <span className="break-words">{m.name || `@${m.username}`}</span>
-                          {m.name && m.username && <span className="text-mist">@{m.username}</span>}
-                          {m.isLead && <span className="text-[12px] text-sky">{t("admin.teams.lead")}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                    {x.confirmCode && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(`${lumora.links.bot}?start=t_${x.confirmCode}`);
-                            toast(t("app.team.copied"));
-                          } catch {
-                            /* clipboard blocked */
-                          }
-                        }}
-                        className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-sky hover:underline md:min-h-8"
-                      >
-                        <Copy size={13} /> {t("admin.teams.copyLink")}
-                      </button>
-                    )}
-                    <TeamActions team={x} />
-                    <div className="mt-3 grid gap-1 text-[13px]">
-                      {extra(t("app.hack.contact"), x.contact)}
-                      {extra("GitHub", x.github)}
-                      {extra(t("app.hack.portfolio"), x.portfolio)}
-                      {extra(t("app.hack.phone"), x.phone)}
-                      {extra(t("admin.teams.why"), x.motivation)}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {teams.loading && !teams.data ? <Skeleton rows={3} className="h-28" /> : <TeamList ev={ev} teams={allTeams} />}
           </div>
         </Card>
 
