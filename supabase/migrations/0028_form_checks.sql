@@ -1,4 +1,4 @@
--- 0025: answers of the Google Form checked by hand (owner, 11 Dec 2026: "check them yourself and
+-- 0028: answers of the Google Form checked by hand (owner, 11 Dec 2026: "check them yourself and
 -- give exact numbers"). One row per checked answer, kept apart from form_entries so a new sync of
 -- the sheet never removes it. members is the corrected member list when the free text could not
 -- be read right (null: the list read from the text is right). The sheet itself is not changed.

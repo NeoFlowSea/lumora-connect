@@ -17,10 +17,10 @@ export type FormEntry = {
   membersRaw: string;
   experience: string;
   motivation: string;
-  /** checked by hand (migration 0025); checkedMembers replaces the list read from the text when set */
+  /** checked by hand (migration 0028); checkedMembers replaces the list read from the text when set */
   checked?: boolean;
   checkedMembers?: { name: string; phone: string; tg: string }[] | null;
-  /** a test answer (the organizers' own, migration 0026): shown, but left out of numbers and exports */
+  /** a test answer (the organizers' own, migration 0029): shown, but left out of numbers and exports */
   test?: boolean;
 };
 /** a Telegram username on the platform: with an account, and/or in a team of the 13 December rounds */

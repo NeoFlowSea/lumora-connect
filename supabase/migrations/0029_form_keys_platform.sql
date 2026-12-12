@@ -1,4 +1,4 @@
--- 0026: Google Form answers, second check (owner, 12 Dec 2026).
+-- 0029: Google Form answers, second check (owner, 12 Dec 2026).
 -- 1. Someone in the team changed the sheet's first column to show only the date, so the
 --    timestamp can no longer tell answers apart. An answer is now known by what it says: city,
 --    lead's Telegram, team name and member list (md5), plus "#2", "#3" for exact copies. Times
