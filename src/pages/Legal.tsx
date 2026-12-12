@@ -11,7 +11,7 @@ registerArea("legal", legal);
    starts a new paragraph and lines starting with "- " form a list. */
 
 const SECTIONS = { privacy: 10, terms: 12 } as const;
-const UPDATED = new Date(2026, 10, 21);
+const UPDATED = new Date(2026, 11, 12);
 
 function Body({ text }: { text: string }) {
   return (

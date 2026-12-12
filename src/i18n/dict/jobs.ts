@@ -3,7 +3,7 @@
 export const jobs = {
   en: {
     sample: "Sample",
-    demoHint: "A sample record for this preview, not a real person or company",
+    demoHint: "A sample record, not a real person or company",
     more: "+{n} more",
     message: "Message",
     fullProfile: "View full profile",
@@ -363,7 +363,7 @@ export const jobs = {
 
   ru: {
     sample: "Пример",
-    demoHint: "Пример для этой версии, а не настоящий человек или компания",
+    demoHint: "Пример, а не настоящий человек или компания",
     more: "ещё {n}",
     message: "Написать",
     fullProfile: "Открыть профиль",
@@ -735,7 +735,7 @@ export const jobs = {
 
   uz: {
     sample: "Namuna",
-    demoHint: "Bu sinov versiyasi uchun namuna, haqiqiy odam yoki kompaniya emas",
+    demoHint: "Namuna, haqiqiy odam yoki kompaniya emas",
     more: "yana {n}",
     message: "Yozish",
     fullProfile: "Profilni ochish",

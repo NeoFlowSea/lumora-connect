@@ -39,7 +39,6 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
           <a href="#/privacy" className="inline-flex min-h-11 items-center hover:text-ink">
             {t("common.footer.privacy")}
           </a>
-          <span>{t("common.footer.preview")}</span>
         </footer>
       </div>
       {side && <SidePanel />}

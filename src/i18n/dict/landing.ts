@@ -33,7 +33,7 @@ export const landing = {
     "proof.more": "and {n} more",
 
     "jobs.title": "Open now",
-    "jobs.lead": "Internships, first jobs and work programs from companies in Uzbekistan. In this preview the postings are samples.",
+    "jobs.lead": "Internships, first jobs and work programs from companies in Uzbekistan.",
     "jobs.all": "See all {n} opportunities",
     "job.free": "Free to attend",
     "job.noPay": "Pay not stated",
@@ -192,7 +192,7 @@ export const landing = {
     "proof.more": "и ещё {n}",
 
     "jobs.title": "Открыто сейчас",
-    "jobs.lead": "Стажировки, первая работа и программы от компаний Узбекистана. В этой тестовой версии вакансии — примеры.",
+    "jobs.lead": "Стажировки, первая работа и программы от компаний Узбекистана.",
     "jobs.all": "Все возможности: {n}",
     "job.free": "Вход свободный",
     "job.noPay": "Оплата не указана",
@@ -355,7 +355,7 @@ export const landing = {
     "proof.more": "va yana {n} ta",
 
     "jobs.title": "Hozir ochiq",
-    "jobs.lead": "O'zbekiston kompaniyalaridan amaliyot, birinchi ish va dasturlar. Bu sinov versiyasida e'lonlar namuna sifatida berilgan.",
+    "jobs.lead": "O'zbekiston kompaniyalaridan amaliyot, birinchi ish va dasturlar.",
     "jobs.all": "Barcha imkoniyatlar: {n}",
     "job.free": "Kirish bepul",
     "job.noPay": "Maosh ko'rsatilmagan",

@@ -5,7 +5,7 @@ export const legal = {
   en: {
     updated: "Last updated {date}",
     preview:
-      "This is an early version of Lumora Connect. You sign in with Telegram or Google, and your profile, applications and messages are stored on the Lumora Connect server (Supabase, data centre in Frankfurt, Germany). Your email, contacts and CV are never shown publicly.",
+      "Lumora Connect is Lumora's working platform. You sign in with Telegram or Google, and your profile, team registrations, applications and messages are stored on the Lumora Connect server (Supabase, data centre in Frankfurt, Germany). Your email, contacts and CV are never shown publicly.",
     "see.privacy": "See also:",
     "see.terms": "See also:",
 
@@ -17,16 +17,16 @@ export const legal = {
       "Lumora Connect is run by Lumora, the team that organises one-day IT case competitions for students across Uzbekistan. Lumora is responsible for the personal data processed in the service.\n\nYou can reach us through the official Lumora channels linked at the bottom of every page: Telegram, Instagram and LinkedIn.",
     "privacy.2.h": "What we collect",
     "privacy.2.b":
-      "We only ask for what the service needs:\n\n- Account: your name, email and password. The password is stored as a salted hash, never as plain text.\n- Student profile: track, city or region, education, skills, languages, projects, experience, links such as GitHub or a portfolio, and a CV if you upload one.\n- Company profile: company name, city, industry, size, description, website and the contact details of the person who manages the account.\n- Activity: swipes, matches, messages, applications and their status, team registrations for events and verification requests.\n- Settings: your interface language and whether you are signed in.\n\nWe do not collect payment details: the service has no payments.",
+      "We only ask for what the service needs:\n\n- Account: your name and the details of the way you sign in: with Google, your email and profile photo; with Telegram, your Telegram ID and @username. We do not ask for a password and do not store one.\n- Student profile: track, city or region, education, skills, languages, projects, experience, links such as GitHub or a portfolio, and a CV if you upload one.\n- Company profile: company name, city, industry, size, description, website and the contact details of the person who manages the account.\n- Activity: swipes, matches, messages, applications and their status, team registrations for events, confirmation of your place, your QR pass and check-in on the event day, project links for the jury, survey answers and verification requests.\n- Telegram bot: messages you send to @Lumora_connect_bot, your Telegram language, whether you are subscribed to the Lumora channel, and invitations made with your personal link.\n- Settings: your interface language and whether you are signed in.\n\nWe do not collect payment details: the service has no payments.",
     "privacy.3.h": "Why we use it",
     "privacy.3.b":
-      "- To create and run your account.\n- To show your profile to approved companies and to show companies' postings to you.\n- To match people who both swiped right, deliver messages and process applications.\n- To check proofs and give the verified mark.\n- To register teams for Lumora events and publish results.\n- To keep the service safe: review companies, remove spam and abuse, and look into complaints.\n- To count totals, such as the number of open postings, without identifying anyone.\n\nWe do not sell personal data and we do not use it for advertising.",
+      "- To create and run your account.\n- To show your profile to approved companies and to show companies' postings to you.\n- To match people who both swiped right, deliver messages and process applications.\n- To check proofs and give the verified mark.\n- To register teams for Lumora events and publish results.\n- To send you messages about events through the Lumora bot: confirmations, QR passes and news.\n- To keep the service safe: review companies, remove spam and abuse, and look into complaints.\n- To count totals, such as the number of open postings, without identifying anyone.\n\nWe do not sell personal data and we do not use it for advertising.",
     "privacy.4.h": "Who can see what",
     "privacy.4.b":
       "- Approved companies and Lumora admins can see your student profile.\n- Anyone, even without an account, can see public postings and company pages.\n- A company sees your application only for its own posting, with your answers and your CV if you chose to attach it.\n- Messages are visible to the two sides of a match. Admins open them only to deal with a complaint.\n- Results of Lumora events, such as team names and places, are public.\n\nWe share data with providers who host the service for us only as far as they need it for that work, and with state bodies only when the law requires it.",
     "privacy.5.h": "Where data is stored",
     "privacy.5.b":
-      "In this early version, data is stored with Supabase in a data centre in Frankfurt, Germany. Personal data of citizens of Uzbekistan will be stored and processed in line with the Law of the Republic of Uzbekistan \"On personal data\", including its rules on where such data is kept.",
+      "Data is stored with Supabase in a data centre in Frankfurt, Germany. Personal data of citizens of Uzbekistan will be stored and processed in line with the Law of the Republic of Uzbekistan \"On personal data\", including its rules on where such data is kept.",
     "privacy.6.h": "How long we keep it",
     "privacy.6.b":
       "We keep your data while your account exists. When you delete your account, we delete your profile, swipes and messages within 30 days, unless the law requires us to keep something longer. Public event results and team names stay in the history of Lumora rounds.",
@@ -38,7 +38,7 @@ export const legal = {
       "You can:\n\n- see and correct your data in your profile at any time;\n- ask us for a copy of the data we hold about you;\n- withdraw your consent and delete your account;\n- ask us to stop a particular use of your data;\n- complain to us, and to the state body responsible for personal data if our answer does not satisfy you.\n\nTo make a request, write to us through the official Lumora channels. We answer within the time the law sets.",
     "privacy.9.h": "Security",
     "privacy.9.b":
-      "Passwords are hashed, admin tools are open only to Lumora staff, and every admin action is recorded in an audit log. No system is perfectly secure, so use a password you do not use anywhere else, and tell us at once if you think someone else got into your account.",
+      "We do not store passwords: you sign in through Telegram or Google. Admin tools are open only to Lumora staff, and every admin action is recorded in an audit log. No system is perfectly secure, so protect your Telegram and Google accounts, for example with two-step verification, and tell us at once if you think someone else got into your account.",
     "privacy.10.h": "Changes to this policy",
     "privacy.10.b":
       "If we change this policy, we will update the date at the top and tell signed-in users in the app before the change takes effect. If you keep using the service after that, the new version applies.",
@@ -49,12 +49,12 @@ export const legal = {
     "terms.1.h": "What Lumora Connect is",
     "terms.1.b":
       "Lumora Connect is the talent network of Lumora IT case competitions. Students and young specialists build profiles; companies find them and post internships, jobs, work programs and events; Lumora runs and announces its hackathons here.\n\nThe service is free for students and for companies. There are no paid plans and no hidden fees.",
-    "terms.2.h": "The preview",
+    "terms.2.h": "Signing in and the Lumora bot",
     "terms.2.b":
-      "This version is a preview for testing. Profiles, companies, postings and upcoming events marked as a demo profile or a sample are fictional examples. No real hiring happens through the preview, and your data may be reset whenever the preview is updated.",
+      "You sign in with Telegram, through the Lumora bot @Lumora_connect_bot, or with Google. One Telegram account is one Lumora Connect account.\n\nThe bot sends you messages about Lumora events: confirmations, your QR pass and news. A QR pass is personal: the bot gives it to a team member who confirms their place while subscribed to the Lumora channel. Do not pass it on to anyone else.",
     "terms.3.h": "Your account",
     "terms.3.b":
-      "- Give true information about yourself or your company.\n- One person, one account. Do not create accounts for other people without their permission.\n- Keep your password to yourself. You are responsible for what happens in your account.\n- If you are under 18, sign up with the knowledge of a parent or guardian.",
+      "- Give true information about yourself or your company.\n- One person, one account. Do not create accounts for other people without their permission.\n- Keep access to your Telegram and Google accounts to yourself. You are responsible for what happens in your account.\n- If you are under 18, sign up with the knowledge of a parent or guardian.",
     "terms.4.h": "Verification",
     "terms.4.b":
       "After sign-up your account has no verified mark. To get it, complete your profile and add one proof: a Lumora result, a university email, GitHub or a review by a Lumora admin. Lumora may refuse a proof, or remove the mark if a proof turns out to be false.",
@@ -87,7 +87,7 @@ export const legal = {
   ru: {
     updated: "Последнее обновление: {date}",
     preview:
-      "Это ранняя версия Lumora Connect. Вы входите через Telegram или Google, а профиль, отклики и сообщения хранятся на сервере Lumora Connect (Supabase, дата-центр во Франкфурте, Германия). Почта, контакты и резюме никогда не показываются публично.",
+      "Lumora Connect — действующая платформа Lumora. Вы входите через Telegram или Google, а профиль, регистрации команд, отклики и сообщения хранятся на сервере Lumora Connect (Supabase, дата-центр во Франкфурте, Германия). Почта, контакты и резюме никогда не показываются публично.",
     "see.privacy": "См. также:",
     "see.terms": "См. также:",
 
@@ -99,16 +99,16 @@ export const legal = {
       "Lumora Connect работает под управлением Lumora — команды, которая проводит однодневные IT-кейс-чемпионаты для студентов по всему Узбекистану. Lumora отвечает за персональные данные, которые обрабатываются в сервисе.\n\nСвязаться с нами можно через официальные каналы Lumora, ссылки на которые есть внизу каждой страницы: Telegram, Instagram и LinkedIn.",
     "privacy.2.h": "Что мы собираем",
     "privacy.2.b":
-      "Мы просим только то, что нужно для работы сервиса:\n\n- Аккаунт: имя, почта и пароль. Пароль хранится в виде хеша с солью, а не открытым текстом.\n- Профиль студента: направление, город или регион, образование, навыки, языки, проекты, опыт, ссылки на GitHub или портфолио и резюме, если вы его загрузите.\n- Профиль компании: название, город, отрасль, размер, описание, сайт и контакты человека, который ведёт аккаунт.\n- Активность: свайпы, мэтчи, сообщения, отклики и их статус, регистрации команд на события и запросы на проверку.\n- Настройки: язык интерфейса и то, вошли ли вы в аккаунт.\n\nПлатёжные данные мы не собираем: в сервисе нет оплаты.",
+      "Мы просим только то, что нужно для работы сервиса:\n\n- Аккаунт: имя и данные того способа, которым вы входите: при входе через Google — почта и фото профиля, через Telegram — ваш Telegram ID и @username. Пароль мы не запрашиваем и не храним.\n- Профиль студента: направление, город или регион, образование, навыки, языки, проекты, опыт, ссылки на GitHub или портфолио и резюме, если вы его загрузите.\n- Профиль компании: название, город, отрасль, размер, описание, сайт и контакты человека, который ведёт аккаунт.\n- Активность: свайпы, мэтчи, сообщения, отклики и их статус, регистрации команд на события, подтверждение участия, QR-пропуск и отметка о приходе в день события, ссылки на проект для жюри, ответы на опросы и запросы на проверку.\n- Бот в Telegram: сообщения, которые вы пишете @Lumora_connect_bot, язык Telegram, подписаны ли вы на канал Lumora и приглашения по вашей личной ссылке.\n- Настройки: язык интерфейса и то, вошли ли вы в аккаунт.\n\nПлатёжные данные мы не собираем: в сервисе нет оплаты.",
     "privacy.3.h": "Зачем мы их используем",
     "privacy.3.b":
-      "- Чтобы создать аккаунт и поддерживать его работу.\n- Чтобы показывать ваш профиль одобренным компаниям, а вам — вакансии компаний.\n- Чтобы соединять тех, кто свайпнул друг друга вправо, доставлять сообщения и обрабатывать отклики.\n- Чтобы проверять подтверждения и ставить отметку о проверке.\n- Чтобы регистрировать команды на события Lumora и публиковать результаты.\n- Чтобы сервис был безопасным: проверять компании, удалять спам и злоупотребления, разбирать жалобы.\n- Чтобы считать общие показатели, например число открытых вакансий, никого не идентифицируя.\n\nМы не продаём персональные данные и не используем их для рекламы.",
+      "- Чтобы создать аккаунт и поддерживать его работу.\n- Чтобы показывать ваш профиль одобренным компаниям, а вам — вакансии компаний.\n- Чтобы соединять тех, кто свайпнул друг друга вправо, доставлять сообщения и обрабатывать отклики.\n- Чтобы проверять подтверждения и ставить отметку о проверке.\n- Чтобы регистрировать команды на события Lumora и публиковать результаты.\n- Чтобы присылать через бота Lumora сообщения о событиях: подтверждения, QR-пропуска и новости.\n- Чтобы сервис был безопасным: проверять компании, удалять спам и злоупотребления, разбирать жалобы.\n- Чтобы считать общие показатели, например число открытых вакансий, никого не идентифицируя.\n\nМы не продаём персональные данные и не используем их для рекламы.",
     "privacy.4.h": "Кто что видит",
     "privacy.4.b":
       "- Профиль студента видят одобренные компании и администраторы Lumora.\n- Публичные вакансии и страницы компаний может открыть любой, даже без аккаунта.\n- Компания видит ваш отклик только на свою вакансию, вместе с ответами и резюме, если вы решили его приложить.\n- Сообщения видят две стороны мэтча. Администраторы открывают их, только чтобы разобрать жалобу.\n- Результаты событий Lumora, например названия команд и места, публичны.\n\nМы передаём данные компаниям, которые размещают сервис для нас, только в объёме, нужном для этой работы, и государственным органам, только когда этого требует закон.",
     "privacy.5.h": "Где хранятся данные",
     "privacy.5.b":
-      "В этой ранней версии данные хранятся у Supabase, в дата-центре во Франкфурте (Германия). Персональные данные граждан Узбекистана будут храниться и обрабатываться в соответствии с Законом Республики Узбекистан «О персональных данных», включая его требования к месту хранения таких данных.",
+      "Данные хранятся у Supabase, в дата-центре во Франкфурте (Германия). Персональные данные граждан Узбекистана будут храниться и обрабатываться в соответствии с Законом Республики Узбекистан «О персональных данных», включая его требования к месту хранения таких данных.",
     "privacy.6.h": "Как долго мы храним данные",
     "privacy.6.b":
       "Мы храним данные, пока существует ваш аккаунт. Когда вы удаляете аккаунт, мы удаляем профиль, свайпы и сообщения в течение 30 дней, если закон не требует хранить что-то дольше. Публичные результаты событий и названия команд остаются в истории раундов Lumora.",
@@ -120,7 +120,7 @@ export const legal = {
       "Вы можете:\n\n- в любой момент смотреть и исправлять свои данные в профиле;\n- запросить копию данных, которые у нас есть о вас;\n- отозвать согласие и удалить аккаунт;\n- попросить прекратить определённое использование ваших данных;\n- пожаловаться нам, а если ответ вас не устроит, — в государственный орган, отвечающий за персональные данные.\n\nЧтобы отправить запрос, напишите нам через официальные каналы Lumora. Мы отвечаем в сроки, установленные законом.",
     "privacy.9.h": "Безопасность",
     "privacy.9.b":
-      "Пароли хранятся в виде хеша, инструменты администратора доступны только сотрудникам Lumora, а каждое действие администратора записывается в журнал. Абсолютно защищённых систем не бывает, поэтому используйте пароль, который больше нигде не применяете, и сразу сообщите нам, если думаете, что в ваш аккаунт вошёл кто-то другой.",
+      "Мы не храним пароли: вы входите через Telegram или Google. Инструменты администратора доступны только сотрудникам Lumora, а каждое действие администратора записывается в журнал. Абсолютно защищённых систем не бывает, поэтому защитите свои аккаунты Telegram и Google, например двухэтапной проверкой, и сразу сообщите нам, если думаете, что в ваш аккаунт вошёл кто-то другой.",
     "privacy.10.h": "Изменения политики",
     "privacy.10.b":
       "Если мы изменим политику, мы обновим дату вверху страницы и заранее сообщим об этом в приложении всем, кто вошёл в аккаунт. Если вы продолжите пользоваться сервисом после этого, действует новая версия.",
@@ -131,12 +131,12 @@ export const legal = {
     "terms.1.h": "Что такое Lumora Connect",
     "terms.1.b":
       "Lumora Connect — сеть талантов IT-кейс-чемпионатов Lumora. Студенты и молодые специалисты создают профили; компании находят их и публикуют стажировки, вакансии, программы и события; Lumora проводит и анонсирует здесь свои хакатоны.\n\nСервис бесплатен для студентов и для компаний. Платных тарифов и скрытых платежей нет.",
-    "terms.2.h": "Тестовая версия",
+    "terms.2.h": "Вход и бот Lumora",
     "terms.2.b":
-      "Эта версия предназначена для тестирования. Профили, компании, вакансии и будущие события с пометкой «Демо-профиль» или «Пример» — вымышленные. Через тестовую версию никого не нанимают, а ваши данные могут быть сброшены при любом обновлении.",
+      "Вы входите через Telegram — с помощью бота Lumora @Lumora_connect_bot — или через Google. Один аккаунт Telegram — один аккаунт Lumora Connect.\n\nБот присылает сообщения о событиях Lumora: подтверждения, ваш QR-пропуск и новости. QR-пропуск именной: бот выдаёт его участнику команды, который подтвердил своё место и подписан на канал Lumora. Не передавайте его другим людям.",
     "terms.3.h": "Ваш аккаунт",
     "terms.3.b":
-      "- Указывайте правдивые сведения о себе или своей компании.\n- Один человек — один аккаунт. Не создавайте аккаунты за других людей без их разрешения.\n- Никому не сообщайте пароль. Вы отвечаете за то, что происходит в вашем аккаунте.\n- Если вам нет 18 лет, регистрируйтесь с ведома родителя или опекуна.",
+      "- Указывайте правдивые сведения о себе или своей компании.\n- Один человек — один аккаунт. Не создавайте аккаунты за других людей без их разрешения.\n- Никому не давайте доступ к своим аккаунтам Telegram и Google. Вы отвечаете за то, что происходит в вашем аккаунте.\n- Если вам нет 18 лет, регистрируйтесь с ведома родителя или опекуна.",
     "terms.4.h": "Проверка профиля",
     "terms.4.b":
       "После регистрации у аккаунта нет отметки о проверке. Чтобы её получить, заполните профиль и добавьте одно подтверждение: результат Lumora, университетскую почту, GitHub или проверку администратором Lumora. Lumora может отклонить подтверждение или снять отметку, если подтверждение окажется ложным.",
@@ -169,7 +169,7 @@ export const legal = {
   uz: {
     updated: "Oxirgi yangilanish: {date}",
     preview:
-      "Bu Lumora Connect'ning dastlabki versiyasi. Siz Telegram yoki Google orqali kirasiz, profilingiz, arizalaringiz va xabarlaringiz esa Lumora Connect serverida saqlanadi (Supabase, Germaniyaning Frankfurt shahridagi data-markaz). Pochta, kontaktlar va rezyume hech qachon ochiq ko'rsatilmaydi.",
+      "Lumora Connect — Lumora'ning amaldagi platformasi. Siz Telegram yoki Google orqali kirasiz, profilingiz, jamoa ro'yxatlari, arizalaringiz va xabarlaringiz esa Lumora Connect serverida saqlanadi (Supabase, Germaniyaning Frankfurt shahridagi data-markaz). Pochta, kontaktlar va rezyume hech qachon ochiq ko'rsatilmaydi.",
     "see.privacy": "Shuningdek:",
     "see.terms": "Shuningdek:",
 
@@ -181,16 +181,16 @@ export const legal = {
       "Lumora Connect'ni Lumora boshqaradi. Lumora butun O'zbekiston bo'ylab talabalar uchun bir kunlik IT keys musobaqalarini o'tkazadigan jamoa. Xizmatda qayta ishlanadigan shaxsiy ma'lumotlar uchun Lumora javobgar.\n\nBiz bilan har bir sahifaning pastidagi rasmiy Lumora kanallari orqali bog'lanishingiz mumkin: Telegram, Instagram va LinkedIn.",
     "privacy.2.h": "Nimalarni to'playmiz",
     "privacy.2.b":
-      "Faqat xizmat ishlashi uchun kerakli narsalarni so'raymiz:\n\n- Akkaunt: ism, pochta va parol. Parol ochiq matn ko'rinishida emas, tuzlangan xesh sifatida saqlanadi.\n- Talaba profili: yo'nalish, shahar yoki hudud, ta'lim, ko'nikmalar, tillar, loyihalar, tajriba, GitHub yoki portfolio havolalari va yuklasangiz, rezyume.\n- Kompaniya profili: nomi, shahri, sohasi, hajmi, tavsifi, sayti va akkauntni yurituvchi xodimning aloqa ma'lumotlari.\n- Faollik: svayplar, mosliklar, xabarlar, arizalar va ularning holati, tadbirlarga jamoa ro'yxatlari va tasdiqlash so'rovlari.\n- Sozlamalar: interfeys tili va akkauntga kirgan-kirmaganingiz.\n\nTo'lov ma'lumotlarini to'plamaymiz: xizmatda to'lovlar yo'q.",
+      "Faqat xizmat ishlashi uchun kerakli narsalarni so'raymiz:\n\n- Akkaunt: ism va qaysi usulda kirishingizga oid ma'lumotlar: Google orqali kirsangiz — pochta va profil rasmi, Telegram orqali — Telegram ID va @username. Parol so'ramaymiz va saqlamaymiz.\n- Talaba profili: yo'nalish, shahar yoki hudud, ta'lim, ko'nikmalar, tillar, loyihalar, tajriba, GitHub yoki portfolio havolalari va yuklasangiz, rezyume.\n- Kompaniya profili: nomi, shahri, sohasi, hajmi, tavsifi, sayti va akkauntni yurituvchi xodimning aloqa ma'lumotlari.\n- Faollik: svayplar, mosliklar, xabarlar, arizalar va ularning holati, tadbirlarga jamoa ro'yxatlari, ishtirokni tasdiqlash, QR-ruxsatnoma va tadbir kuni kelganlik belgisi, hakamlar uchun loyiha havolalari, so'rovnoma javoblari va tasdiqlash so'rovlari.\n- Telegram boti: @Lumora_connect_bot'ga yozgan xabarlaringiz, Telegram tilingiz, Lumora kanaliga obuna bo'lgan-bo'lmaganingiz va shaxsiy havolangiz orqali yuborilgan takliflar.\n- Sozlamalar: interfeys tili va akkauntga kirgan-kirmaganingiz.\n\nTo'lov ma'lumotlarini to'plamaymiz: xizmatda to'lovlar yo'q.",
     "privacy.3.h": "Nima uchun foydalanamiz",
     "privacy.3.b":
-      "- Akkauntingizni yaratish va uning ishlashini ta'minlash uchun.\n- Profilingizni tasdiqlangan kompaniyalarga, sizga esa kompaniyalar e'lonlarini ko'rsatish uchun.\n- Bir-birini o'ngga svayp qilganlarni bog'lash, xabarlarni yetkazish va arizalarni ko'rib chiqish uchun.\n- Dalillarni tekshirish va tasdiq belgisini berish uchun.\n- Lumora tadbirlariga jamoalarni ro'yxatdan o'tkazish va natijalarni e'lon qilish uchun.\n- Xizmat xavfsiz bo'lishi uchun: kompaniyalarni tekshirish, spam va suiiste'mollarni olib tashlash, shikoyatlarni ko'rib chiqish.\n- Hech kimni aniqlamasdan umumiy ko'rsatkichlarni, masalan ochiq e'lonlar sonini hisoblash uchun.\n\nShaxsiy ma'lumotlarni sotmaymiz va reklama uchun ishlatmaymiz.",
+      "- Akkauntingizni yaratish va uning ishlashini ta'minlash uchun.\n- Profilingizni tasdiqlangan kompaniyalarga, sizga esa kompaniyalar e'lonlarini ko'rsatish uchun.\n- Bir-birini o'ngga svayp qilganlarni bog'lash, xabarlarni yetkazish va arizalarni ko'rib chiqish uchun.\n- Dalillarni tekshirish va tasdiq belgisini berish uchun.\n- Lumora tadbirlariga jamoalarni ro'yxatdan o'tkazish va natijalarni e'lon qilish uchun.\n- Lumora boti orqali tadbirlar haqida xabarlar yuborish uchun: tasdiqlashlar, QR-ruxsatnomalar va yangiliklar.\n- Xizmat xavfsiz bo'lishi uchun: kompaniyalarni tekshirish, spam va suiiste'mollarni olib tashlash, shikoyatlarni ko'rib chiqish.\n- Hech kimni aniqlamasdan umumiy ko'rsatkichlarni, masalan ochiq e'lonlar sonini hisoblash uchun.\n\nShaxsiy ma'lumotlarni sotmaymiz va reklama uchun ishlatmaymiz.",
     "privacy.4.h": "Kim nimani ko'radi",
     "privacy.4.b":
       "- Talaba profilini tasdiqlangan kompaniyalar va Lumora administratorlari ko'radi.\n- Ochiq e'lonlar va kompaniya sahifalarini istalgan kishi, akkauntsiz ham ko'ra oladi.\n- Kompaniya arizangizni faqat o'z e'loni uchun, javoblaringiz va ilova qilgan bo'lsangiz, rezyumengiz bilan birga ko'radi.\n- Xabarlarni moslikning ikki tomoni ko'radi. Administratorlar ularni faqat shikoyatni ko'rib chiqish uchun ochadi.\n- Lumora tadbirlari natijalari, masalan jamoa nomlari va o'rinlar, ochiq.\n\nMa'lumotlarni xizmatni biz uchun joylashtiradigan provayderlarga faqat shu ish uchun kerakli hajmda, davlat organlariga esa faqat qonun talab qilganda beramiz.",
     "privacy.5.h": "Ma'lumotlar qayerda saqlanadi",
     "privacy.5.b":
-      "Bu dastlabki versiyada ma'lumotlar Supabase'da, Germaniyaning Frankfurt shahridagi data-markazda saqlanadi. O'zbekiston fuqarolarining shaxsiy ma'lumotlari O'zbekiston Respublikasining \"Shaxsga doir ma'lumotlar to'g'risida\"gi Qonuniga, jumladan bunday ma'lumotlarni saqlash joyiga oid talablariga muvofiq saqlanadi va qayta ishlanadi.",
+      "Ma'lumotlar Supabase'da, Germaniyaning Frankfurt shahridagi data-markazda saqlanadi. O'zbekiston fuqarolarining shaxsiy ma'lumotlari O'zbekiston Respublikasining \"Shaxsga doir ma'lumotlar to'g'risida\"gi Qonuniga, jumladan bunday ma'lumotlarni saqlash joyiga oid talablariga muvofiq saqlanadi va qayta ishlanadi.",
     "privacy.6.h": "Qancha vaqt saqlaymiz",
     "privacy.6.b":
       "Akkauntingiz mavjud ekan, ma'lumotlaringizni saqlaymiz. Akkauntni o'chirsangiz, qonun biror narsani uzoqroq saqlashni talab qilmasa, profil, svayplar va xabarlarni 30 kun ichida o'chiramiz. Tadbirlarning ochiq natijalari va jamoa nomlari Lumora bosqichlari tarixida qoladi.",
@@ -202,7 +202,7 @@ export const legal = {
       "Siz:\n\n- istalgan vaqtda profilingizda ma'lumotlaringizni ko'rishingiz va tuzatishingiz;\n- siz haqingizdagi ma'lumotlar nusxasini so'rashingiz;\n- roziligingizni qaytarib olib, akkauntni o'chirishingiz;\n- ma'lumotlaringizdan muayyan tarzda foydalanishni to'xtatishni so'rashingiz;\n- bizga, javobimiz sizni qoniqtirmasa, shaxsga doir ma'lumotlar bo'yicha vakolatli davlat organiga shikoyat qilishingiz mumkin.\n\nSo'rov yuborish uchun rasmiy Lumora kanallari orqali yozing. Qonunda belgilangan muddatda javob beramiz.",
     "privacy.9.h": "Xavfsizlik",
     "privacy.9.b":
-      "Parollar xesh ko'rinishida saqlanadi, administrator vositalari faqat Lumora xodimlari uchun ochiq va administratorning har bir harakati jurnalga yoziladi. Mutlaqo himoyalangan tizim bo'lmaydi, shuning uchun boshqa joyda ishlatmaydigan parol tanlang va akkauntingizga begona kirgan deb o'ylasangiz, darhol bizga xabar bering.",
+      "Biz parollarni saqlamaymiz: siz Telegram yoki Google orqali kirasiz. Administrator vositalari faqat Lumora xodimlari uchun ochiq va administratorning har bir harakati jurnalga yoziladi. Mutlaqo himoyalangan tizim bo'lmaydi, shuning uchun Telegram va Google akkauntlaringizni, masalan, ikki bosqichli tasdiqlash bilan himoyalang va akkauntingizga begona kirgan deb o'ylasangiz, darhol bizga xabar bering.",
     "privacy.10.h": "Siyosatdagi o'zgarishlar",
     "privacy.10.b":
       "Siyosatni o'zgartirsak, sahifa yuqorisidagi sanani yangilaymiz va o'zgarish kuchga kirishidan oldin akkauntga kirgan foydalanuvchilarga ilovada xabar beramiz. Shundan keyin ham xizmatdan foydalanishda davom etsangiz, yangi versiya amal qiladi.",
@@ -213,12 +213,12 @@ export const legal = {
     "terms.1.h": "Lumora Connect nima",
     "terms.1.b":
       "Lumora Connect Lumora IT keys musobaqalarining iqtidorlar tarmog'i. Talabalar va yosh mutaxassislar profil yaratadi; kompaniyalar ularni topadi va amaliyot, vakansiya, dastur va tadbirlarni e'lon qiladi; Lumora bu yerda o'z xakatonlarini o'tkazadi va e'lon qiladi.\n\nXizmat talabalar uchun ham, kompaniyalar uchun ham bepul. Pullik tariflar va yashirin to'lovlar yo'q.",
-    "terms.2.h": "Sinov versiyasi",
+    "terms.2.h": "Kirish va Lumora boti",
     "terms.2.b":
-      "Bu versiya sinov uchun mo'ljallangan. \"Demo profil\" yoki \"Namuna\" belgisi qo'yilgan profillar, kompaniyalar, e'lonlar va kelgusi tadbirlar to'qima misollar. Sinov versiyasi orqali hech kim ishga olinmaydi va ma'lumotlaringiz har qanday yangilanishda tozalanishi mumkin.",
+      "Siz Telegram orqali — Lumora boti @Lumora_connect_bot yordamida — yoki Google orqali kirasiz. Bitta Telegram akkaunti — bitta Lumora Connect akkaunti.\n\nBot Lumora tadbirlari haqida xabarlar yuboradi: tasdiqlashlar, QR-ruxsatnomangiz va yangiliklar. QR-ruxsatnoma shaxsiy: bot uni o'z o'rnini tasdiqlagan va Lumora kanaliga obuna bo'lgan jamoa a'zosiga beradi. Uni boshqa odamlarga bermang.",
     "terms.3.h": "Akkauntingiz",
     "terms.3.b":
-      "- O'zingiz yoki kompaniyangiz haqida to'g'ri ma'lumot bering.\n- Bir kishi, bitta akkaunt. Boshqalar uchun ularning ruxsatisiz akkaunt ochmang.\n- Parolingizni hech kimga aytmang. Akkauntingizda sodir bo'ladigan narsalar uchun siz javobgarsiz.\n- 18 yoshga to'lmagan bo'lsangiz, ota-onangiz yoki vasiyingizning xabari bilan ro'yxatdan o'ting.",
+      "- O'zingiz yoki kompaniyangiz haqida to'g'ri ma'lumot bering.\n- Bir kishi, bitta akkaunt. Boshqalar uchun ularning ruxsatisiz akkaunt ochmang.\n- Telegram va Google akkauntlaringizga hech kimga kirish imkonini bermang. Akkauntingizda sodir bo'ladigan narsalar uchun siz javobgarsiz.\n- 18 yoshga to'lmagan bo'lsangiz, ota-onangiz yoki vasiyingizning xabari bilan ro'yxatdan o'ting.",
     "terms.4.h": "Tasdiqlash",
     "terms.4.b":
       "Ro'yxatdan o'tgandan keyin akkauntda tasdiq belgisi bo'lmaydi. Uni olish uchun profilni to'ldiring va bitta dalil qo'shing: Lumora natijasi, universitet pochtasi, GitHub yoki Lumora administratori tekshiruvi. Dalil yolg'on chiqsa, Lumora uni rad etishi yoki belgini olib tashlashi mumkin.",

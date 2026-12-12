@@ -85,7 +85,6 @@ export function Footer() {
               <Stable k="common.footer.terms" />
             </a>
           </div>
-          <span><Stable k="common.footer.preview" /></span>
         </div>
       </div>
     </footer>
