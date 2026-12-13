@@ -212,6 +212,8 @@ function TeamRow({ x, ev, open, onToggle }: { x: TeamWithLead; ev: Hackathon; op
             ) : null}
             {n < ev.teamMin && <Pill tone="line">{t("admin.teams.stSmall", { n, min: ev.teamMin })}</Pill>}
             {x.mergeOk && <Pill tone="blue">{t("admin.teams.stMerge")}</Pill>}
+            {(x as { fromForm?: boolean }).fromForm && <Pill tone="line">{t("admin.teams.fromForm")}</Pill>}
+            {(x as { selected?: boolean }).selected && <Pill tone="good">{t("admin.teams.selected")}</Pill>}
             {x.track && <Pill tone="tint">{trackLabel(x.track)}</Pill>}
           </span>
         </span>

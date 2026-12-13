@@ -16,7 +16,9 @@ export type DeskMember = {
   arrivedAt: string | null;
   pooledAt: string | null;
 };
-export type DeskTeam = { id: string; name: string; track: string; confirmedAt: string | null; mergeOk: boolean; madeAtDesk: boolean; members: DeskMember[] };
+export type DeskTeam = { id: string; name: string; track: string; confirmedAt: string | null; mergeOk: boolean; madeAtDesk: boolean; no?: number | null; fromForm?: boolean; members: DeskMember[] };
+/** a selected team sent to the desk from the form answers page (migration 0030) */
+export type DeskImportTeam = { name: string; people: { name: string; tg: string; phone: string; lead: boolean }[] };
 export type PoolPerson = { id: string; name: string; username: string | null; arrivedAt: string | null; teamId: string; teamName: string; note?: string };
 export type DeskEvent = { id: string; title: string; city?: string; start: string; status: string };
 export type SurveySummary = { people: number; q1: { avg: number | null; n: number }; q2: { avg: number | null; n: number }; q3: Record<string, number> };
@@ -107,6 +109,8 @@ export const staff = {
   move: (ids: string[], tid: string) => call<void>("desk_move", { ids, tid }, true),
   /** what a person in the merge group is good at, written by the desk (migration 0018) */
   note: (id: string, note: string) => call<void>("desk_note", { mid: id, note }),
+  /** the desk shows only these teams, in this order (admins; migration 0030) */
+  deskImport: (hid: string, list: DeskImportTeam[]) => call<{ teams: number; used: number; made: number; moved: number }>("adm_desk_import", { hid, list }, true),
 
   broadcast: (hid: string, audience: "all" | "confirmed" | "leads" | "arrived", text: string) => call<number>("ev_broadcast", { hid, audience, msg: text }),
   survey: (hid: string) => call<number>("ev_survey", { hid }, true),

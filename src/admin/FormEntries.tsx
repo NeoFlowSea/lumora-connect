@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ClipboardList, Copy, Download, ExternalLink, RefreshCw, Search } from "lucide-react";
+import { staff } from "../api/staff";
 import { forms, formatPhone, leadIndex, normTg, parseMembers, type FormEntry, type Member, type PlatformUser } from "../api/forms";
 import { exportRegion } from "./formExport";
 import { useApi } from "../api/hooks";
@@ -224,6 +225,8 @@ export function FormEntries() {
         <Skeleton rows={3} className="h-20" />
       ) : (
         <>
+          <DeskList rows={rows} />
+
           <Totals rows={rows} onExport={(id, kind) => exportRegion(kind, id, CITIES, rows.filter((r) => !r.test && r.repeatOf === null && (id === "all" || r.hackathonId === id)).map((r) => ({ city: cityOf(r), team: noTeam(r) ? "" : r.teamName.trim(), submittedAt: r.submittedAt, people: peopleOf(r).map((p) => ({ ...p, platform: onPlatform(platform, p.tg) })) })))} />
 
           {/* every filter in one frame: city and search on top, then team, people and order, the count below */}
@@ -655,5 +658,87 @@ function PlatformMark({ u }: { u: PlatformUser | null }) {
     <span className="mt-0.5 block text-[12px] font-medium text-good">
       {u.team ? t("admin.forms.inTeam", { team: u.team, city: cityLabel(CITIES.find((c) => c.id === u.hid)?.city ?? "") }) : t("admin.forms.hasAccount")}
     </span>
+  );
+}
+
+/* the list of selected teams goes to the check-in desk (owner, 13 Dec 2026): paste the team names in
+   the published order, check that each one is found among the counted answers of that city, then send
+   them; the desk then shows only these teams. Sending again replaces the list. */
+function DeskList({ rows }: { rows: Row[] }) {
+  const toast = useToast();
+  const [city, setCity] = useState(CITIES[0].id);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const names = text.split(/\r?\n/).map((l) => l.replace(/^\s*\d+[.)]?\s+/, "").trim()).filter(Boolean);
+  const key = (s: string) => s.trim().toLowerCase();
+  const counted = rows.filter((r) => r.hackathonId === city && !r.test && r.repeatOf === null && !noTeam(r));
+  const found = names.map((n) => ({ n, r: counted.find((r) => key(r.teamName) === key(n)) ?? null }));
+  const missing = found.filter((x) => !x.r);
+  const people = found.reduce((s, x) => s + (x.r ? peopleOf(x.r).length : 0), 0);
+
+  async function send() {
+    if (!window.confirm(t("admin.forms.desk.confirm", { n: found.length, city: cityLabel(CITIES.find((c) => c.id === city)?.city ?? "") }))) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const list = found.map((x) => ({ name: x.r ? x.r.teamName.trim() : x.n, people: x.r ? peopleOf(x.r).map((p) => ({ name: p.name, tg: p.tg, phone: p.phone, lead: p.lead })) : [] }));
+      const r = await staff.deskImport(city, list);
+      const msg = t("admin.forms.desk.done", { n: r.teams, made: r.made, used: r.used });
+      setDone(msg);
+      toast(msg);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className="text-[17px]">{t("admin.forms.desk.title")}</h2>
+      <p className="mt-1 max-w-[70ch] text-[13px] text-mist">{t("admin.forms.desk.lead")}</p>
+      <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid gap-3">
+          <Segment label={t("admin.forms.city")} value={city} onChange={(v) => { setCity(v); setDone(null); }} options={CITIES.map((c) => ({ value: c.id, label: cityLabel(c.city) }))} />
+          <label className="grid gap-1.5">
+            <span className="text-[12px] font-medium text-mist">{t("admin.forms.desk.names")}</span>
+            <textarea
+              value={text}
+              onChange={(e) => { setText(e.target.value); setDone(null); }}
+              rows={8}
+              placeholder={"TechStars\n1coin\nSmartFem AI"}
+              className="w-full rounded-lg border border-line bg-surface p-3 text-[14px] outline-none focus:border-sky"
+            />
+          </label>
+        </div>
+        <div className="grid content-start gap-2 text-[14px]">
+          {names.length === 0 ? (
+            <p className="text-mist">{t("admin.forms.desk.empty")}</p>
+          ) : (
+            <>
+              <p className="font-semibold">{t("admin.forms.desk.found", { n: found.length - missing.length, all: found.length, people })}</p>
+              {missing.length > 0 && (
+                <p className="text-bad-ink">{t("admin.forms.desk.missing", { list: missing.map((x) => x.n).join(", ") })}</p>
+              )}
+              <ol className="max-h-64 overflow-auto rounded-lg border border-line text-[13px]">
+                {found.map((x, i) => (
+                  <li key={i} className="flex justify-between gap-3 border-b border-line/60 px-3 py-1.5 last:border-0">
+                    <span>{String(i + 1).padStart(2, "0")} {x.r ? x.r.teamName.trim() : x.n}</span>
+                    <span className={x.r ? "text-mist" : "text-bad-ink"}>{x.r ? tp("admin.forms.peopleN", peopleOf(x.r).length, { n: peopleOf(x.r).length }) : t("admin.forms.desk.notFound")}</span>
+                  </li>
+                ))}
+              </ol>
+              <button type="button" className={`${btn.primary} mt-1 w-fit`} onClick={send} disabled={busy || missing.length > 0}>
+                {busy && <Spinner />} {t("admin.forms.desk.send", { n: found.length })}
+              </button>
+              {done && <p className="text-good">{done}</p>}
+              {error && <ErrorNote>{error}</ErrorNote>}
+            </>
+          )}
+        </div>
+      </div>
+    </Card>
   );
 }

@@ -733,7 +733,9 @@ const hackathons = {
   /** people in the teams of each event (admins see every team member) */
   async peopleCounts(): Promise<Record<string, number>> {
     const out: Record<string, number> = {};
-    for (const m of getDb().teamMembers) if (!m.declinedAt) out[m.hackathonId] = (out[m.hackathonId] ?? 0) + 1;
+    // teams created from the form for the desk (migration 0030) are counted with the form, not here
+    const fromForm = new Set(getDb().teams.filter((x) => (x as { fromForm?: boolean }).fromForm).map((x) => x.id));
+    for (const m of getDb().teamMembers) if (!m.declinedAt && !fromForm.has(m.teamId)) out[m.hackathonId] = (out[m.hackathonId] ?? 0) + 1;
     return out;
   },
 
@@ -743,7 +745,7 @@ const hackathons = {
     const size = new Map<string, number>();
     for (const m of d.teamMembers) if (!m.declinedAt) size.set(m.teamId, (size.get(m.teamId) ?? 0) + 1);
     const out: Record<string, { name: string; size: number }[]> = {};
-    for (const x of d.teams) (out[x.hackathonId] ??= []).push({ name: x.teamName, size: size.get(x.id) ?? 0 });
+    for (const x of d.teams) if (!(x as { fromForm?: boolean }).fromForm) (out[x.hackathonId] ??= []).push({ name: x.teamName, size: size.get(x.id) ?? 0 });
     return out;
   },
 

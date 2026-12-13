@@ -1,25 +1,20 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Check, QrCode, Search, TriangleAlert, Users } from "lucide-react";
-import { api, type PassInfo } from "../api";
+import { Check, Search, Users } from "lucide-react";
 import { staff, type DeskTeam, type PoolPerson } from "../api/staff";
 import { useAction, useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Input, Select, Skeleton, Spinner, inputCls } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
-import { cityLabel, fmtDate, t } from "../i18n";
-import { go, useRoute } from "../lib/router";
+import { cityLabel, t } from "../i18n";
 
 /* #/admin/checkin: the registration desk on the day of a hackathon (admins and volunteers).
-   - A QR pass from the bot opens this page with ?c=<code>; the desk checks it and marks the entry.
+   - No QR passes on 13 Dec 2026: when an event has a list of selected teams (migration 0030), only they show.
    - Teams of the event: tick who came, search by team, name or @username.
    - People from incomplete teams go to the merge group; from there the desk makes new teams or
      adds people to another team.
    Database side: supabase/migrations/0008 (desk_* functions). */
 
-const time = (iso: string) => fmtDate(new Date(iso), { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
-const PASS = /^[A-Z2-9]{8}$/;
 
 export function Checkin() {
-  const { query } = useRoute();
   const events = useApi(() => staff.events(), []);
   const [hid, setHid] = useState("");
   useEffect(() => {
@@ -32,7 +27,6 @@ export function Checkin() {
         <h1 className="text-[clamp(22px,3vw,30px)]">{t("admin.desk.title")}</h1>
         <p className="mt-1 max-w-[66ch] text-[14px] text-mist">{t("admin.desk.lead")}</p>
       </div>
-      <PassCheck initial={query.c ?? ""} />
       {events.loading && !events.data ? (
         <Skeleton rows={2} className="h-24" />
       ) : !events.data?.length ? (
@@ -47,7 +41,6 @@ export function Checkin() {
           {hid && <Desk key={hid} hid={hid} />}
         </>
       )}
-      <PassList />
     </div>
   );
 }
@@ -113,99 +106,6 @@ function StrengthNote({ p, busy, run }: { p: PoolPerson; busy: boolean; run: (f:
   );
 }
 
-/* ---------- QR pass ---------- */
-
-function PassCheck({ initial }: { initial: string }) {
-  const toast = useToast();
-  const [code, setCode] = useState(initial);
-  const [pass, setPass] = useState<PassInfo | null>(null);
-  const lookup = useAction(async (c: string) => {
-    const p = await api.admin.passLookup(c);
-    setPass(p);
-    return p;
-  });
-  const checkin = useAction(async (c: string) => {
-    const p = await api.admin.passCheckin(c);
-    setPass(p);
-    return p;
-  });
-  useEffect(() => {
-    if (initial) void lookup.run(initial);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initial]);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const c = code.trim().toUpperCase();
-    if (!c) return;
-    setPass(null);
-    go(`#/admin/checkin?c=${encodeURIComponent(c)}`);
-  }
-
-  return (
-    <div className="grid max-w-[560px] gap-3">
-      <form onSubmit={submit} className="flex gap-2">
-        <label className="relative min-w-0 flex-1">
-          <QrCode size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
-          <input
-            id="desk-pass"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={t("admin.pass.codePh")}
-            aria-label={t("admin.pass.code")}
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            className={`${inputCls} pl-9 font-semibold uppercase tracking-wider`}
-          />
-        </label>
-        <button type="submit" className={btn.ghost}>
-          {t("admin.pass.find")}
-        </button>
-      </form>
-      {lookup.pending && !pass && <Skeleton rows={1} className="h-28" />}
-      <ErrorNote>{lookup.error}</ErrorNote>
-      {pass && (
-        <Card className={pass.checkedInAt ? "border-bad/50" : "border-good/50"}>
-          <div className={`flex items-center gap-2 text-[15px] font-semibold ${pass.checkedInAt ? "text-bad" : "text-good"}`}>
-            {pass.checkedInAt ? <TriangleAlert size={18} /> : <Check size={18} />}
-            {pass.checkedInAt ? t("admin.pass.already", { time: time(pass.checkedInAt) }) : t("admin.pass.valid")}
-          </div>
-          <div className="mt-3 text-[22px] font-semibold leading-tight">{pass.name || (pass.username ? `@${pass.username}` : "—")}</div>
-          {pass.username && pass.name && <div className="text-[14px] text-mist">@{pass.username}</div>}
-          <dl className="mt-4 grid gap-1.5 text-[14px]">
-            <div className="flex gap-2">
-              <dt className="text-mist">{t("admin.pass.event")}:</dt>
-              <dd>{pass.event ?? t("admin.pass.nextEvent")}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-mist">{t("admin.pass.team")}:</dt>
-              <dd>{pass.team ?? t("admin.pass.noTeam")}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-mist">{t("admin.pass.code")}:</dt>
-              <dd className="font-semibold tracking-wider">{pass.code}</dd>
-            </div>
-          </dl>
-          {!pass.checkedInAt && (
-            <button
-              type="button"
-              disabled={checkin.pending}
-              onClick={async () => {
-                if (await checkin.run(pass.code)) toast(t("admin.pass.done"));
-              }}
-              className={`${btn.primary} mt-5 w-full disabled:opacity-60`}
-            >
-              {checkin.pending && <Spinner />} {t("admin.pass.checkin")}
-            </button>
-          )}
-          <ErrorNote>{checkin.error}</ErrorNote>
-        </Card>
-      )}
-    </div>
-  );
-}
-
 /* ---------- teams and the merge group ---------- */
 
 function Desk({ hid }: { hid: string }) {
@@ -244,11 +144,6 @@ function Desk({ hid }: { hid: string }) {
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" />
           <input id="desk-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("admin.desk.searchPh")} aria-label={t("admin.desk.searchPh")} className={`${inputCls} pl-9`} />
         </label>
-        {PASS.test(q.trim().toUpperCase()) && (
-          <button type="button" onClick={() => go(`#/admin/checkin?c=${q.trim().toUpperCase()}`)} className="mt-2 min-h-11 text-[14px] font-semibold text-sky hover:underline">
-            {t("admin.desk.checkCode", { code: q.trim().toUpperCase() })}
-          </button>
-        )}
         <ErrorNote>{act.error}</ErrorNote>
         <div className="mt-4">
           {teams.loading && !teams.data ? (
@@ -277,7 +172,10 @@ function TeamCard({ team, busy, run }: { team: DeskTeam; busy: boolean; run: (f:
     <li className="min-w-0 rounded-lg border border-line bg-paper/40 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="break-words text-[16px] font-semibold">{team.name}</div>
+          <div className="break-words text-[16px] font-semibold">
+            {team.no ? <span className="mr-2 tabular-nums text-sky">{String(team.no).padStart(2, "0")}</span> : null}
+            {team.name}
+          </div>
           <div className="mt-0.5 text-[13px] text-mist">{t("admin.desk.teamCame", { n: came.length, all: team.members.length })}</div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -421,46 +319,6 @@ function Pool({
           </form>
         </div>
       )}
-    </Card>
-  );
-}
-
-/* ---------- passes issued ---------- */
-
-function PassList() {
-  const list = useApi(() => api.admin.passes(), []);
-  const passes = list.data ?? [];
-  const inside = passes.filter((p) => p.checkedInAt).length;
-  return (
-    <Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[17px]">
-          <QrCode size={17} /> {t("admin.pass.issued")}
-        </h2>
-        <span className="text-[13px] text-mist">{t("admin.pass.counts", { n: passes.length, inside })}</span>
-      </div>
-      <div className="mt-4">
-        {list.loading && !list.data ? (
-          <Skeleton rows={3} className="h-12" />
-        ) : passes.length === 0 ? (
-          <Empty icon={<QrCode size={20} />} title={t("admin.pass.noneTitle")} text={t("admin.pass.noneText")} />
-        ) : (
-          <ul className="grid gap-2">
-            {passes.map((p) => (
-              <li key={p.code} className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-[14px]">
-                <button type="button" onClick={() => go(`#/admin/checkin?c=${p.code}`)} className="min-h-11 min-w-0 text-left md:min-h-0">
-                  <span className="break-words font-semibold">{p.name || `@${p.username}`}</span>
-                  {p.username && p.name && <span className="text-mist"> @{p.username}</span>}
-                  <span className="block text-[12px] text-mist">
-                    {p.code} · {p.event ?? t("admin.pass.nextEvent")} · {time(p.issuedAt)}
-                  </span>
-                </button>
-                {p.checkedInAt ? <Pill tone="good">{t("admin.pass.inside")}</Pill> : <Pill tone="line">{t("admin.pass.notYet")}</Pill>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </Card>
   );
 }
