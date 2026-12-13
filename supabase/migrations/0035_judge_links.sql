@@ -12,19 +12,19 @@
 -- adm_judge_links, adm_judge_link_create, adm_judge_link_revoke; five links for Tashkent.
 
 create or replace function public.is_admin() returns boolean
-language sql stable security definer set search_path = public as $
+language sql stable security definer set search_path = public as $$
   select exists (select 1 from profiles where id = auth.uid() and kind = 'admin' and coalesce(level, '') not in ('volunteer', 'judge', 'revoked'))
-$;
+$$;
 
 create or replace function public.is_staff() returns boolean
-language sql stable security definer set search_path = public as $
+language sql stable security definer set search_path = public as $$
   select exists (select 1 from profiles where id = auth.uid() and kind = 'admin' and coalesce(level, '') not in ('judge', 'revoked'))
-$;
+$$;
 
 create or replace function public.is_judge() returns boolean
-language sql stable security definer set search_path = public as $
+language sql stable security definer set search_path = public as $$
   select exists (select 1 from profiles where id = auth.uid() and kind = 'admin' and coalesce(level, '') not in ('volunteer', 'revoked'))
-$;
+$$;
 
 create table if not exists public.judge_links (
   id text primary key default new_id('jl'),
