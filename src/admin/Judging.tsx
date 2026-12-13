@@ -35,6 +35,40 @@ function criterionHint(key: string): string | null {
   return s === k ? null : s;
 }
 
+/** the teams of the event's published list (Projects → team order) that have not sent a project,
+    by name as in teamOrder (aliases after "|"), plus sent names that are not on the list */
+export function NotSent({ hid, sent }: { hid: string; sent: string[] }) {
+  const order = useApi(() => projectsApi.teamOrder(hid), [hid]);
+  const list = order.data ?? [];
+  if (!list.length) return null;
+  const sentNorm = new Set(sent.map(normName).filter(Boolean));
+  const aliases = (entry: string) => entry.split("|").map(normName).filter(Boolean);
+  const missing = list.map((entry, i) => ({ n: i + 1, name: entry.split("|")[0].trim(), hit: aliases(entry).some((a) => sentNorm.has(a)) })).filter((x) => !x.hit);
+  const known = new Set(list.flatMap(aliases));
+  const extra = [...new Set(sent.filter((s) => normName(s) && !known.has(normName(s))))];
+  return (
+    <details open className="rounded-xl border border-line bg-surface p-4">
+      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold text-ink">
+        {t("admin.notSent.title")} <span className="font-normal text-mist">· {t("admin.notSent.count", { n: missing.length, total: list.length })}</span>
+      </summary>
+      {missing.length ? (
+        <ol className="mt-2 grid gap-1 text-[14px] text-ink sm:grid-cols-2">
+          {missing.map((x) => (
+            <li key={x.n}>
+              <span className="inline-block w-7 tabular-nums text-mist">{x.n}.</span>
+              {x.name}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="mt-2 text-[14px] text-mist">{t("admin.notSent.none")}</p>
+      )}
+      {extra.length > 0 && <p className="mt-3 text-[13px] text-mist">{t("admin.notSent.extra", { names: extra.join(", ") })}</p>}
+      <p className="mt-2 text-[13px] text-mist">{t("admin.notSent.hint")}</p>
+    </details>
+  );
+}
+
 /** a search box over team names */
 export function TeamSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -216,6 +250,7 @@ function Board({ hid }: { hid: string }) {
         <p className="text-[14px] text-mist">{b.onlyProjects ? t("admin.judge.onlyProjects") : b.onlyArrived ? t("admin.judge.onlyArrived") : t("admin.judge.allTeams")}</p>
         <Pill tone={done === b.teams.length && done > 0 ? "good" : "tint"}>{t("admin.judge.progress", { n: done, total: b.teams.length })}</Pill>
       </div>
+      {b.onlyProjects && <NotSent hid={hid} sent={b.teams.filter((x) => x.projects?.length || x.sentAt).map((x) => x.name)} />}
       {b.teams.length > 0 && <TeamSearch value={q} onChange={setQ} />}
       {!b.teams.length ? (
         <Empty icon={<Users size={20} />} title={t("admin.judge.noTeams")} text={t("admin.judge.noTeamsText")} />

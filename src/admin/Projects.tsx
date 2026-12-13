@@ -4,7 +4,7 @@ import { judging, normName, pickEvent, sendOrder, type SendInfo } from "../api/j
 import { projects, type AdminProject } from "../api/projects";
 import { useAction, useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, Textarea } from "../components/form";
-import { SendLine, TeamSearch } from "./Judging";
+import { NotSent, SendLine, TeamSearch } from "./Judging";
 import { Pill, btn, useToast } from "../components/ui";
 import { cityLabel, fmtDate, t, useLang } from "../i18n";
 
@@ -125,6 +125,7 @@ function EventProjects({ hid, canSwitch }: { hid: string; canSwitch: boolean }) 
       </Card>
 
       <TeamOrder hid={hid} canEdit={canSwitch} onSaved={list.reload} />
+      {list.data && <NotSent key={String(list.data.length)} hid={hid} sent={list.data.map((p) => p.teamName)} />}
 
       {list.loading && !list.data ? (
         <Skeleton rows={3} className="h-28" />
