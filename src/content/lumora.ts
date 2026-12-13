@@ -80,12 +80,15 @@ export const lumora = {
     postcode: { en: "Talent should not depend on a postcode.", ru: "Талант не должен зависеть от адреса.", uz: "Iqtidor yashash manziliga bog'liq bo'lmasligi kerak." } as L,
   },
 
-  /** what the jury asks at every Lumora round (set by the team on 26 Nov 2026) */
+  /** the criteria the jury scores at every Lumora round, 1-10 each (the owner, 13 Dec 2026; before
+      that four questions: problem, technology, edge, who pays). Same keys as the judges' score form
+      (ev_criteria, supabase/migrations/0034); q is the criterion's name. */
   judging: [
-    { key: "problem", q: { en: "What problem do you solve?", ru: "Какую проблему вы решаете?", uz: "Qaysi muammoni hal qilyapsiz?" } as L },
-    { key: "tech", q: { en: "What technology do you use?", ru: "Какие технологии вы используете?", uz: "Qanday texnologiyalardan foydalanasiz?" } as L },
-    { key: "edge", q: { en: "Why are you better than others?", ru: "Чем вы лучше других?", uz: "Nimasi bilan boshqalardan yaxshiroqsiz?" } as L },
-    { key: "money", q: { en: "Who will pay for it?", ru: "Кто будет за это платить?", uz: "Buning uchun kim pul to'laydi?" } as L },
+    { key: "idea", q: { en: "Idea and novelty", ru: "Идея и новизна", uz: "G'oya va yangilik" } as L },
+    { key: "execution", q: { en: "Technical execution", ru: "Техническая реализация", uz: "Texnik bajarilish" } as L },
+    { key: "design", q: { en: "Design and ease of use", ru: "Дизайн и удобство", uz: "Dizayn va qulaylik" } as L },
+    { key: "impact", q: { en: "Impact and business potential", ru: "Польза и бизнес-потенциал", uz: "Foyda va biznes salohiyati" } as L },
+    { key: "pitch", q: { en: "Presentation and defence", ru: "Презентация и защита", uz: "Taqdimot va himoya" } as L },
   ],
 
   /** core team: the founder Khurshid Fayzullayev (added by the owner, 10 Dec 2026), the four from

@@ -17,7 +17,8 @@ import { cityLabel, fmtDate, getLang, t, useLang } from "../i18n";
 const REFRESH_MS = 20000;
 
 /** the name of a criterion: the usual hackathon criteria (admin.judge.crit.*, migration 0034),
-    the four questions of earlier rounds (lumora.judging), or the key itself */
+    the same list on the site (lumora.judging), or the key itself; admin.judge.crit.* also names the
+    four questions of rounds before 13 Dec 2026 (problem, tech, edge, money) for old scores */
 export function criterionLabel(key: string): string {
   const k = `admin.judge.crit.${key}`;
   const s = t(k);

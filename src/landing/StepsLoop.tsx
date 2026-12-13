@@ -224,8 +224,8 @@ function Scene({ stage, still }: { stage: Stage; still: boolean }) {
     );
   }
 
-  // pitch: the jury's four questions, each scored, then the podium
-  const scores = [0.9, 0.75, 0.85, 0.7];
+  // pitch: the jury's five criteria, each scored, then the podium
+  const scores = [0.9, 0.75, 0.8, 0.85, 0.7];
   return (
     <div className="grid gap-3 rounded-lg bg-surface p-5">
       {lumora.judging.map((j, i) => (

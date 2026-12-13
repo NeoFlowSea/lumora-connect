@@ -10,7 +10,7 @@ import { Prizes } from "./Prizes";
 
 const GALLERY = ["school21-group", "school21-pitch", "tashkent-stage", "andijan-room"];
 
-/* The next round people can register for, the four questions the jury asks,
+/* The next round people can register for, the five criteria the jury scores,
    and the real history of past rounds underneath. */
 export function NextHackathon({ allRounds = false }: { allRounds?: boolean }) {
   useLang();
