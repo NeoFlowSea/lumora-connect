@@ -67,7 +67,7 @@ export function AdminApp({ path }: { path: string[] }) {
       page = <FormEntries />;
       break;
     case "projects":
-      page = <Projects />;
+      page = <Projects canSwitch={level !== "judge"} />;
       break;
     case "results":
       page = <Results id={second} />;

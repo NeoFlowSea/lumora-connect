@@ -64,12 +64,15 @@ export function useApi<T>(fn: () => Promise<T>, deps: unknown[] = []): Query<T> 
 export function useAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // the latest fn, so a form sends what is typed now, not what it held on first render
+  const latest = useRef(fn);
+  latest.current = fn;
   const run = useCallback(
     async (...args: A): Promise<R | undefined> => {
       setPending(true);
       setError(null);
       try {
-        return await fn(...args);
+        return await latest.current(...args);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
         return undefined;

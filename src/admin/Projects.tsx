@@ -9,13 +9,13 @@ import { cityLabel, fmtDate, t, useLang } from "../i18n";
 
 /* #/admin/projects: projects sent by team leads through the link #/submit/<event id>.
    Admins and judges see every project of the event: team name as the lead typed it, description,
-   project link, presentation (file or link), who sent it, and whether a team with that name is at
-   the check-in desk. The link to share with team leads is at the top.
-   Database side: supabase/migrations/0031 (adm_projects). */
+   project link, presentation (file or link) and who sent it. The link to share with team leads is
+   at the top, with the switch that opens or closes sending for the event (admins; judges see it).
+   Database side: supabase/migrations/0031, 0032 (adm_projects, adm_projects_open, ev_set_flag). */
 
 const REFRESH_MS = 20000;
 
-export function Projects() {
+export function Projects({ canSwitch }: { canSwitch: boolean }) {
   useLang();
   const events = useApi(() => judging.events(), []);
   const [hid, setHid] = useState("");
@@ -56,7 +56,7 @@ export function Projects() {
               />
             </div>
           )}
-          {hid && <EventProjects key={hid} hid={hid} />}
+          {hid && <EventProjects key={hid} hid={hid} canSwitch={canSwitch} />}
         </>
       )}
     </div>
@@ -67,8 +67,13 @@ function submitLink(hid: string) {
   return `${window.location.origin}${window.location.pathname}#/submit/${hid}`;
 }
 
-function EventProjects({ hid }: { hid: string }) {
+function EventProjects({ hid, canSwitch }: { hid: string; canSwitch: boolean }) {
   const list = useApi(() => projects.forAdmin(hid), [hid]);
+  const isOpen = useApi(() => projects.isOpen(hid), [hid]);
+  const toggle = useAction(async () => {
+    await projects.setOpen(hid, !isOpen.data);
+    isOpen.reload();
+  });
   const toast = useToast();
   const link = submitLink(hid);
   const { reload } = list;
@@ -102,6 +107,18 @@ function EventProjects({ hid }: { hid: string }) {
           </button>
         </div>
         <p className="mt-2 text-[12px] text-mist">{t("admin.projects.linkHint")}</p>
+        {isOpen.data !== undefined && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <Pill tone={isOpen.data ? "good" : "line"}>{isOpen.data ? t("admin.projects.open") : t("admin.projects.closed")}</Pill>
+            {canSwitch && (
+              <button type="button" onClick={() => toggle.run()} disabled={toggle.pending} className={isOpen.data ? btn.ghost : btn.primary}>
+                {toggle.pending && <Spinner />} {isOpen.data ? t("admin.projects.closeBtn") : t("admin.projects.openBtn")}
+              </button>
+            )}
+            {!isOpen.data && <p className="w-full text-[12px] text-mist">{t("admin.projects.closedHint")}</p>}
+            <ErrorNote>{toggle.error}</ErrorNote>
+          </div>
+        )}
       </Card>
 
       {list.loading && !list.data ? (
@@ -137,7 +154,6 @@ function ProjectCard({ p }: { p: AdminProject }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="text-[18px] text-ink">{p.teamName}</h2>
         <div className="flex flex-wrap gap-1.5">
-          {p.arrived ? <Pill tone="good">{t("admin.projects.arrived")}</Pill> : p.atDesk ? <Pill tone="blue">{t("admin.projects.atDesk")}</Pill> : <Pill tone="line">{t("admin.projects.notAtDesk")}</Pill>}
           {p.sameName > 1 && <Pill tone="tint">{t("admin.projects.sameName", { n: p.sameName })}</Pill>}
         </div>
       </div>
@@ -146,15 +162,17 @@ function ProjectCard({ p }: { p: AdminProject }) {
         <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
           <FolderGit2 size={15} className="shrink-0" aria-hidden /> {p.projectUrl} <ExternalLink size={13} className="shrink-0" aria-hidden />
         </a>
-        {p.slidesPath ? (
+        {p.slidesPath && (
           <button type="button" onClick={() => open.run()} disabled={open.pending} className={`${linkCls} text-left`}>
             {open.pending ? <Spinner /> : <Presentation size={15} className="shrink-0" aria-hidden />} {p.slidesName || t("admin.projects.slides")}
           </button>
-        ) : p.slidesUrl ? (
+        )}
+        {p.slidesUrl && (
           <a href={p.slidesUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
             <Presentation size={15} className="shrink-0" aria-hidden /> {p.slidesUrl} <ExternalLink size={13} className="shrink-0" aria-hidden />
           </a>
-        ) : (
+        )}
+        {!p.slidesPath && !p.slidesUrl && (
           <span className="inline-flex min-h-9 items-center gap-1.5 text-mist">
             <Presentation size={15} aria-hidden /> {t("admin.projects.noSlides")}
           </span>

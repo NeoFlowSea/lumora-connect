@@ -90,7 +90,7 @@ function Board({ hid }: { hid: string }) {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[14px] text-mist">{b.onlyArrived ? t("admin.judge.onlyArrived") : t("admin.judge.allTeams")}</p>
+        <p className="text-[14px] text-mist">{b.onlyProjects ? t("admin.judge.onlyProjects") : b.onlyArrived ? t("admin.judge.onlyArrived") : t("admin.judge.allTeams")}</p>
         <Pill tone={done === b.teams.length && done > 0 ? "good" : "tint"}>{t("admin.judge.progress", { n: done, total: b.teams.length })}</Pill>
       </div>
       {!b.teams.length ? (
@@ -166,15 +166,17 @@ function SentProject({ p }: { p: TeamProject }) {
         <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className={chip}>
           <FolderGit2 size={14} aria-hidden /> {t("admin.judge.project")} <ExternalLink size={13} aria-hidden />
         </a>
-        {p.slidesPath ? (
+        {p.slidesPath && (
           <button type="button" onClick={() => open.run()} disabled={open.pending} className={chip}>
             {open.pending ? <Spinner /> : <Presentation size={14} aria-hidden />} {t("admin.judge.slides")}
           </button>
-        ) : p.slidesUrl ? (
+        )}
+        {p.slidesUrl && (
           <a href={p.slidesUrl} target="_blank" rel="noopener noreferrer" className={chip}>
-            <Presentation size={14} aria-hidden /> {t("admin.judge.slides")} <ExternalLink size={13} aria-hidden />
+            <Presentation size={14} aria-hidden /> {p.slidesPath ? t("admin.judge.slidesLink") : t("admin.judge.slides")} <ExternalLink size={13} aria-hidden />
           </a>
-        ) : (
+        )}
+        {!p.slidesPath && !p.slidesUrl && (
           <span className="inline-flex min-h-11 items-center text-[13px] text-mist md:min-h-9">{t("admin.judge.noSlides")}</span>
         )}
       </div>

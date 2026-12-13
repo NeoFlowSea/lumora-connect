@@ -24,8 +24,6 @@ export type AdminProject = Project & {
   by: string;
   tg: string | null;
   email: string | null;
-  atDesk: boolean;
-  arrived: boolean;
   sameName: number;
 };
 export type ProjectInput = { teamName: string; description: string; projectUrl: string; slidesUrl: string; slidesPath: string; slidesName: string };
@@ -91,4 +89,7 @@ export const projects = {
   },
 
   forAdmin: (hid: string) => call<AdminProject[]>("adm_projects", { hid }),
+  /** is sending open for the event (an admin switch, migration 0032) */
+  isOpen: (hid: string) => call<boolean>("adm_projects_open", { hid }),
+  setOpen: (hid: string, val: boolean) => call<void>("ev_set_flag", { hid, flag: "projectsOpen", val }),
 };

@@ -43,7 +43,7 @@ export function teamLinks(team: Pick<TeamCard, "links" | "projects">): ProjectLi
   return out;
 }
 export type MyScore = { vals: Record<string, number>; total: number; comment: string };
-export type JudgeBoard = { title: string; city: string; criteria: Criterion[]; onlyArrived: boolean; teams: (TeamCard & { mine: MyScore | null })[] };
+export type JudgeBoard = { title: string; city: string; criteria: Criterion[]; onlyArrived: boolean; onlyProjects?: boolean; teams: (TeamCard & { mine: MyScore | null })[] };
 export type Scoreboard = {
   criteria: Criterion[];
   judges: { id: string; name: string }[];

@@ -4,16 +4,15 @@ import { projects, SLIDES_MAX_MB, type Project, type ProjectEvent } from "../api
 import { useAction, useApi, useSession } from "../api/hooks";
 import { Card, ErrorNote, Field, Input, Skeleton, Spinner, Textarea } from "../components/form";
 import { btn } from "../components/ui";
-import { Segmented } from "../onboarding/fields";
 import { cityLabel, fmtDate, t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
 /* #/submit and #/submit/<event id>: a team lead sends the team's project.
    App sends a visitor who is not signed in to the sign-in page and back here. The lead types the
    team name (there is no list of teams to pick from, so nobody can send into another team's card),
-   a short description, the link to the code and the presentation as a file or a link.
+   a short description, the link to the code and the presentation: a file, a link or both (one is required).
    One project per account per event; it can be edited until the organizers close sending.
-   Database side: supabase/migrations/0031. */
+   Database side: supabase/migrations/0031, 0032, 0033. */
 
 export function SubmitProject({ eventId }: { eventId?: string }) {
   useLang();
@@ -140,17 +139,19 @@ function Sent({ p, onEdit }: { p: Project; onEdit: () => void }) {
           </a>
         </Row>
         <Row label={t("app.submit.slides")}>
-          {p.slidesPath ? (
-            <button type="button" onClick={() => open.run()} disabled={open.pending} className="inline-flex items-center gap-1.5 break-all text-left font-semibold text-sky underline-offset-4 hover:underline">
-              {open.pending ? <Spinner /> : <Presentation size={15} className="shrink-0" />} {p.slidesName || t("app.submit.file")}
-            </button>
-          ) : p.slidesUrl ? (
-            <a href={p.slidesUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all font-semibold text-sky underline-offset-4 hover:underline">
-              {p.slidesUrl} <ExternalLink size={14} className="shrink-0" />
-            </a>
-          ) : (
-            <span className="text-mist">{t("app.submit.noSlides")}</span>
-          )}
+          <span className="grid justify-items-start gap-1">
+            {p.slidesPath && (
+              <button type="button" onClick={() => open.run()} disabled={open.pending} className="inline-flex items-center gap-1.5 break-all text-left font-semibold text-sky underline-offset-4 hover:underline">
+                {open.pending ? <Spinner /> : <Presentation size={15} className="shrink-0" />} {p.slidesName || t("app.submit.file")}
+              </button>
+            )}
+            {p.slidesUrl && (
+              <a href={p.slidesUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all font-semibold text-sky underline-offset-4 hover:underline">
+                {p.slidesUrl} <ExternalLink size={14} className="shrink-0" />
+              </a>
+            )}
+            {!hasSlides && <span className="text-mist">{t("app.submit.noSlides")}</span>}
+          </span>
         </Row>
       </dl>
       <ErrorNote>{open.error}</ErrorNote>
@@ -171,8 +172,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-type SlidesMode = "file" | "link";
-
 function ProjectForm({ hid, initial, onSaved, onCancel }: { hid: string; initial: Project | null; onSaved: (p: Project) => void; onCancel?: () => void }) {
   const user = useSession();
   const [f, setF] = useState({
@@ -181,20 +180,21 @@ function ProjectForm({ hid, initial, onSaved, onCancel }: { hid: string; initial
     projectUrl: initial?.projectUrl ?? "",
     slidesUrl: initial?.slidesUrl ?? "",
   });
-  const [mode, setMode] = useState<SlidesMode>(initial?.slidesUrl ? "link" : "file");
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [stage, setStage] = useState<"" | "upload" | "save">("");
   const fileRef = useRef<HTMLInputElement>(null);
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
 
-  // a stored file stays unless the lead picks another one or switches to a link
-  const keptFile = mode === "file" && !file && initial?.slidesPath ? { path: initial.slidesPath, name: initial.slidesName } : null;
+  // a stored file stays unless the lead picks another one
+  const keptFile = !file && initial?.slidesPath ? { path: initial.slidesPath, name: initial.slidesName } : null;
 
   const save = useAction(async () => {
     let slidesPath = keptFile?.path ?? "";
     let slidesName = keptFile?.name ?? "";
-    if (mode === "file" && file) {
+    // the presentation is required: a file, a link or both
+    if (!file && !keptFile && !f.slidesUrl.trim()) throw new Error(t("api.noSlides"));
+    if (file) {
       if (!user) throw new Error(t("api.signInFirst"));
       setStage("upload");
       slidesPath = await projects.upload(user.id, hid, file);
@@ -205,9 +205,9 @@ function ProjectForm({ hid, initial, onSaved, onCancel }: { hid: string; initial
       teamName: f.teamName,
       description: f.description,
       projectUrl: withScheme(f.projectUrl),
-      slidesUrl: mode === "link" ? withScheme(f.slidesUrl) : "",
-      slidesPath: mode === "file" ? slidesPath : "",
-      slidesName: mode === "file" ? slidesName : "",
+      slidesUrl: withScheme(f.slidesUrl),
+      slidesPath,
+      slidesName,
     });
   });
 
@@ -244,17 +244,10 @@ function ProjectForm({ hid, initial, onSaved, onCancel }: { hid: string; initial
 
       <div className="grid gap-2">
         <span className="text-[13px] font-medium text-mist">{t("app.submit.slides")}</span>
-        <Segmented
-          label={t("app.submit.slides")}
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: "file", label: t("app.submit.slidesFile") },
-            { value: "link", label: t("app.submit.slidesLink") },
-          ]}
-        />
-        {mode === "file" ? (
+        <span className="text-[12px] text-mist">{t("app.submit.slidesLater")}</span>
+        <div className="grid gap-4">
           <div className="grid gap-2">
+            <span className="text-[14px] font-semibold text-ink">{t("app.submit.slidesFile")}</span>
             <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-dashed border-line bg-paper/60 px-4 py-3 text-[15px] transition-colors hover:border-sky hover:bg-tint-2">
               <FileUp size={20} className="shrink-0 text-sky" aria-hidden />
               <span className="min-w-0 flex-1 break-all text-ink">
@@ -266,8 +259,8 @@ function ProjectForm({ hid, initial, onSaved, onCancel }: { hid: string; initial
             <span className="text-[12px] text-mist">{t("app.submit.fileHint", { mb: SLIDES_MAX_MB })}</span>
             {fileError && <ErrorNote>{fileError}</ErrorNote>}
           </div>
-        ) : (
           <div className="grid gap-1.5">
+            <span className="text-[14px] font-semibold text-ink">{t("app.submit.slidesLink")}</span>
             <div className="relative">
               <Link2 size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" aria-hidden />
               <Input
@@ -282,8 +275,7 @@ function ProjectForm({ hid, initial, onSaved, onCancel }: { hid: string; initial
             </div>
             <span className="text-[12px] text-mist">{t("app.submit.linkHint")}</span>
           </div>
-        )}
-        <span className="text-[12px] text-mist">{t("app.submit.slidesLater")}</span>
+        </div>
       </div>
 
       <ErrorNote>{save.error}</ErrorNote>
