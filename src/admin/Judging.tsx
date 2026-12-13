@@ -56,7 +56,7 @@ export function SendLine({ info, at }: { info: SendInfo | undefined; at: string 
   );
 }
 
-export function Judging() {
+export function Judging({ initial }: { initial?: string }) {
   useLang();
   const me = useSession();
   const isAdmin = me?.kind === "admin" && !["judge", "revoked", "volunteer"].includes((me as AdminProfile).level);
@@ -64,9 +64,9 @@ export function Judging() {
   const [hid, setHid] = useState("");
   useEffect(() => {
     if (!hid && events.data?.length) {
-      // today's event first, otherwise the next one, otherwise the latest
+      // the event in the address (#/admin/judging/<id>, judge links), else today's, the next one, the latest
       const today = new Date().toISOString().slice(0, 10);
-      const pick = events.data.find((e) => e.start.slice(0, 10) === today) ?? events.data.find((e) => e.start.slice(0, 10) > today) ?? events.data[events.data.length - 1];
+      const pick = events.data.find((e) => e.id === initial) ?? events.data.find((e) => e.start.slice(0, 10) === today) ?? events.data.find((e) => e.start.slice(0, 10) > today) ?? events.data[events.data.length - 1];
       setHid(pick.id);
     }
   }, [events.data, hid]);
@@ -123,7 +123,7 @@ function JudgeLinks({ hid }: { hid: string }) {
     await judging.revokeLink(l.id);
     list.reload();
   });
-  const url = (token: string) => `${window.location.origin}${window.location.pathname}#/judge/${token}`;
+  const url = (l: JudgeLink) => `${window.location.origin}${window.location.pathname}#/judge/${l.token}${l.hackathonId ? `/${l.hackathonId}` : ""}`;
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -143,7 +143,7 @@ function JudgeLinks({ hid }: { hid: string }) {
       <p className="mt-2 text-[13px] text-mist">{t("admin.judgeLinks.lead")}</p>
       <ErrorNote>{list.error ?? off.error}</ErrorNote>
       {active.length > 1 && (
-        <button type="button" onClick={() => copy(active.map((l) => `${l.label}: ${url(l.token)}`).join("\n"))} className={`${btn.ghost} mt-3`}>
+        <button type="button" onClick={() => copy(active.map((l) => `${l.label}: ${url(l)}`).join("\n"))} className={`${btn.ghost} mt-3`}>
           <Copy size={16} aria-hidden /> {t("admin.judgeLinks.copyAll")}
         </button>
       )}
@@ -162,8 +162,8 @@ function JudgeLinks({ hid }: { hid: string }) {
             </div>
             {!l.revoked && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-paper px-3 py-2 text-[12px] text-ink">{url(l.token)}</code>
-                <button type="button" onClick={() => copy(url(l.token))} className={btn.ghost}>
+                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-paper px-3 py-2 text-[12px] text-ink">{url(l)}</code>
+                <button type="button" onClick={() => copy(url(l))} className={btn.ghost}>
                   <Copy size={16} aria-hidden /> {t("admin.projects.copy")}
                 </button>
                 <button type="button" onClick={() => off.run(l)} disabled={off.pending} className={btn.ghost}>

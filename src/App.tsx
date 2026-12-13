@@ -49,7 +49,7 @@ const AdminApp = lazy(() => import("./admin/AdminApp").then((m) => ({ default: m
    #/login, #/register, #/forgot, #/reset?token=, #/confirm?token=
    #/onboarding            first steps after sign-up
    #/submit, #/submit/:id  a team lead sends the project (signed in; the link the organizers share)
-   #/judge/:token         a judge link: signs in as that judge, opens #/admin/judging
+   #/judge/:token[/:event] a judge link: signs in as that judge, opens #/admin/judging[/:event]
    #/app/<tab>/...         talent and company app (signed in)
    #/app/talent/:id        talent page (signed in)
    #/admin/...             admin (admins only)
@@ -133,7 +133,7 @@ export default function App() {
   } else if (section === "judge" && sub) {
     page = (
       <PublicFrame bare>
-        <JudgeEntry token={sub} />
+        <JudgeEntry token={sub} eventId={extra} />
       </PublicFrame>
     );
   } else if (section === "submit") {

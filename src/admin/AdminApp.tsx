@@ -61,7 +61,7 @@ export function AdminApp({ path }: { path: string[] }) {
       page = <Checkin />;
       break;
     case "judging":
-      page = <Judging />;
+      page = <Judging initial={second} />;
       break;
     case "forms":
       page = <FormEntries />;

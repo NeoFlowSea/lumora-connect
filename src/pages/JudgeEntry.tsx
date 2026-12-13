@@ -8,12 +8,12 @@ import { btn } from "../components/ui";
 import { t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
-/* #/judge/<token>: a judge link from the organizers (supabase/migrations/0035). It signs the
+/* #/judge/<token>[/<event id>]: a judge link from the organizers (supabase/migrations/0035). It signs the
    browser in as the link's judge account, with no registration, and opens the judging screen.
    Someone already signed in with another account is asked first, so an organizer opening the
    link to test it is not signed out by surprise. */
 
-export function JudgeEntry({ token }: { token: string }) {
+export function JudgeEntry({ token, eventId }: { token: string; eventId?: string }) {
   useLang();
   const user = useSession();
   const isJudge = user?.kind === "admin" && (user as AdminProfile).level === "judge";
@@ -36,7 +36,7 @@ export function JudgeEntry({ token }: { token: string }) {
 
   // once the judge account is loaded, open the judging screen
   useEffect(() => {
-    if (state === "done" && user?.kind === "admin") go("#/admin/judging");
+    if (state === "done" && user?.kind === "admin") go(eventId ? `#/admin/judging/${eventId}` : "#/admin/judging");
   }, [state, user]);
 
   return (
