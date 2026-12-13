@@ -2,7 +2,7 @@ import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
-import { BadgeCheck, BarChart3, Briefcase, Building2, CalendarDays, ClipboardList, ExternalLink, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
+import { BadgeCheck, BarChart3, Briefcase, Building2, CalendarDays, ClipboardList, ExternalLink, FolderGit2, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
 import { LangSwitch } from "../components/LangSwitch";
 import { NotificationBell } from "../app/Notifications";
@@ -11,7 +11,7 @@ import { useSession } from "../api/hooks";
 import { t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
-export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "forms" | "checkin" | "results" | "judging" | "opportunities" | "audit";
+export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "forms" | "checkin" | "results" | "judging" | "projects" | "opportunities" | "audit";
 
 const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] = [
   { key: "overview", icon: LayoutGrid, href: "#/admin" },
@@ -23,6 +23,7 @@ const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] =
   { key: "checkin", icon: QrCode, href: "#/admin/checkin" },
   { key: "results", icon: BarChart3, href: "#/admin/results" },
   { key: "judging", icon: Gavel, href: "#/admin/judging" },
+  { key: "projects", icon: FolderGit2, href: "#/admin/projects" },
   { key: "opportunities", icon: Briefcase, href: "#/admin/opportunities" },
   { key: "audit", icon: ScrollText, href: "#/admin/audit" },
 ];
@@ -35,7 +36,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
   const s = statsNow();
   // volunteers run the check-in desk and judges score teams; they see nothing else
   const level = (user as AdminProfile).level;
-  const visible = level === "volunteer" ? sections.filter((x) => x.key === "checkin") : level === "judge" ? sections.filter((x) => x.key === "judging") : sections;
+  const visible = level === "volunteer" ? sections.filter((x) => x.key === "checkin") : level === "judge" ? sections.filter((x) => x.key === "judging" || x.key === "projects") : sections;
   const countFor = (k: AdminSection) => (k === "companies" ? s.pendingCompanies : k === "verification" ? s.pendingVerifications : 0);
 
   async function signOut() {

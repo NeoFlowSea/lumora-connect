@@ -27,6 +27,7 @@ const TalentPage = lazy(() => import("./app/TalentPage").then((m) => ({ default:
 const AuthScreen = lazy(() => import("./auth/AuthScreen").then((m) => ({ default: m.AuthScreen })));
 const Onboarding = lazy(() => import("./onboarding/Onboarding").then((m) => ({ default: m.Onboarding })));
 const Legal = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Legal })));
+const SubmitProject = lazy(() => import("./pages/SubmitProject").then((m) => ({ default: m.SubmitProject })));
 import { ComingSoon } from "./pages/ComingSoon";
 import { canSeeConnect } from "./lib/access";
 import { inMiniApp } from "./lib/telegramApp";
@@ -46,6 +47,7 @@ const AdminApp = lazy(() => import("./admin/AdminApp").then((m) => ({ default: m
    #/privacy, #/terms      legal pages
    #/login, #/register, #/forgot, #/reset?token=, #/confirm?token=
    #/onboarding            first steps after sign-up
+   #/submit, #/submit/:id  a team lead sends the project (signed in; the link the organizers share)
    #/app/<tab>/...         talent and company app (signed in)
    #/app/talent/:id        talent page (signed in)
    #/admin/...             admin (admins only)
@@ -80,6 +82,8 @@ export default function App() {
       else if (section === "app" && sub === "jobs") go(extra ? `#/jobs/${extra}` : "#/jobs");
       else if (section === "app" && sub === "company" && extra) go(`#/company/${extra}`);
     }
+    // the project link: sign in first, then come straight back to the form
+    if (section === "submit" && !user) go(`#/login?next=${encodeURIComponent(window.location.hash)}`);
     if ((section === "login" || section === "register") && user) {
       const next = query.next && query.next.startsWith("#/") ? query.next : null;
       if (user.kind === "admin") go(next ?? "#/admin");
@@ -122,6 +126,12 @@ export default function App() {
     page = (
       <PublicFrame>
         <CompanyPage key={sub} id={sub} />
+      </PublicFrame>
+    );
+  } else if (section === "submit") {
+    page = (
+      <PublicFrame bare>
+        <SubmitProject eventId={sub} />
       </PublicFrame>
     );
   } else if (section === "privacy" || section === "terms") {

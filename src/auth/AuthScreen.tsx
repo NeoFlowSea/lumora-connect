@@ -207,9 +207,13 @@ function LoginForm({ next }: { next?: string }) {
   const back = next && next.startsWith("#/") ? `#/login?next=${encodeURIComponent(next)}` : "#/login";
   // came from "Register" on a hackathon: say why the sign-in is needed
   const forTeam = !!next && next.includes("register=1");
+  // came from the project link the organizers shared (#/submit)
+  const forProject = !!next && next.startsWith("#/submit");
+  const title = forProject ? t("auth.login.projectTitle") : forTeam ? t("auth.login.teamTitle") : t("auth.login.title");
+  const text = forProject ? t("auth.login.projectText") : forTeam ? t("auth.login.teamText") : t("auth.login.text");
   return (
     <>
-      <Heading title={forTeam ? t("auth.login.teamTitle") : t("auth.login.title")} text={forTeam ? t("auth.login.teamText") : t("auth.login.text")} />
+      <Heading title={title} text={text} />
       <SocialButtons next={back} />
       <p className="mt-6 text-[14px] text-mist">
         {t("auth.login.new")}{" "}

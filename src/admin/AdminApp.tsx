@@ -14,6 +14,7 @@ import { Checkin } from "./Checkin";
 import { Judging } from "./Judging";
 import { Results } from "./Results";
 import { FormEntries } from "./FormEntries";
+import { Projects } from "./Projects";
 import { registerArea, useLang } from "../i18n";
 import { admin as adminTexts } from "../i18n/dict/admin";
 
@@ -24,12 +25,20 @@ registerArea("admin", adminTexts);
 export function AdminApp({ path }: { path: string[] }) {
   useLang(); // every admin screen below re-renders when the language changes
   const [first, second, third] = path;
-  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "forms", "checkin", "results", "judging", "opportunities", "audit"];
+  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "forms", "checkin", "results", "judging", "projects", "opportunities", "audit"];
   const user = useSession();
   const level = user?.kind === "admin" ? (user as AdminProfile).level : null;
-  // volunteers only have the desk, judges only the judging screen
+  // volunteers only have the desk, judges the judging screen and the sent projects
   const section: AdminSection =
-    level === "volunteer" ? "checkin" : level === "judge" ? "judging" : known.includes(first as AdminSection) ? (first as AdminSection) : "overview";
+    level === "volunteer"
+      ? "checkin"
+      : level === "judge"
+        ? first === "projects"
+          ? "projects"
+          : "judging"
+        : known.includes(first as AdminSection)
+          ? (first as AdminSection)
+          : "overview";
 
   let page;
   switch (section) {
@@ -56,6 +65,9 @@ export function AdminApp({ path }: { path: string[] }) {
       break;
     case "forms":
       page = <FormEntries />;
+      break;
+    case "projects":
+      page = <Projects />;
       break;
     case "results":
       page = <Results id={second} />;

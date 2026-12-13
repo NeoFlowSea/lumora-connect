@@ -1,0 +1,175 @@
+import { useEffect, useState } from "react";
+import { Copy, ExternalLink, FolderGit2, Presentation } from "lucide-react";
+import { judging } from "../api/judging";
+import { projects, type AdminProject } from "../api/projects";
+import { useAction, useApi } from "../api/hooks";
+import { Card, Empty, ErrorNote, Select, Skeleton, Spinner } from "../components/form";
+import { Pill, btn, useToast } from "../components/ui";
+import { cityLabel, fmtDate, t, useLang } from "../i18n";
+
+/* #/admin/projects: projects sent by team leads through the link #/submit/<event id>.
+   Admins and judges see every project of the event: team name as the lead typed it, description,
+   project link, presentation (file or link), who sent it, and whether a team with that name is at
+   the check-in desk. The link to share with team leads is at the top.
+   Database side: supabase/migrations/0031 (adm_projects). */
+
+const REFRESH_MS = 20000;
+
+export function Projects() {
+  useLang();
+  const events = useApi(() => judging.events(), []);
+  const [hid, setHid] = useState("");
+  useEffect(() => {
+    if (!hid && events.data?.length) {
+      const today = new Date().toISOString().slice(0, 10);
+      const pick = events.data.find((e) => e.start.slice(0, 10) === today) ?? events.data.find((e) => e.start.slice(0, 10) > today) ?? events.data[events.data.length - 1];
+      setHid(pick.id);
+    }
+  }, [events.data, hid]);
+
+  return (
+    <div className="grid gap-6">
+      <div>
+        <h1 className="flex items-center gap-2 text-[clamp(22px,3vw,30px)]">
+          <FolderGit2 size={24} aria-hidden className="text-sky" /> {t("admin.projects.title")}
+        </h1>
+        <p className="mt-1 max-w-[70ch] text-[14px] text-mist">{t("admin.projects.lead")}</p>
+      </div>
+      {events.loading && !events.data ? (
+        <Skeleton rows={2} className="h-24" />
+      ) : events.error ? (
+        <ErrorNote>{events.error}</ErrorNote>
+      ) : !events.data?.length ? (
+        <Empty icon={<FolderGit2 size={20} />} title={t("admin.projects.noEvents")} />
+      ) : (
+        <>
+          {events.data.length > 1 && (
+            <div className="max-w-[460px]">
+              <Select
+                aria-label={t("admin.projects.event")}
+                value={hid}
+                onChange={(e) => setHid(e.target.value)}
+                options={events.data.map((e) => ({
+                  value: e.id,
+                  label: [e.title, e.city ? cityLabel(e.city) : "", e.start ? fmtDate(`${e.start.slice(0, 10)}T12:00`, { day: "numeric", month: "short" }) : ""].filter(Boolean).join(" · "),
+                }))}
+              />
+            </div>
+          )}
+          {hid && <EventProjects key={hid} hid={hid} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function submitLink(hid: string) {
+  return `${window.location.origin}${window.location.pathname}#/submit/${hid}`;
+}
+
+function EventProjects({ hid }: { hid: string }) {
+  const list = useApi(() => projects.forAdmin(hid), [hid]);
+  const toast = useToast();
+  const link = submitLink(hid);
+  const { reload } = list;
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!document.hidden) reload();
+    }, REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, [reload]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      toast(t("admin.projects.copied"));
+    } catch {
+      /* clipboard blocked: the link is on screen to select by hand */
+    }
+  }
+
+  const items = list.data ?? [];
+  const withSlides = items.filter((p) => p.slidesPath || p.slidesUrl).length;
+
+  return (
+    <div className="grid gap-5">
+      <Card className="p-4">
+        <p className="text-[13px] font-medium text-mist">{t("admin.projects.link")}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-paper px-3 py-2 text-[13px] text-ink">{link}</code>
+          <button type="button" onClick={copy} className={btn.ghost}>
+            <Copy size={16} aria-hidden /> {t("admin.projects.copy")}
+          </button>
+        </div>
+        <p className="mt-2 text-[12px] text-mist">{t("admin.projects.linkHint")}</p>
+      </Card>
+
+      {list.loading && !list.data ? (
+        <Skeleton rows={3} className="h-28" />
+      ) : list.error ? (
+        <ErrorNote>{list.error}</ErrorNote>
+      ) : !items.length ? (
+        <Empty icon={<FolderGit2 size={20} />} title={t("admin.projects.empty")} text={t("admin.projects.emptyText")} />
+      ) : (
+        <>
+          <p className="text-[14px] text-mist">{t("admin.projects.count", { n: items.length, s: withSlides })}</p>
+          <ul className="grid gap-3">
+            {items.map((p) => (
+              <li key={p.id}>
+                <ProjectCard p={p} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ProjectCard({ p }: { p: AdminProject }) {
+  const open = useAction(async () => {
+    const url = await projects.fileLink(p.slidesPath);
+    window.open(url, "_blank", "noopener");
+  });
+  const linkCls = "inline-flex min-h-9 items-center gap-1.5 break-all font-semibold text-sky underline-offset-4 hover:underline";
+  return (
+    <Card className="p-4 md:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 className="text-[18px] text-ink">{p.teamName}</h2>
+        <div className="flex flex-wrap gap-1.5">
+          {p.arrived ? <Pill tone="good">{t("admin.projects.arrived")}</Pill> : p.atDesk ? <Pill tone="blue">{t("admin.projects.atDesk")}</Pill> : <Pill tone="line">{t("admin.projects.notAtDesk")}</Pill>}
+          {p.sameName > 1 && <Pill tone="tint">{t("admin.projects.sameName", { n: p.sameName })}</Pill>}
+        </div>
+      </div>
+      {p.description && <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink/90">{p.description}</p>}
+      <div className="mt-3 grid gap-1 text-[14px]">
+        <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
+          <FolderGit2 size={15} className="shrink-0" aria-hidden /> {p.projectUrl} <ExternalLink size={13} className="shrink-0" aria-hidden />
+        </a>
+        {p.slidesPath ? (
+          <button type="button" onClick={() => open.run()} disabled={open.pending} className={`${linkCls} text-left`}>
+            {open.pending ? <Spinner /> : <Presentation size={15} className="shrink-0" aria-hidden />} {p.slidesName || t("admin.projects.slides")}
+          </button>
+        ) : p.slidesUrl ? (
+          <a href={p.slidesUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
+            <Presentation size={15} className="shrink-0" aria-hidden /> {p.slidesUrl} <ExternalLink size={13} className="shrink-0" aria-hidden />
+          </a>
+        ) : (
+          <span className="inline-flex min-h-9 items-center gap-1.5 text-mist">
+            <Presentation size={15} aria-hidden /> {t("admin.projects.noSlides")}
+          </span>
+        )}
+      </div>
+      <ErrorNote>{open.error}</ErrorNote>
+      <p className="mt-3 text-[12px] text-mist">
+        {[
+          t("admin.projects.by", { name: p.by || "—" }),
+          p.tg ? `@${p.tg}` : p.email ?? "",
+          t("admin.projects.updated", { date: fmtDate(p.updatedAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+    </Card>
+  );
+}
