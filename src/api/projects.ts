@@ -92,4 +92,7 @@ export const projects = {
   /** is sending open for the event (an admin switch, migration 0032) */
   isOpen: (hid: string) => call<boolean>("adm_projects_open", { hid }),
   setOpen: (hid: string, val: boolean) => call<void>("ev_set_flag", { hid, flag: "projectsOpen", val }),
+  /** the organizers' order of team names for the judges and this page (migration 0034) */
+  teamOrder: (hid: string) => call<string[]>("adm_team_order", { hid }),
+  setTeamOrder: (hid: string, names: string[]) => call<string[]>("adm_set_team_order", { hid, names }),
 };

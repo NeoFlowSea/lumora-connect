@@ -1,24 +1,57 @@
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, FolderGit2, Gavel, Presentation, Users } from "lucide-react";
-import { judging, type Criterion, type JudgeBoard, type TeamProject } from "../api/judging";
+import { Check, ExternalLink, FolderGit2, Gavel, Presentation, Search, Users } from "lucide-react";
+import { judging, normName, sendLabel, sendOrder, type Criterion, type JudgeBoard, type SendInfo, type TeamProject } from "../api/judging";
 import { projects as projectsApi } from "../api/projects";
 import { useAction, useApi } from "../api/hooks";
-import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, Textarea } from "../components/form";
+import { Card, Empty, ErrorNote, Input, Select, Skeleton, Spinner, Textarea } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
 import { lumora } from "../content/lumora";
 import { cityLabel, fmtDate, getLang, t, useLang } from "../i18n";
 
 /* #/admin/judging: the judges' screen. A judge picks the event, sees the teams (those marked at
-   the entrance, or every team while nobody is marked yet), opens a team's project links and gives
+   the entrance, or every team while nobody is marked yet; with projects sent through the link, those
+   projects in the organizers' order, with a search box and a mark on repeated sends), opens a team's project links and gives
    points on each criterion with a comment. The list refreshes by itself every 20 seconds.
    Database side: supabase/migrations/0009 (judge_events, judge_board, judge_score). */
 
 const REFRESH_MS = 20000;
 
-/** the question behind a criterion key, from lumora.judging; the key itself otherwise */
+/** the name of a criterion: the usual hackathon criteria (admin.judge.crit.*, migration 0034),
+    the four questions of earlier rounds (lumora.judging), or the key itself */
 export function criterionLabel(key: string): string {
+  const k = `admin.judge.crit.${key}`;
+  const s = t(k);
+  if (s !== k) return s;
   const q = lumora.judging.find((j) => j.key === key)?.q;
   return q ? q[getLang()] : key;
+}
+
+/** what a judge looks at for a criterion, or null */
+function criterionHint(key: string): string | null {
+  const k = `admin.judge.critHint.${key}`;
+  const s = t(k);
+  return s === k ? null : s;
+}
+
+/** a search box over team names */
+export function TeamSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="relative max-w-[460px]">
+      <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist" aria-hidden />
+      <Input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={t("admin.judge.search")} aria-label={t("admin.judge.search")} className="pl-9" />
+    </div>
+  );
+}
+
+/** a send's place among projects sent under one team name, with its time */
+export function SendLine({ info, at }: { info: SendInfo | undefined; at: string }) {
+  const label = sendLabel(info);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5 text-[12px] text-mist">
+      {label && <Pill tone={info?.latest ? "good" : "line"}>{label}</Pill>}
+      {t("admin.judge.sentAt", { date: fmtDate(at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}
+    </span>
+  );
 }
 
 export function Judging() {
@@ -73,6 +106,7 @@ export function Judging() {
 function Board({ hid }: { hid: string }) {
   const board = useApi(() => judging.board(hid), [hid]);
   const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState("");
   const { reload } = board;
   // new teams appear as they are marked at the entrance
   useEffect(() => {
@@ -86,6 +120,10 @@ function Board({ hid }: { hid: string }) {
   if (board.error && !board.data) return <ErrorNote>{board.error}</ErrorNote>;
   const b = board.data as JudgeBoard;
   const done = b.teams.filter((x) => x.mine).length;
+  const sentAt = (x: JudgeBoard["teams"][number]) => x.projects?.[0]?.createdAt ?? x.sentAt ?? "";
+  const sends = sendOrder(b.teams, (x) => x.id, (x) => x.name, sentAt);
+  const needle = normName(q);
+  const shown = needle ? b.teams.filter((x) => normName(x.name).includes(needle)) : b.teams;
 
   return (
     <div className="grid gap-4">
@@ -93,17 +131,26 @@ function Board({ hid }: { hid: string }) {
         <p className="text-[14px] text-mist">{b.onlyProjects ? t("admin.judge.onlyProjects") : b.onlyArrived ? t("admin.judge.onlyArrived") : t("admin.judge.allTeams")}</p>
         <Pill tone={done === b.teams.length && done > 0 ? "good" : "tint"}>{t("admin.judge.progress", { n: done, total: b.teams.length })}</Pill>
       </div>
+      {b.teams.length > 0 && <TeamSearch value={q} onChange={setQ} />}
       {!b.teams.length ? (
         <Empty icon={<Users size={20} />} title={t("admin.judge.noTeams")} text={t("admin.judge.noTeamsText")} />
+      ) : !shown.length ? (
+        <p className="text-[14px] text-mist">{t("admin.judge.nothingFound")}</p>
       ) : (
         <ul className="grid gap-3">
-          {b.teams.map((team) => (
+          {shown.map((team) => (
             <li key={team.id}>
               <Card className="!p-4 md:!p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="break-words text-[18px]">{team.name}</h2>
-                    <p className="mt-0.5 text-[13px] text-mist">{t("admin.judge.people", { n: team.people, here: team.arrived })}</p>
+                    {team.projects?.length || team.sentAt ? (
+                      <div className="mt-1">
+                        <SendLine info={sends.get(team.id)} at={sentAt(team)} />
+                      </div>
+                    ) : (
+                      <p className="mt-0.5 text-[13px] text-mist">{t("admin.judge.people", { n: team.people, here: team.arrived })}</p>
+                    )}
                   </div>
                   {team.mine ? (
                     <Pill tone="good">
@@ -211,6 +258,7 @@ function ScoreForm({ teamId, criteria, initial, onDone }: { teamId: string; crit
       {criteria.map((c) => (
         <fieldset key={c.key}>
           <legend className="text-[15px] font-semibold">{criterionLabel(c.key)}</legend>
+          {criterionHint(c.key) && <p className="mt-0.5 text-[13px] text-mist">{criterionHint(c.key)}</p>}
           <div className="mt-2 grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap">
             {Array.from({ length: c.max }, (_, i) => i + 1).map((v) => {
               const on = vals[c.key] === v;

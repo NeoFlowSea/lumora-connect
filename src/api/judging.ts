@@ -17,8 +17,38 @@ export type TeamProject = {
   slidesPath: string;
   slidesName: string;
   by: string;
+  createdAt: string;
   updatedAt: string;
 };
+
+/** a team name for comparing: lower case, letters and digits only (norm_name in migration 0034) */
+export function normName(s: string): string {
+  return (s ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/** when several projects were sent under one team name: which send each one is (1 = first),
+    how many there are and whether it is the newest. Keyed by the item's id. */
+export type SendInfo = { n: number; of: number; latest: boolean };
+export function sendOrder<T>(items: T[], id: (x: T) => string, name: (x: T) => string, sentAt: (x: T) => string): Map<string, SendInfo> {
+  const groups = new Map<string, T[]>();
+  for (const x of items) {
+    const k = normName(name(x));
+    groups.set(k, [...(groups.get(k) ?? []), x]);
+  }
+  const out = new Map<string, SendInfo>();
+  for (const g of groups.values()) {
+    const sorted = [...g].sort((a, b) => sentAt(a).localeCompare(sentAt(b)));
+    sorted.forEach((x, i) => out.set(id(x), { n: i + 1, of: sorted.length, latest: i === sorted.length - 1 }));
+  }
+  return out;
+}
+
+/** "Newest send", "First send", "2nd send"... for a team name sent more than once */
+export function sendLabel(s: SendInfo | undefined): string | null {
+  if (!s || s.of < 2) return null;
+  if (s.latest) return t("admin.judge.sendLatest", { n: s.n, of: s.of });
+  return s.n === 1 ? t("admin.judge.sendFirst", { of: s.of }) : t("admin.judge.sendNth", { n: s.n, of: s.of });
+}
 export type JudgeEvent = { id: string; title: string; city: string; start: string; teams: number };
 export type TeamCard = {
   id: string;

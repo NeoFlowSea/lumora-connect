@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Copy, ExternalLink, FolderGit2, Presentation } from "lucide-react";
-import { judging } from "../api/judging";
+import { judging, normName, sendOrder, type SendInfo } from "../api/judging";
 import { projects, type AdminProject } from "../api/projects";
 import { useAction, useApi } from "../api/hooks";
-import { Card, Empty, ErrorNote, Select, Skeleton, Spinner } from "../components/form";
+import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, Textarea } from "../components/form";
+import { SendLine, TeamSearch } from "./Judging";
 import { Pill, btn, useToast } from "../components/ui";
 import { cityLabel, fmtDate, t, useLang } from "../i18n";
 
@@ -70,6 +71,7 @@ function submitLink(hid: string) {
 function EventProjects({ hid, canSwitch }: { hid: string; canSwitch: boolean }) {
   const list = useApi(() => projects.forAdmin(hid), [hid]);
   const isOpen = useApi(() => projects.isOpen(hid), [hid]);
+  const [q, setQ] = useState("");
   const toggle = useAction(async () => {
     await projects.setOpen(hid, !isOpen.data);
     isOpen.reload();
@@ -95,6 +97,9 @@ function EventProjects({ hid, canSwitch }: { hid: string; canSwitch: boolean }) 
 
   const items = list.data ?? [];
   const withSlides = items.filter((p) => p.slidesPath || p.slidesUrl).length;
+  const sends = sendOrder(items, (p) => p.id, (p) => p.teamName, (p) => p.createdAt);
+  const needle = normName(q);
+  const shown = needle ? items.filter((p) => normName(p.teamName).includes(needle) || normName(p.by).includes(needle)) : items;
 
   return (
     <div className="grid gap-5">
@@ -121,6 +126,8 @@ function EventProjects({ hid, canSwitch }: { hid: string; canSwitch: boolean }) 
         )}
       </Card>
 
+      <TeamOrder hid={hid} canEdit={canSwitch} onSaved={list.reload} />
+
       {list.loading && !list.data ? (
         <Skeleton rows={3} className="h-28" />
       ) : list.error ? (
@@ -130,20 +137,57 @@ function EventProjects({ hid, canSwitch }: { hid: string; canSwitch: boolean }) 
       ) : (
         <>
           <p className="text-[14px] text-mist">{t("admin.projects.count", { n: items.length, s: withSlides })}</p>
-          <ul className="grid gap-3">
-            {items.map((p) => (
-              <li key={p.id}>
-                <ProjectCard p={p} />
-              </li>
-            ))}
-          </ul>
+          <TeamSearch value={q} onChange={setQ} />
+          {!shown.length ? (
+            <p className="text-[14px] text-mist">{t("admin.judge.nothingFound")}</p>
+          ) : (
+            <ul className="grid gap-3">
+              {shown.map((p) => (
+                <li key={p.id}>
+                  <ProjectCard p={p} send={sends.get(p.id)} />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </div>
   );
 }
 
-function ProjectCard({ p }: { p: AdminProject }) {
+/* the organizers' order of teams (one per line, other spellings after "|"): judges and this page
+   list projects in it, the rest after */
+function TeamOrder({ hid, canEdit, onSaved }: { hid: string; canEdit: boolean; onSaved: () => void }) {
+  const order = useApi(() => projects.teamOrder(hid), [hid]);
+  const toast = useToast();
+  const [text, setText] = useState<string | null>(null);
+  const value = text ?? (order.data ?? []).join("\n");
+  const save = useAction(async () => {
+    await projects.setTeamOrder(hid, value.split("\n").map((s) => s.trim()).filter(Boolean));
+    setText(null);
+    order.reload();
+    onSaved();
+    toast(t("admin.projects.orderSaved"));
+  });
+  const n = (order.data ?? []).length;
+  return (
+    <details className="rounded-xl border border-line bg-surface p-4">
+      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold text-ink">
+        {t("admin.projects.order")} <span className="font-normal text-mist">· {n ? t("admin.projects.orderCount", { n }) : t("admin.projects.orderNone")}</span>
+      </summary>
+      <p className="mt-2 text-[13px] text-mist">{t("admin.projects.orderHint")}</p>
+      <Textarea className="mt-3 font-mono text-[13px]" rows={10} value={value} readOnly={!canEdit} onChange={(e) => setText(e.target.value)} aria-label={t("admin.projects.order")} />
+      <ErrorNote>{save.error}</ErrorNote>
+      {canEdit && (
+        <button type="button" onClick={() => save.run()} disabled={save.pending || text === null} className={`${btn.primary} mt-3 disabled:opacity-60`}>
+          {save.pending && <Spinner />} {t("admin.projects.orderSave")}
+        </button>
+      )}
+    </details>
+  );
+}
+
+function ProjectCard({ p, send }: { p: AdminProject; send: SendInfo | undefined }) {
   const open = useAction(async () => {
     const url = await projects.fileLink(p.slidesPath);
     window.open(url, "_blank", "noopener");
@@ -153,9 +197,9 @@ function ProjectCard({ p }: { p: AdminProject }) {
     <Card className="p-4 md:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="text-[18px] text-ink">{p.teamName}</h2>
-        <div className="flex flex-wrap gap-1.5">
-          {p.sameName > 1 && <Pill tone="tint">{t("admin.projects.sameName", { n: p.sameName })}</Pill>}
-        </div>
+      </div>
+      <div className="mt-1">
+        <SendLine info={send} at={p.createdAt} />
       </div>
       {p.description && <p className="mt-2 whitespace-pre-line text-[14px] leading-relaxed text-ink/90">{p.description}</p>}
       <div className="mt-3 grid gap-1 text-[14px]">
@@ -183,7 +227,7 @@ function ProjectCard({ p }: { p: AdminProject }) {
         {[
           t("admin.projects.by", { name: p.by || "—" }),
           p.tg ? `@${p.tg}` : p.email ?? "",
-          t("admin.projects.updated", { date: fmtDate(p.updatedAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }),
+          p.updatedAt.slice(0, 16) !== p.createdAt.slice(0, 16) ? t("admin.projects.updated", { date: fmtDate(p.updatedAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }) : "",
         ]
           .filter(Boolean)
           .join(" · ")}
