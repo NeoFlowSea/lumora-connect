@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, FolderGit2, Gavel, Link2, Plus, Presentation, Search, Users } from "lucide-react";
-import { judging, normName, sendLabel, sendOrder, type Criterion, type JudgeBoard, type JudgeLink, type SendInfo, type TeamProject } from "../api/judging";
+import { judging, normName, pickEvent, sendLabel, sendOrder, type Criterion, type JudgeBoard, type JudgeLink, type SendInfo, type TeamProject } from "../api/judging";
 import { projects as projectsApi } from "../api/projects";
 import { useAction, useApi, useSession } from "../api/hooks";
 import type { AdminProfile } from "../api/types";
@@ -64,10 +64,7 @@ export function Judging({ initial }: { initial?: string }) {
   const [hid, setHid] = useState("");
   useEffect(() => {
     if (!hid && events.data?.length) {
-      // the event in the address (#/admin/judging/<id>, judge links), else today's, the next one, the latest
-      const today = new Date().toISOString().slice(0, 10);
-      const pick = events.data.find((e) => e.id === initial) ?? events.data.find((e) => e.start.slice(0, 10) === today) ?? events.data.find((e) => e.start.slice(0, 10) > today) ?? events.data[events.data.length - 1];
-      setHid(pick.id);
+      setHid(pickEvent(events.data, initial).id);
     }
   }, [events.data, hid]);
 

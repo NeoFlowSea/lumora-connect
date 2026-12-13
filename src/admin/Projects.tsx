@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Copy, ExternalLink, FolderGit2, Presentation } from "lucide-react";
-import { judging, normName, sendOrder, type SendInfo } from "../api/judging";
+import { judging, normName, pickEvent, sendOrder, type SendInfo } from "../api/judging";
 import { projects, type AdminProject } from "../api/projects";
 import { useAction, useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, Textarea } from "../components/form";
@@ -22,9 +22,7 @@ export function Projects({ canSwitch }: { canSwitch: boolean }) {
   const [hid, setHid] = useState("");
   useEffect(() => {
     if (!hid && events.data?.length) {
-      const today = new Date().toISOString().slice(0, 10);
-      const pick = events.data.find((e) => e.start.slice(0, 10) === today) ?? events.data.find((e) => e.start.slice(0, 10) > today) ?? events.data[events.data.length - 1];
-      setHid(pick.id);
+      setHid(pickEvent(events.data).id);
     }
   }, [events.data, hid]);
 

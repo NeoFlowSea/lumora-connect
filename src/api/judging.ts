@@ -51,6 +51,23 @@ export function sendLabel(s: SendInfo | undefined): string | null {
   return s.n === 1 ? t("admin.judge.sendFirst", { of: s.of }) : t("admin.judge.sendNth", { n: s.n, of: s.of });
 }
 export type JudgeEvent = { id: string; title: string; city: string; start: string; teams: number };
+/** the event a judging or projects screen opens on: the one in the address, else today's (Tashkent
+    first: the main round, the owner asked for it), else the next one, else the latest */
+export function pickEvent(list: JudgeEvent[], initial?: string): JudgeEvent {
+  const today = new Date().toISOString().slice(0, 10);
+  const main = (e: JudgeEvent) => /tashkent|toshkent|ташкент/i.test(`${e.id} ${e.city}`);
+  const on = list.filter((e) => e.start.slice(0, 10) === today);
+  const next = list.filter((e) => e.start.slice(0, 10) > today);
+  return (
+    list.find((e) => e.id === initial) ??
+    on.find(main) ??
+    on[0] ??
+    next.find((e) => main(e) && e.start.slice(0, 10) === next[0].start.slice(0, 10)) ??
+    next[0] ??
+    list[list.length - 1]
+  );
+}
+
 export type TeamCard = {
   id: string;
   name: string;
