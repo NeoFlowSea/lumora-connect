@@ -345,7 +345,9 @@ function ScoreForm({ teamId, criteria, initial, onDone }: { teamId: string; crit
     >
       {criteria.map((c) => (
         <fieldset key={c.key}>
-          <legend className="text-[15px] font-semibold">{criterionLabel(c.key)}</legend>
+          <legend className="text-[15px] font-semibold">
+            {criterionLabel(c.key)} <span className="font-normal text-mist">· {t("admin.judge.critMax", { n: c.max })}</span>
+          </legend>
           {criterionHint(c.key) && <p className="mt-0.5 text-[13px] text-mist">{criterionHint(c.key)}</p>}
           <div className="mt-2 grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap">
             {Array.from({ length: c.max }, (_, i) => i + 1).map((v) => {
