@@ -2,7 +2,8 @@
    future real backend both speak these types. */
 
 export type Role = "talent" | "company" | "admin";
-export type AdminLevel = "super" | "moderator" | "volunteer" | "judge";
+/** "revoked": a judge link that was turned off (migration 0035); the account has no rights */
+export type AdminLevel = "super" | "moderator" | "volunteer" | "judge" | "revoked";
 export type OrgKind = "company" | "organization";
 export type CompanyStatus = "pending" | "approved" | "rejected";
 

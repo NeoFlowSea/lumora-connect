@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, FolderGit2, Gavel, Presentation, Search, Users } from "lucide-react";
-import { judging, normName, sendLabel, sendOrder, type Criterion, type JudgeBoard, type SendInfo, type TeamProject } from "../api/judging";
+import { Check, Copy, ExternalLink, FolderGit2, Gavel, Link2, Plus, Presentation, Search, Users } from "lucide-react";
+import { judging, normName, sendLabel, sendOrder, type Criterion, type JudgeBoard, type JudgeLink, type SendInfo, type TeamProject } from "../api/judging";
 import { projects as projectsApi } from "../api/projects";
-import { useAction, useApi } from "../api/hooks";
+import { useAction, useApi, useSession } from "../api/hooks";
+import type { AdminProfile } from "../api/types";
 import { Card, Empty, ErrorNote, Input, Select, Skeleton, Spinner, Textarea } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
 import { lumora } from "../content/lumora";
@@ -57,6 +58,8 @@ export function SendLine({ info, at }: { info: SendInfo | undefined; at: string 
 
 export function Judging() {
   useLang();
+  const me = useSession();
+  const isAdmin = me?.kind === "admin" && !["judge", "revoked", "volunteer"].includes((me as AdminProfile).level);
   const events = useApi(() => judging.events(), []);
   const [hid, setHid] = useState("");
   useEffect(() => {
@@ -76,6 +79,7 @@ export function Judging() {
         </h1>
         <p className="mt-1 max-w-[66ch] text-[14px] text-mist">{t("admin.judge.lead")}</p>
       </div>
+      {isAdmin && <JudgeLinks hid={hid} />}
       {events.loading && !events.data ? (
         <Skeleton rows={2} className="h-24" />
       ) : events.error ? (
@@ -101,6 +105,89 @@ export function Judging() {
         </>
       )}
     </div>
+  );
+}
+
+/* links for judges (admins only): open without registration as "Judge N", copy, turn off, add */
+function JudgeLinks({ hid }: { hid: string }) {
+  const list = useApi(() => judging.links(), []);
+  const toast = useToast();
+  const [label, setLabel] = useState("");
+  const add = useAction(async () => {
+    await judging.createLink(hid, label);
+    setLabel("");
+    list.reload();
+  });
+  const off = useAction(async (l: JudgeLink) => {
+    if (!window.confirm(t("admin.judgeLinks.offConfirm", { name: l.label }))) return;
+    await judging.revokeLink(l.id);
+    list.reload();
+  });
+  const url = (token: string) => `${window.location.origin}${window.location.pathname}#/judge/${token}`;
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(t("admin.projects.copied"));
+    } catch {
+      /* the link is on screen to select by hand */
+    }
+  }
+  const items = list.data ?? [];
+  const active = items.filter((l) => !l.revoked);
+  return (
+    <details className="rounded-xl border border-line bg-surface p-4">
+      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold text-ink">
+        <Link2 size={16} className="mr-1.5 inline text-sky" aria-hidden />
+        {t("admin.judgeLinks.title")} <span className="font-normal text-mist">· {active.length}</span>
+      </summary>
+      <p className="mt-2 text-[13px] text-mist">{t("admin.judgeLinks.lead")}</p>
+      <ErrorNote>{list.error ?? off.error}</ErrorNote>
+      {active.length > 1 && (
+        <button type="button" onClick={() => copy(active.map((l) => `${l.label}: ${url(l.token)}`).join("\n"))} className={`${btn.ghost} mt-3`}>
+          <Copy size={16} aria-hidden /> {t("admin.judgeLinks.copyAll")}
+        </button>
+      )}
+      <ul className="mt-3 grid gap-2">
+        {items.map((l) => (
+          <li key={l.id} className={`rounded-lg border border-line p-3 ${l.revoked ? "opacity-60" : ""}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-ink">{l.label}</span>
+              {l.revoked ? (
+                <Pill tone="line">{t("admin.judgeLinks.off")}</Pill>
+              ) : l.used ? (
+                <Pill tone="good">{t("admin.judgeLinks.used", { n: l.scores })}</Pill>
+              ) : (
+                <Pill tone="tint">{t("admin.judgeLinks.unused")}</Pill>
+              )}
+            </div>
+            {!l.revoked && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-paper px-3 py-2 text-[12px] text-ink">{url(l.token)}</code>
+                <button type="button" onClick={() => copy(url(l.token))} className={btn.ghost}>
+                  <Copy size={16} aria-hidden /> {t("admin.projects.copy")}
+                </button>
+                <button type="button" onClick={() => off.run(l)} disabled={off.pending} className={btn.ghost}>
+                  {t("admin.judgeLinks.turnOff")}
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form
+        className="mt-3 flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void add.run();
+        }}
+      >
+        <Input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} placeholder={t("admin.judgeLinks.labelPh")} aria-label={t("admin.judgeLinks.labelPh")} className="max-w-[260px]" />
+        <button type="submit" disabled={add.pending} className={btn.ghost}>
+          {add.pending ? <Spinner /> : <Plus size={16} aria-hidden />} {t("admin.judgeLinks.add")}
+        </button>
+      </form>
+      <ErrorNote>{add.error}</ErrorNote>
+    </details>
   );
 }
 

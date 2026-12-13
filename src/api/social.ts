@@ -120,3 +120,13 @@ export async function finishSocialSignIn(): Promise<void> {
   }
   window.location.hash = p.next;
 }
+
+/** a judge link #/judge/<token> (migration 0035): the bot gives a session of the link's judge account */
+export async function judgeLogin(token: string): Promise<"ok" | "bad" | "error"> {
+  const { data, error } = await supabase.functions.invoke("tg-bot", { body: { action: "judge_login", token } });
+  if (error) return "error";
+  if (data?.status === "bad") return "bad";
+  if (data?.status !== "ok" || !data.token_hash) return "error";
+  const { error: e2 } = await supabase.auth.verifyOtp({ type: "email", token_hash: data.token_hash });
+  return e2 ? "error" : "ok";
+}

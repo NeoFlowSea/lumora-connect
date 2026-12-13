@@ -32,7 +32,7 @@ export function AdminApp({ path }: { path: string[] }) {
   const section: AdminSection =
     level === "volunteer"
       ? "checkin"
-      : level === "judge"
+      : level === "judge" || level === "revoked"
         ? first === "projects"
           ? "projects"
           : "judging"

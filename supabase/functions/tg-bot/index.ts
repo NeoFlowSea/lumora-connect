@@ -19,6 +19,8 @@
 //   { action: "login_poll", id, secret }    "waiting" | "expired" | { status: "ok", token_hash }
 //   { action: "webapp_login", initData }   inside the Mini App: { status: "ok", token_hash } after checking
 //                                          Telegram's signature of initData
+//   { action: "judge_login", token }        a judge link #/judge/<token>: { status: "ok", token_hash } for the
+//                                          link's judge account (made the first time), or "bad" (migration 0035)
 //   GET                                      health: bot, webhook and channel state (no secrets)
 // From the site, signed in:
 //   { action: "recheck" }                   check the channel again for the connected Telegram
@@ -721,6 +723,48 @@ async function sessionFor(tgId: number, username: string | null, name: string) {
 }
 
 /** inside the Mini App: Telegram signs initData with the bot token; a valid, fresh one signs the person in */
+/** a judge link (#/judge/<token>, migration 0035): the judge account of the link, made the first
+    time; the same link always opens the same account, so a judge's scores stay in one column */
+async function judgeLogin(token: string) {
+  const { data: link, error } = await db.rpc("judge_link_find", { tok: token });
+  if (error) {
+    console.error("judge_link_find", error.message);
+    return { status: "error" };
+  }
+  if (!link?.id) return { status: "bad" };
+  let email: string;
+  if (link.userId) {
+    const { data } = await db.auth.admin.getUserById(link.userId);
+    if (!data.user?.email) return { status: "error" };
+    email = data.user.email;
+  } else {
+    // a "tg…@telegram.invalid" address passes handle_new_user without a public profile and never
+    // gets mail; judge_link_bind then makes the account the link's judge
+    email = `tgjudge-${link.id}-${(await sha256(`lumora-judge:${TOKEN}:${link.id}`)).slice(0, 10)}@telegram.invalid`;
+    const { data: created, error: e1 } = await db.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: { name: link.label },
+      app_metadata: { lumora_judge: link.id },
+    });
+    if (e1 || !created.user) {
+      console.error("judge createUser", e1?.message);
+      return { status: "error" };
+    }
+    const { error: e2 } = await db.rpc("judge_link_bind", { lid: link.id, uid: created.user.id });
+    if (e2) {
+      console.error("judge_link_bind", e2.message);
+      return { status: "error" };
+    }
+  }
+  const { data, error: e3 } = await db.auth.admin.generateLink({ type: "magiclink", email });
+  if (e3 || !data.properties?.hashed_token) {
+    console.error("generateLink", e3?.message);
+    return { status: "error" };
+  }
+  return { status: "ok", token_hash: data.properties.hashed_token };
+}
+
 async function webappLogin(initData: string) {
   const p = new URLSearchParams(initData);
   const hash = p.get("hash") ?? "";
@@ -1164,6 +1208,7 @@ Deno.serve(async (req) => {
   if (body0.action === "login_start") return json(await loginStart());
   if (body0.action === "login_poll") return json(await loginPoll(String(body0.id ?? ""), String(body0.secret ?? "")));
   if (body0.action === "webapp_login") return json(await webappLogin(String(body0.initData ?? "")));
+  if (body0.action === "judge_login") return json(await judgeLogin(String(body0.token ?? "")));
 
   const user = await siteUser(req);
   if (!user) return json({ error: "signInFirst" }, 401);

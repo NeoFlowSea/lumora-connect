@@ -9,6 +9,7 @@ import { t } from "../i18n";
 export type ProjectLink = { label: string; url: string };
 export type Submission = { links: ProjectLink[]; note: string; sentAt: string | null; closed: boolean };
 export type Criterion = { key: string; max: number };
+export type JudgeLink = { id: string; label: string; token: string; hackathonId: string | null; used: boolean; usedAt: string | null; revoked: boolean; scores: number };
 /** a project sent through the #/submit link (supabase/migrations/0031, 0032) */
 export type TeamProject = {
   description: string;
@@ -115,4 +116,8 @@ export const judging = {
   /** numbers of one event, or of all events */
   stats: (hid: string | null = null) => call<EventStats[]>("ev_stats", { hid }),
   setFlag: (hid: string, flag: "submitClosed" | "judgingClosed", val: boolean) => call<void>("ev_set_flag", { hid, flag, val }),
+  /** judge links (#/judge/<token>, migration 0035), admins only */
+  links: () => call<JudgeLink[]>("adm_judge_links"),
+  createLink: (hid: string, label: string) => call<{ id: string; label: string; token: string }>("adm_judge_link_create", { hid, lbl: label }),
+  revokeLink: (id: string) => call<void>("adm_judge_link_revoke", { lid: id }),
 };

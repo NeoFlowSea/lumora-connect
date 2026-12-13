@@ -36,7 +36,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
   const s = statsNow();
   // volunteers run the check-in desk and judges score teams; they see nothing else
   const level = (user as AdminProfile).level;
-  const visible = level === "volunteer" ? sections.filter((x) => x.key === "checkin") : level === "judge" ? sections.filter((x) => x.key === "judging" || x.key === "projects") : sections;
+  const visible = level === "volunteer" ? sections.filter((x) => x.key === "checkin") : level === "judge" ? sections.filter((x) => x.key === "judging" || x.key === "projects") : level === "revoked" ? [] : sections;
   const countFor = (k: AdminSection) => (k === "companies" ? s.pendingCompanies : k === "verification" ? s.pendingVerifications : 0);
 
   async function signOut() {

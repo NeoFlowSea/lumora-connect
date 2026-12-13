@@ -28,6 +28,7 @@ const AuthScreen = lazy(() => import("./auth/AuthScreen").then((m) => ({ default
 const Onboarding = lazy(() => import("./onboarding/Onboarding").then((m) => ({ default: m.Onboarding })));
 const Legal = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Legal })));
 const SubmitProject = lazy(() => import("./pages/SubmitProject").then((m) => ({ default: m.SubmitProject })));
+const JudgeEntry = lazy(() => import("./pages/JudgeEntry").then((m) => ({ default: m.JudgeEntry })));
 import { ComingSoon } from "./pages/ComingSoon";
 import { canSeeConnect } from "./lib/access";
 import { inMiniApp } from "./lib/telegramApp";
@@ -48,6 +49,7 @@ const AdminApp = lazy(() => import("./admin/AdminApp").then((m) => ({ default: m
    #/login, #/register, #/forgot, #/reset?token=, #/confirm?token=
    #/onboarding            first steps after sign-up
    #/submit, #/submit/:id  a team lead sends the project (signed in; the link the organizers share)
+   #/judge/:token         a judge link: signs in as that judge, opens #/admin/judging
    #/app/<tab>/...         talent and company app (signed in)
    #/app/talent/:id        talent page (signed in)
    #/admin/...             admin (admins only)
@@ -126,6 +128,12 @@ export default function App() {
     page = (
       <PublicFrame>
         <CompanyPage key={sub} id={sub} />
+      </PublicFrame>
+    );
+  } else if (section === "judge" && sub) {
+    page = (
+      <PublicFrame bare>
+        <JudgeEntry token={sub} />
       </PublicFrame>
     );
   } else if (section === "submit") {
