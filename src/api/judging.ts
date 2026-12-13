@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { apiError } from "./index";
+import { t } from "../i18n";
 
 /* Judging and event numbers (supabase/migrations/0009). Every call is a database function that
    checks who may use it: teams send their project links, judges score, organizers see the
@@ -8,6 +9,16 @@ import { apiError } from "./index";
 export type ProjectLink = { label: string; url: string };
 export type Submission = { links: ProjectLink[]; note: string; sentAt: string | null; closed: boolean };
 export type Criterion = { key: string; max: number };
+/** a project sent through the #/submit link (supabase/migrations/0031, 0032) */
+export type TeamProject = {
+  description: string;
+  projectUrl: string;
+  slidesUrl: string;
+  slidesPath: string;
+  slidesName: string;
+  by: string;
+  updatedAt: string;
+};
 export type JudgeEvent = { id: string; title: string; city: string; start: string; teams: number };
 export type TeamCard = {
   id: string;
@@ -19,7 +30,18 @@ export type TeamCard = {
   links: ProjectLink[];
   note: string;
   sentAt: string | null;
+  projects: TeamProject[];
 };
+
+/** every web link of a team: those sent from the team page and those of projects sent through the link */
+export function teamLinks(team: Pick<TeamCard, "links" | "projects">): ProjectLink[] {
+  const out = [...team.links];
+  for (const p of team.projects ?? []) {
+    if (p.projectUrl) out.push({ label: t("admin.judge.project"), url: p.projectUrl });
+    if (p.slidesUrl) out.push({ label: t("admin.judge.slides"), url: p.slidesUrl });
+  }
+  return out;
+}
 export type MyScore = { vals: Record<string, number>; total: number; comment: string };
 export type JudgeBoard = { title: string; city: string; criteria: Criterion[]; onlyArrived: boolean; teams: (TeamCard & { mine: MyScore | null })[] };
 export type Scoreboard = {

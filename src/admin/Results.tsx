@@ -1,6 +1,6 @@
 import { ArrowLeft, BarChart3, Download, Trophy } from "lucide-react";
 import { api } from "../api";
-import { judging, type EventStats, type Scoreboard } from "../api/judging";
+import { judging, teamLinks, type EventStats, type Scoreboard } from "../api/judging";
 import { useAction, useApi } from "../api/hooks";
 import type { Result } from "../api/types";
 import { Card, Empty, ErrorNote, Skeleton, Spinner } from "../components/form";
@@ -125,7 +125,7 @@ function EventBoard({ id }: { id: string }) {
 
   function csv(b: Scoreboard) {
     const head = ["#", "team", "people", "arrived", ...b.judges.map((j) => j.name), "average", "links"];
-    const rows = b.teams.map((x, i) => [i + 1, x.name, x.people, x.arrived, ...b.judges.map((j) => x.scores[j.id]?.total ?? ""), x.avg ?? "", x.links.map((l) => l.url).join(" ")]);
+    const rows = b.teams.map((x, i) => [i + 1, x.name, x.people, x.arrived, ...b.judges.map((j) => x.scores[j.id]?.total ?? ""), x.avg ?? "", teamLinks(x).map((l) => l.url).join(" ")]);
     const text = [head, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
@@ -214,7 +214,7 @@ function EventBoard({ id }: { id: string }) {
                         <div className="font-semibold">{x.name}</div>
                         <div className="text-[12px] text-mist">
                           {t("admin.judge.people", { n: x.people, here: x.arrived })}
-                          {x.links.length > 0 && <> · {x.links.map((l, k) => (
+                          {teamLinks(x).length > 0 && <> · {teamLinks(x).map((l, k) => (
                             <a key={k} href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky hover:underline">
                               {k > 0 ? ", " : ""}
                               {l.label || "link"}

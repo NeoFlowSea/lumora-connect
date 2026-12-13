@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, Gavel, Users } from "lucide-react";
-import { judging, type Criterion, type JudgeBoard } from "../api/judging";
+import { Check, ExternalLink, FolderGit2, Gavel, Presentation, Users } from "lucide-react";
+import { judging, type Criterion, type JudgeBoard, type TeamProject } from "../api/judging";
+import { projects as projectsApi } from "../api/projects";
 import { useAction, useApi } from "../api/hooks";
 import { Card, Empty, ErrorNote, Select, Skeleton, Spinner, Textarea } from "../components/form";
 import { Pill, btn, useToast } from "../components/ui";
@@ -112,6 +113,7 @@ function Board({ hid }: { hid: string }) {
                     <Pill tone="line">{t("admin.judge.notScored")}</Pill>
                   )}
                 </div>
+                {team.projects?.map((p, i) => <SentProject key={i} p={p} />)}
                 {team.links.length > 0 ? (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {team.links.map((l, i) => (
@@ -122,9 +124,9 @@ function Board({ hid }: { hid: string }) {
                       </li>
                     ))}
                   </ul>
-                ) : (
+                ) : !team.projects?.length ? (
                   <p className="mt-3 text-[13px] text-mist">{t("admin.judge.noLinks")}</p>
-                )}
+                ) : null}
                 {team.note && <p className="mt-2 whitespace-pre-line text-[14px]">{team.note}</p>}
                 {open === team.id ? (
                   <ScoreForm
@@ -146,6 +148,38 @@ function Board({ hid }: { hid: string }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/* a project the team lead sent through the link: description, project link, presentation */
+function SentProject({ p }: { p: TeamProject }) {
+  const open = useAction(async () => {
+    const url = await projectsApi.fileLink(p.slidesPath);
+    window.open(url, "_blank", "noopener");
+  });
+  const chip = "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] font-semibold text-sky hover:border-sky md:min-h-9";
+  return (
+    <div className="mt-3 rounded-lg bg-paper px-3 py-3">
+      {p.description && <p className="whitespace-pre-line text-[14px] leading-relaxed">{p.description}</p>}
+      <div className={`${p.description ? "mt-2.5" : ""} flex flex-wrap gap-2`}>
+        <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className={chip}>
+          <FolderGit2 size={14} aria-hidden /> {t("admin.judge.project")} <ExternalLink size={13} aria-hidden />
+        </a>
+        {p.slidesPath ? (
+          <button type="button" onClick={() => open.run()} disabled={open.pending} className={chip}>
+            {open.pending ? <Spinner /> : <Presentation size={14} aria-hidden />} {t("admin.judge.slides")}
+          </button>
+        ) : p.slidesUrl ? (
+          <a href={p.slidesUrl} target="_blank" rel="noopener noreferrer" className={chip}>
+            <Presentation size={14} aria-hidden /> {t("admin.judge.slides")} <ExternalLink size={13} aria-hidden />
+          </a>
+        ) : (
+          <span className="inline-flex min-h-11 items-center text-[13px] text-mist md:min-h-9">{t("admin.judge.noSlides")}</span>
+        )}
+      </div>
+      <ErrorNote>{open.error}</ErrorNote>
+      {p.by && <p className="mt-2 text-[12px] text-mist">{t("admin.judge.sentBy", { name: p.by })}</p>}
     </div>
   );
 }
