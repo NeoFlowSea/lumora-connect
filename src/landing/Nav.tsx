@@ -1,7 +1,7 @@
 import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useState, type MouseEvent } from "react";
-import { Building2, Handshake, House, Info, Mail, Menu, Trophy, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useLang } from "../i18n";
 import { useSession } from "../api/hooks";
 import { LogoTile } from "../components/Logo";
@@ -12,7 +12,8 @@ import { onAnchor, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 
 /* Site header for the Lumora home, Lumora Connect and the public pages.
-   Links: Lumora (home), About, Hackathons, Connect, Jobs, Contacts; the page you are on is marked.
+   Links: Lumora (home), About, Hackathons, Partners, Contacts, Connect, text only (owner, 16 Dec:
+   no icons, it should look more professional); the page you are on is marked.
    Desktop: links, language, sign in and one orange button.
    Phones: logo, the orange button and a menu with the same links as 48px rows. */
 export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
@@ -38,13 +39,13 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
   const links = [
     // natural width, so the links sit close together in every language; the labels are short in all
     // three, so switching language moves them only a little
-    { k: "home.nav.lumora", href: "#/", icon: House, on: page === "" },
-    { k: "home.nav.about", href: "#/about", icon: Info, on: page === "about" },
-    { k: "home.nav.hackathons", href: "#/hackathons", icon: Trophy, on: page === "hackathons" },
-    { k: "home.nav.partners", href: "#/partners", icon: Building2, on: page === "partners" },
-    { k: "home.nav.contact", href: "#/contacts", icon: Mail, on: page === "contacts" },
+    { k: "home.nav.lumora", href: "#/", on: page === "" },
+    { k: "home.nav.about", href: "#/about", on: page === "about" },
+    { k: "home.nav.hackathons", href: "#/hackathons", on: page === "hackathons" },
+    { k: "home.nav.partners", href: "#/partners", on: page === "partners" },
+    { k: "home.nav.contact", href: "#/contacts", on: page === "contacts" },
     // Lumora Connect last: a separate product (jobs live inside it, not in this menu)
-    { k: "home.nav.connect", href: "#/connect", icon: Handshake, on: page === "connect" || page === "company" },
+    { k: "home.nav.connect", href: "#/connect", on: page === "connect" || page === "company" },
   ];
 
   const signedIn = !!user;
@@ -69,8 +70,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
         <nav aria-label={t("landing.nav.label")} className="hidden items-center gap-2 xl:flex">
           {links.map((l) => (
             // the page you are on lights up in orange (nav-on in index.css)
-            <a key={l.href} href={l.href} onClick={(e) => follow(e, l.href)} aria-current={l.on ? "page" : undefined} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-[15px] transition-colors ${l.on ? "nav-on font-semibold text-accent" : "text-mist hover:bg-tint hover:text-ink"}`}>
-              <l.icon size={17} aria-hidden className="shrink-0" />
+            <a key={l.href} href={l.href} onClick={(e) => follow(e, l.href)} aria-current={l.on ? "page" : undefined} className={`inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-[15px] transition-colors ${l.on ? "nav-on font-semibold text-accent" : "text-mist hover:bg-tint hover:text-ink"}`}>
               {t(l.k)}
             </a>
           ))}
@@ -104,8 +104,7 @@ export function Nav({ onOpenApp }: { onOpenApp: () => void }) {
         <div id="site-menu" className="border-t border-line bg-paper xl:hidden">
           <nav aria-label={t("landing.nav.label")} className={`${wrap} grid py-2`}>
             {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={(e) => follow(e, l.href)} aria-current={l.on ? "page" : undefined} className={`flex min-h-12 items-center gap-3 border-b border-line text-[16px] last:border-b-0 ${l.on ? "nav-on font-semibold text-accent" : "text-ink/85"}`}>
-                <l.icon size={18} aria-hidden className="shrink-0" />
+              <a key={l.href} href={l.href} onClick={(e) => follow(e, l.href)} aria-current={l.on ? "page" : undefined} className={`flex min-h-12 items-center border-b border-line text-[16px] last:border-b-0 ${l.on ? "nav-on font-semibold text-accent" : "text-ink/85"}`}>
                 {t(l.k)}
               </a>
             ))}
