@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { ArrowLeft, CalendarDays, Check, Clock, Copy, ExternalLink, Globe, MapPin, Plus, Trophy, Users, X } from "lucide-react";
 import { api, localNow, myMemberRows, statusLabel } from "../api";
 import { useAction, useApi, useSession } from "../api/hooks";
-import type { Badge, Hackathon, TalentProfile, TeamMember, TeamMemberInput, TeamRegistration } from "../api/types";
+import type { Badge, Hackathon, Standing, TalentProfile, TeamMember, TeamMemberInput, TeamRegistration } from "../api/types";
 import { ConnectTelegramButton, useTelegramLink } from "./parts/telegram";
 import { ProjectLinks } from "./parts/ProjectLinks";
 import { Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner, Textarea, when } from "../components/form";
@@ -513,6 +513,28 @@ function Podium({ names }: { names: string[] }) {
   );
 }
 
+/** every team's place after a round; places without a score were set by the jury */
+function Standings({ list }: { list: Standing[] }) {
+  const score = (v: number) => v.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return (
+    <details className="group">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-[14px] font-semibold text-sky hover:underline md:min-h-0">
+        {t("app.hack.standings", { n: list.length })}
+      </summary>
+      <ol className="mt-2 grid gap-0.5">
+        {list.map((s, i) => (
+          <li key={s.team + i} className="flex min-w-0 items-center gap-2.5 border-b border-line py-1.5 text-[14px] last:border-0">
+            <span className="w-7 shrink-0 text-right font-semibold tabular-nums text-sky">{s.place}</span>
+            <span className="min-w-0 flex-1 break-words">{s.team}</span>
+            <span className="shrink-0 text-[13px] tabular-nums text-mist">{s.score === null ? t("app.hack.juryChoice") : score(s.score)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-[12px] text-mist">{t("app.hack.standingsNote")}</p>
+    </details>
+  );
+}
+
 function RoundCard({ h }: { h: Hackathon }) {
   return (
     <button
@@ -700,6 +722,7 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
                 ) : (
                   <p className="text-[14px] text-mist">{t("app.hack.podiumUnknown")}</p>
                 )}
+                {(h.standings?.length ?? 0) > 3 && <Standings list={h.standings!} />}
               </div>
             </Block>
           )}

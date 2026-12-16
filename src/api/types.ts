@@ -304,6 +304,12 @@ export interface Result {
   teamId: string;
 }
 
+export interface Standing {
+  place: number;
+  team: string;
+  score: number | null;
+}
+
 export interface Hackathon {
   id: string;
   title: string;
@@ -355,6 +361,8 @@ export interface Hackathon {
   results: Result[];
   /** past rounds imported from Lumora history: podium team names and turnout */
   podium: string[];
+  /** every team's place after a round (migration 0037); score null = place set by the jury */
+  standings?: Standing[];
   participants: number;
   photo: string;
   demo: boolean;
