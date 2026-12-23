@@ -73,7 +73,7 @@ export function EventPreview({ ev }: { ev: HackathonInput }) {
             {shown.map((p) => (
               <li key={p.place} className="flex justify-between gap-3">
                 <span className="shrink-0 font-semibold">{placeTitle(p.title) || t("app.hack.placeN", { n: p.place })}</span>
-                <span className="min-w-0 truncate text-right text-mist">{p.prize || t("app.hack.prizeTbd")}</span>
+                <span className="min-w-0 truncate text-right text-mist">{p.prize || (ev.status === "finished" ? "—" : t("app.hack.prizeTbd"))}</span>
               </li>
             ))}
           </ul>

@@ -232,6 +232,9 @@ export const lumora = {
       figures when they are known and remove the field from `placeholder`. */
   rounds: [
     { id: "r-tashkent-2026-12", city: "Tashkent", venue: "Ground Zero", date: "2026-12-13", participants: 0, teams: 26, partners: ["Samsung"], podium: ["UTOPIA-v2", "ForkBomb", "Claude's Plan"], case: "" },
+    // Namangan and Surkhandarya: no winners, prizes or turnout published yet
+    { id: "r-namangan-2026-12", city: "Namangan", venue: "NIS AI School", date: "2026-12-13", participants: 0, teams: 0, partners: ["Samsung"], podium: [], case: "" },
+    { id: "r-surkhandarya-2026-12", city: "Surkhandarya", venue: "Presidential School", date: "2026-12-13", participants: 0, teams: 0, partners: ["Samsung"], podium: [], case: "" },
     { id: "r-tashkent-2026-10", city: "Tashkent", venue: "School 21", date: "2026-10-31", participants: 120, teams: 21, partners: ["AICA", "AI Alliance", "IT Park Uzbekistan", "MediaPark"], podium: ["ByteCraft", "NeoLab", "Pixel Forge"], placeholder: ["podium"], case: "" },
     { id: "r-andijan-2026-10", city: "Andijan", venue: "SAT Tashkent", date: "2026-10-04", participants: 64, teams: 0, partners: ["AICA", "AI Alliance"], podium: ["LaDele", "Technest", "Marshals"], case: "Students are losing interest in paper tests. How to digitalize learning?", placeholder: ["participants"] },
     { id: "r-sirdaryo-2026-10", city: "Guliston", venue: "Guliston Academy", date: "2026-10-04", participants: 58, teams: 0, partners: ["AICA", "AI Alliance"], podium: ["ForkBomb", "SayxunDev", "PlacePulse"], case: "The gap between advertised image and real quality in service places. How to build trust?", placeholder: ["participants"] },

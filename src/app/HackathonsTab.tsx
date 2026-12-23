@@ -824,31 +824,34 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
             </section>
           )}
 
-          <Block title={t("app.hack.prizes")}>
-            <ul className="grid gap-2">
-              {h.places.map((p) => (
-                <li key={p.place} className="flex min-w-0 items-start justify-between gap-3 rounded-lg bg-paper/50 px-3 py-2.5 text-[14px]">
-                  <span className="flex shrink-0 items-center gap-2 font-semibold">
-                    <Trophy size={14} className={p.place === 1 ? "text-accent" : "text-sky"} /> {placeTitle(p.title)}
-                  </span>
-                  <span className="min-w-0 break-words text-right text-mist">{p.prize || t("app.hack.prizeTbd")}</span>
-                </li>
-              ))}
-            </ul>
-            {h.nominations.length > 0 && (
-              <div className="mt-3">
-                <div className="mb-1.5 text-[13px] text-mist">{t("app.hack.nominations")}</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {h.nominations.map((n) => (
-                    <span key={n} className="rounded-md bg-tint px-2 py-0.5 text-[13px] text-sky">
-                      {n}
+          {/* a finished round with no known prizes shows no empty "to be announced" list */}
+          {(!finished || h.places.some((p) => p.prize) || h.nominations.length > 0 || h.finalists > 0) && (
+            <Block title={t("app.hack.prizes")}>
+              <ul className="grid gap-2">
+                {h.places.map((p) => (
+                  <li key={p.place} className="flex min-w-0 items-start justify-between gap-3 rounded-lg bg-paper/50 px-3 py-2.5 text-[14px]">
+                    <span className="flex shrink-0 items-center gap-2 font-semibold">
+                      <Trophy size={14} className={p.place === 1 ? "text-accent" : "text-sky"} /> {placeTitle(p.title)}
                     </span>
-                  ))}
+                    <span className="min-w-0 break-words text-right text-mist">{p.prize || (finished ? "" : t("app.hack.prizeTbd"))}</span>
+                  </li>
+                ))}
+              </ul>
+              {h.nominations.length > 0 && (
+                <div className="mt-3">
+                  <div className="mb-1.5 text-[13px] text-mist">{t("app.hack.nominations")}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {h.nominations.map((n) => (
+                      <span key={n} className="rounded-md bg-tint px-2 py-0.5 text-[13px] text-sky">
+                        {n}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
-            {h.finalists > 0 && <p className="mt-3 text-[13px] text-mist">{tp("app.hack.finalistsN", h.finalists)}</p>}
-          </Block>
+              )}
+              {h.finalists > 0 && <p className="mt-3 text-[13px] text-mist">{tp("app.hack.finalistsN", h.finalists)}</p>}
+            </Block>
+          )}
 
           <Block title={t("app.hack.whoCanJoin")}>
             <dl className="text-[14px]">
