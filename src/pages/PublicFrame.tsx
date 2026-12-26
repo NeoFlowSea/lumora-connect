@@ -19,7 +19,7 @@ export function PublicFrame({ children, tab = "opportunities", bare = false }: {
   return (
     <div className="flex min-h-[100svh] flex-col bg-paper pb-16 md:pb-0">
       <Nav onOpenApp={openApp} />
-      <main className="flex-1 pt-18">{children}</main>
+      <main className="flex-1 pt-32 lg:pt-24">{children}</main>
       <Footer />
       <SiteTabs />
     </div>

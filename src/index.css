@@ -2,38 +2,38 @@
 @import "./theme/palettes.css";
 
 @theme {
-  /* "Bright", the default since Dec 2026: white pages and flat full-colour bands in cobalt, orange,
-     sun and mint (the owner's reference: hackduke.org). The bands are the .band-* classes below.
-     Dark mode and the two earlier designs redefine these in src/theme/palettes.css. */
-  --color-paper: #ffffff; /* page background */
-  --color-cloud: #eef3ff; /* photo placeholders, quiet fills */
+  /* "Day", since 26 Dec 2026: the site is one hackathon day. Indigo ink and the logo blue by day, lamp
+     yellow by night. These are the values for the app, the admin and plain pages; on the site pages
+     src/landing/day/hour.ts moves the same tokens with the clock. Dark mode and the earlier designs
+     redefine them in src/theme/palettes.css. */
+  --color-paper: #f4f7ff; /* page background */
+  --color-cloud: #e3ebfb; /* photo placeholders, quiet fills */
   --color-surface: #ffffff; /* cards and panels */
-  --color-blue: #0b46c9; /* secondary fills, icons */
-  --color-blue-deep: #0b46c9; /* strong bands */
-  --color-sky: #0b46c9; /* blue text and links (7.6:1 on white) */
-  --color-sky-soft: #4b7bea;
-  --color-tint: rgba(11, 70, 201, 0.07);
-  --color-tint-2: rgba(11, 70, 201, 0.14);
-  --color-accent: #0b46c9; /* the one main action per screen, active tab, key numbers */
-  --color-accent-deep: #08369e;
+  --color-blue: #1e4fa3; /* secondary fills, icons */
+  --color-blue-deep: #1e4fa3; /* strong panels */
+  --color-sky: #1e4fa3; /* blue text and links (7:1 on white) */
+  --color-sky-soft: #4a78d0;
+  --color-tint: rgba(30, 79, 163, 0.08);
+  --color-tint-2: rgba(30, 79, 163, 0.16);
+  --color-accent: #1e4fa3; /* the one main action per screen, active tab, key numbers */
+  --color-accent-deep: #173f84;
   --color-on-accent: #ffffff; /* text on accent buttons */
   --color-go: #15803d; /* dark green: only the hackathon Register buttons, with white text (5:1) */
   --color-go-deep: #166534;
-  --color-ink: #0e1a3a; /* main text */
-  --color-mist: #4c5875; /* secondary text (7:1 on white) */
-  --color-line: rgba(14, 26, 58, 0.13);
+  --color-ink: #17174a; /* main text */
+  --color-mist: #4b4f7a; /* secondary text (7:1 on white) */
+  --color-line: rgba(23, 23, 74, 0.15);
   --color-good: #15803d;
   --color-bad: #c53030;
   --color-bad-ink: #b42318; /* error text */
   --color-glow: transparent; /* the glow of the current header link: only in the earlier designs */
-  --color-spot: rgba(11, 70, 201, 0.06); /* cursor spotlight on cards */
-  --color-logo: #0b46c9; /* the shield's blue */
-  /* the band and shape colours, the same in light and dark */
-  --color-cobalt: #0b46c9;
-  --color-orange: #d1450b; /* white text on it: 4.6:1 */
-  --color-flame: #e5561a; /* the same orange a step brighter, for shapes with no text on them */
-  --color-sun: #f7af1d; /* dark text only */
-  --color-mint: #35c79b; /* dark text only */
+  --color-spot: rgba(30, 79, 163, 0.06); /* cursor spotlight on cards */
+  --color-logo: #1e4fa3; /* the shield's blue */
+  /* the same at any hour */
+  --color-night: #1c1a55; /* night panels and the footer, white text */
+  --color-lamp: #ffc53d; /* lamp light: dark text only */
+  --color-rose: #f9a081; /* dusk: dark text only */
+  --color-frame: #1e4fa3; /* the frame that appears by the guide cursor */
   --font-display: "Onest", system-ui, sans-serif; /* headings */
   --font-body: "Onest", system-ui, sans-serif; /* all text */
   --font-glitch: "Rubik Glitch", "Onest", sans-serif; /* the landing hackathon heading only */
@@ -236,54 +236,28 @@ textarea {
   26% { opacity: 0; }
 }
 
-/* Full-colour bands (Band in src/landing/parts.tsx). Each one redefines the tokens inside it, so
-   buttons, links and text in a band need no special classes. .on-paper turns a card back. */
-.band-cobalt,
-.band-orange {
-  --color-ink: #ffffff;
-  --color-mist: rgba(255, 255, 255, 0.92);
-  --color-line: rgba(255, 255, 255, 0.32);
-  --color-tint: rgba(255, 255, 255, 0.12);
-  --color-tint-2: rgba(255, 255, 255, 0.22);
-  --color-sky: #ffffff;
-  --color-accent: #ffffff;
-  --color-accent-deep: #e6edff;
-  --color-blue: rgba(255, 255, 255, 0.18);
-  --color-blue-deep: rgba(255, 255, 255, 0.28);
-  --color-spot: transparent;
-  color: var(--color-ink);
+/* The day (src/landing/day). The frame fades in by itself when the guide cursor is near. */
+.day-frame {
+  position: absolute;
+  border: 2px solid var(--color-frame);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--day-glass, #ffffff) 55%, transparent);
+  opacity: 0;
 }
-.band-cobalt {
-  background-color: var(--color-cobalt);
-  --color-on-accent: #0b46c9;
+.day-frame-night {
+  --color-frame: var(--color-lamp);
+  background: none;
 }
-.band-orange {
-  background-color: var(--color-orange);
-  --color-on-accent: #a83404;
+@keyframes day-twinkle {
+  50% { opacity: 0.25; }
 }
-.band-sun,
-.band-mint {
-  --color-ink: #0e1a3a;
-  --color-mist: rgba(14, 26, 58, 0.88);
-  --color-line: rgba(14, 26, 58, 0.28);
-  --color-tint: rgba(14, 26, 58, 0.08);
-  --color-tint-2: rgba(14, 26, 58, 0.14);
-  --color-sky: #0e1a3a;
-  --color-accent: #0e1a3a;
-  --color-accent-deep: #1b2b58;
-  --color-on-accent: #ffffff;
-  --color-spot: transparent;
-  color: var(--color-ink);
+.day-twinkle {
+  animation: day-twinkle 4.2s ease-in-out infinite;
 }
-.band-sun {
-  background-color: var(--color-sun);
-}
-.band-mint {
-  background-color: var(--color-mint);
-}
-/* a header that lies over a band keeps the band's colour behind it */
-.band-clear {
-  background-color: transparent;
+/* a pointed arch, as in the portals of Samarkand and Bukhara */
+.day-arch {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 97V34C2 18 26 11 50 0C74 11 98 18 100 34V97Q100 100 96 100H4Q0 100 0 97Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 97V34C2 18 26 11 50 0C74 11 98 18 100 34V97Q100 100 96 100H4Q0 100 0 97Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
 }
 
 .scrollbar-none::-webkit-scrollbar {

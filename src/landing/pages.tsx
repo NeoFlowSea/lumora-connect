@@ -22,9 +22,9 @@ const CHANNELS: [string, string, string, LucideIcon][] = [
 
 export function AboutPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to} tone="orange">
+    <SitePage to={to} hours={[8.5, 15]}>
       <PageHero
-        tone="orange"
+        photoName="tashkent-stage"
         title={<Stable k="home.about.title" />}
         text={<p><Stable k="home.about.lead" /></p>}
       />
@@ -39,9 +39,9 @@ export function AboutPage({ to }: { to?: string }) {
 
 export function HackathonsPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to} tone="mint">
+    <SitePage to={to} hours={[10, 18]}>
       <PageHero
-        tone="mint"
+        photoName="school21-pitch"
         title={<Stable k="home.hackathons.title" />}
         text={
           <>
@@ -60,9 +60,8 @@ export function HackathonsPage({ to }: { to?: string }) {
 
 export function ContactsPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to} tone="cobalt">
+    <SitePage to={to} hours={[16.5, 20.5]}>
       <PageHero
-        tone="cobalt"
         title={<Stable k="home.contact.title" />}
         text={
           <>
@@ -77,7 +76,7 @@ export function ContactsPage({ to }: { to?: string }) {
         }
         aside={
           // the Lumora mark with the official channels under it
-          <div className="on-paper flex w-full flex-col items-center justify-center gap-8 rounded-xl bg-surface p-8 md:aspect-[4/5]">
+          <div className="flex w-full flex-col items-center justify-center gap-8 rounded-xl bg-surface p-8 md:aspect-[4/5]">
             <LogoTile size={150} />
             <div className="w-full max-w-[300px]">
               <p className="text-center text-[14px] font-medium text-sky"><Stable k="home.contacts.channelsTitle" /></p>

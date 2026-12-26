@@ -1,7 +1,7 @@
 /* Palettes of the site.
-   The page carries <html data-palette="bright|lumora|classic" data-theme="light|dark"> (src/theme/theme.ts).
-   - "bright" light: the default, its values are the @theme block in src/index.css.
-   - "bright" dark: the first block below; viewers switch with the sun/moon button in the header.
+   The page carries <html data-palette="day|lumora|classic" data-theme="light|dark"> (src/theme/theme.ts).
+   - "day" light: the default, its values are the @theme block in src/index.css.
+   - "day" dark: the first block below; viewers switch with the sun/moon button in the header.
    - "lumora": the logo blue and white of December 2026, light and dark.
    - "classic": the navy design used until December 2026 (dark only). Also kept whole as the git tag
      design-navy-2026-12.
@@ -10,53 +10,26 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #0a1230;
-  --color-cloud: #101b42;
-  --color-surface: #131f4a;
-  --color-blue: #2f66e6;
-  --color-blue-deep: #0b46c9;
-  --color-sky: #a9c2ff;
-  --color-sky-soft: #4b7bea;
-  --color-tint: rgba(98, 140, 255, 0.14);
-  --color-tint-2: rgba(98, 140, 255, 0.26);
-  --color-accent: #2f66e6;
-  --color-accent-deep: #2455cc;
-  --color-on-accent: #ffffff;
-  --color-ink: #f2f5ff;
-  --color-mist: #aebadb;
-  --color-line: rgba(255, 255, 255, 0.14);
+  --color-paper: #14133f;
+  --color-cloud: #0f0e33;
+  --color-surface: #211f5c;
+  --color-blue: #3f49b0;
+  --color-blue-deep: #2f3a9a;
+  --color-sky: #ffd675;
+  --color-sky-soft: #6f79d8;
+  --color-tint: rgba(255, 255, 255, 0.09);
+  --color-tint-2: rgba(255, 255, 255, 0.17);
+  --color-accent: #ffc53d;
+  --color-accent-deep: #ffd675;
+  --color-on-accent: #17174a;
+  --color-ink: #ffffff;
+  --color-mist: #c3c6ee;
+  --color-line: rgba(255, 255, 255, 0.18);
   --color-good: #5dd08f;
   --color-bad: #ff6b6b;
   --color-bad-ink: #ffb3b3;
-  --color-spot: rgba(98, 140, 255, 0.16);
-  --color-logo: #0b46c9;
-}
-
-/* a white (or, in dark mode, navy) card inside a colour band: the page's own tokens again */
-.on-paper {
-  --color-ink: #0e1a3a;
-  --color-mist: #4c5875;
-  --color-line: rgba(14, 26, 58, 0.13);
-  --color-tint: rgba(11, 70, 201, 0.07);
-  --color-tint-2: rgba(11, 70, 201, 0.14);
-  --color-sky: #0b46c9;
-  --color-accent: #0b46c9;
-  --color-accent-deep: #08369e;
-  --color-on-accent: #ffffff;
-  --color-blue: #0b46c9;
-  --color-blue-deep: #0b46c9;
-  color: var(--color-ink);
-}
-:root[data-theme="dark"] .on-paper {
-  --color-ink: #f2f5ff;
-  --color-mist: #aebadb;
-  --color-line: rgba(255, 255, 255, 0.14);
-  --color-tint: rgba(98, 140, 255, 0.14);
-  --color-tint-2: rgba(98, 140, 255, 0.26);
-  --color-sky: #a9c2ff;
-  --color-accent: #2f66e6;
-  --color-accent-deep: #2455cc;
-  --color-blue: #2f66e6;
+  --color-spot: rgba(255, 255, 255, 0.06);
+  --color-frame: #ffc53d;
 }
 
 /* the logo blue and white design of December 2026 */
@@ -72,6 +45,7 @@
   --color-tint-2: rgba(30, 79, 163, 0.14);
   --color-accent: #1e4fa3;
   --color-accent-deep: #173f84;
+  --color-on-accent: #ffffff;
   --color-ink: #0f1b33;
   --color-mist: #56627c;
   --color-line: rgba(15, 27, 51, 0.11);

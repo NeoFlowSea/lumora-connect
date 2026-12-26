@@ -1,24 +1,29 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Lenis from "lenis";
 import { Nav } from "./Nav";
 import { Footer } from "./Footer";
 import { SiteTabs } from "./SiteTabs";
 import { openApp } from "../pages/PublicFrame";
-import { scrollToId, setLenis, type Tone } from "./parts";
-import { Guide } from "./GuideCursor";
+import { scrollToId, setLenis } from "./parts";
+import { Guide } from "./day/Guide";
+import { Sky } from "./day/Sky";
+import { MOTION_ALWAYS } from "../lib/motion";
 
-/* Frame of the site pages: header, smooth scroll on desktop, the guide cursor, footer and the bottom
-   tab bar on phones. `tone` is the colour band the page opens with: the header lies over it.
+/* Frame of the site pages: the sky and its clock, header, smooth scroll on desktop, the guide cursor,
+   footer and the bottom tab bar on phones. `hours` is the part of the day the page takes, from its top
+   to its bottom; stops with data-time set the clock in between.
    `to` is the section to open at ("#/?to=about"), or a plain anchor ("#faq"). */
-export function SitePage({ to, tone, children }: { to?: string; tone?: Tone; children: ReactNode }) {
+export function SitePage({ to, hours = [9, 15], children }: { to?: string; hours?: [number, number]; children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     // smooth scroll only on desktop with a fine pointer; phones keep native scrolling
-    const desktop = window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desktop = window.matchMedia("(pointer: fine) and (min-width: 768px)").matches;
+    const reduced = !MOTION_ALWAYS && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let lenis: Lenis | null = null;
     if (desktop && !reduced) {
-      lenis = new Lenis({ lerp: 0.12 });
+      lenis = new Lenis({ lerp: 0.09 });
       setLenis(lenis);
       const loop = (time: number) => {
         lenis?.raf(time);
@@ -48,14 +53,15 @@ export function SitePage({ to, tone, children }: { to?: string; tone?: Tone; chi
   }, [to]);
 
   return (
-    <>
-      <Guide />
-      <div className="min-h-[100svh] pb-16 md:pb-0">
-        <Nav onOpenApp={() => openApp()} tone={tone} />
+    <div ref={root} className="relative text-ink">
+      <Sky root={root} />
+      <Guide from={hours[0]} to={hours[1]} />
+      <Nav onOpenApp={() => openApp()} />
+      <div className="relative z-10 min-h-[100svh]">
         <main>{children}</main>
         <Footer />
       </div>
       <SiteTabs />
-    </>
+    </div>
   );
 }

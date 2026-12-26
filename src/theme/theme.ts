@@ -2,11 +2,11 @@ import { useSyncExternalStore } from "react";
 
 /* Site look: which palette, and light or dark.
    PALETTE picks the palette family (colours in src/index.css and src/theme/palettes.css):
-   - "bright": white pages with flat cobalt, orange, sun and mint bands, light and dark (Dec 2026);
+   - "day": indigo and the logo blue by day, lamp yellow by night; the site pages follow the clock (Dec 2026);
    - "lumora": logo blue and white, light and dark, the design before it (colours only);
    - "classic": the navy design used until December 2026 (dark only).
    To bring back the old look, set PALETTE = "classic" and publish. */
-export const PALETTE = "bright" as "bright" | "lumora" | "classic";
+export const PALETTE = "day" as "day" | "lumora" | "classic";
 
 export type Mode = "light" | "dark";
 const KEY = "lumora-theme";
@@ -27,7 +27,7 @@ export function applyTheme() {
   root.dataset.palette = PALETTE;
   root.dataset.theme = PALETTE === "classic" ? "dark" : mode;
   const bar = getComputedStyle(root).getPropertyValue("--color-paper").trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar || "#ffffff");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar || "#f4f7ff");
 }
 
 export function setMode(next: Mode) {

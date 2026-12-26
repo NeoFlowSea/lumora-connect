@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import type Lenis from "lenis";
 import { t } from "../i18n";
 import { pageOf } from "../lib/router";
-import { ShapeField, type Placed } from "./Shapes";
+import { MOTION_ALWAYS } from "../lib/motion";
 
 /* Small pieces shared by the landing sections, the site header and the footer. */
 
@@ -14,13 +14,13 @@ export function setLenis(l: Lenis | null) {
   lenis = l;
 }
 
-const NAV_OFFSET = 76;
+const NAV_OFFSET = 104;
 
 /** Scroll to a section on this page. Returns false when the section is not here (another page). */
 export function scrollToId(id: string, smooth = true): boolean {
   const el = document.getElementById(id);
   if (!el) return false;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = !MOTION_ALWAYS && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (lenis && smooth && !reduced) lenis.scrollTo(el, { offset: -NAV_OFFSET });
   else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET, behavior: smooth && !reduced ? "smooth" : "auto" });
   return true;
@@ -48,19 +48,6 @@ export function Section({ id, className = "", children }: { id?: string; classNa
   return (
     <section id={id} className={`py-16 md:py-28 ${className}`}>
       <div className={wrap}>{children}</div>
-    </section>
-  );
-}
-
-export type Tone = "cobalt" | "orange" | "sun" | "mint";
-
-/** a full-width flat colour band with shapes behind its content (.band-* in index.css sets the text and
-    button colours inside). `data-tone` tells the guide cursor which colours stand out here. */
-export function Band({ id, tone, shapes, className = "", children }: { id?: string; tone: Tone; shapes?: Placed[]; className?: string; children: ReactNode }) {
-  return (
-    <section id={id} data-tone={tone} className={`band-${tone} relative overflow-hidden ${className}`}>
-      {shapes && <ShapeField items={shapes} />}
-      <div className={`${wrap} relative`}>{children}</div>
     </section>
   );
 }
@@ -106,7 +93,7 @@ export function SectionHead({ title, lead, aside }: { title: ReactNode; lead?: R
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10">
       <div className="max-w-[880px]">
-        <h2 data-guide="title" className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]">{title}</h2>
+        <h2 data-guide className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]">{title}</h2>
         {lead && <p className="mt-6 max-w-[64ch] text-[17px] leading-relaxed text-mist">{lead}</p>}
       </div>
       {aside}

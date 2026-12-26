@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Building2, Check, ExternalLink, GraduationCap, Instagram, Linkedin, Send } from "lucide-react";
 import { LogoTile, Shield } from "../components/Logo";
-import { fmtDate, locale, useLang } from "../i18n";
+import { locale, useLang } from "../i18n";
 import { lumora, nextRoundOpen, teamPhoto } from "../content/lumora";
 import { btn } from "../components/ui";
 import { sectionLink } from "../lib/router";
@@ -9,298 +9,46 @@ import { Proof } from "./Proof";
 import { NextHackathon } from "./NextHackathon";
 import { Faq } from "./Faq";
 import { SitePage } from "./SitePage";
-import { HeroPhotos } from "./HeroPhotos";
 import { RegionMap } from "./RegionMap";
-import { CodeRegister } from "./CodeRegister";
 import { StepsLoop } from "./StepsLoop";
-import { Shape, ShapeField, type Placed } from "./Shapes";
-import { Band, Fade, Rise, Section, SectionHead, isExternal, onAnchor, spotMove, wrap, type Tone } from "./parts";
+import { ArchPhoto, Awards, Dawn, DrawCase, Morning, NightMap, Programme, Tomorrow } from "./day/sections";
+import { Skyline } from "./day/Skyline";
+import { Fade, Rise, Section, SectionHead, isExternal, onAnchor, spotMove, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 
-/* Lumora home, #/. Short on purpose, one thought per screen: what Lumora is, how the day goes, why, the
-   next round, past rounds, numbers and partners, a word to partners. The detailed pages (pages.tsx) carry
-   the rest and reuse the sections below. Facts: src/content/lumora.ts.
-   Elements with data-guide are the stops of the guide cursor (GuideCursor.tsx). */
+/* Lumora home, #/: one hackathon day, from sunrise to lights out (src/landing/day). The detailed pages
+   (pages.tsx: About, Hackathons, Contacts) carry the rest and reuse the sections below.
+   Facts: src/content/lumora.ts. */
 export function Home({ to }: { to?: string }) {
   return (
-    <SitePage to={to} tone="cobalt">
-      <HomeHero />
-      <Day />
-      <Why />
-      {nextRoundOpen() ? <NextHackathon /> : <Planned />}
-      <Recent />
-      <Proof />
-      <ToPartners />
+    <SitePage to={to} hours={[8, 21]}>
+      <Dawn />
+      <Morning />
+      <Programme />
+      <DrawCase />
+      {nextRoundOpen() && <NextHackathon />}
+      <Awards />
+      <NightMap />
+      <Tomorrow />
+      <Proof numbers={false} />
     </SitePage>
   );
 }
 
-const follow = "inline-flex min-h-14 items-center justify-center rounded-lg bg-accent px-8 text-[17px] font-semibold text-on-accent transition-colors hover:bg-accent-deep";
-
-const HERO_SHAPES: Placed[] = [
-  // left: the arch and the star of the tilework, cropped by the edge
-  { kind: "star", color: "sun", at: { left: "-7vw", bottom: "20%" }, w: "clamp(120px,21vw,330px)", rot: 12, drift: 60, only: "md" },
-  { kind: "arch", color: "mint", at: { left: "5vw", bottom: "-9vw" }, w: "clamp(130px,23vw,360px)", rot: -8, drift: -40, only: "md" },
-  { kind: "arch", color: "white", line: true, at: { left: "7.2vw", bottom: "-7vw" }, w: "clamp(130px,23vw,360px)", rot: -2, drift: -70, only: "md" },
-  { kind: "slab", color: "orange", at: { left: "11vw", top: "19%" }, w: "clamp(70px,9.5vw,150px)", rot: 14, drift: -90, only: "md" },
-  { kind: "burst", color: "white", at: { left: "10vw", top: "17.5%" }, w: "clamp(26px,3vw,48px)", rot: 12, drift: -150, only: "md" },
-  { kind: "code", color: "white", at: { left: "31vw", bottom: "9%" }, w: "clamp(40px,4.6vw,72px)", rot: -10, drift: -120, only: "md" },
-  // right
-  { kind: "half", color: "mint", at: { right: "-3vw", top: "25%" }, w: "clamp(90px,12vw,190px)", rot: -62, drift: 80, only: "md" },
-  { kind: "shield", color: "orange", at: { right: "9vw", bottom: "20%" }, w: "clamp(100px,14vw,220px)", rot: 16, drift: -60, only: "md" },
-  { kind: "shield", color: "white", line: true, at: { right: "7.6vw", bottom: "22.5%" }, w: "clamp(100px,14vw,220px)", rot: 16, drift: -110, only: "md" },
-  { kind: "slab", color: "sun", at: { right: "-8vw", bottom: "-9vw" }, w: "clamp(180px,27vw,420px)", rot: -34, drift: 40, only: "md" },
-  { kind: "wave", color: "white", at: { right: "27vw", bottom: "8%" }, w: "clamp(60px,8vw,120px)", rot: -14, drift: -100, only: "md" },
-  { kind: "tri", color: "white", line: true, at: { right: "17vw", top: "18%" }, w: "clamp(22px,2.6vw,40px)", rot: 20, drift: -160, only: "md" },
-  { kind: "ring", color: "white", at: { left: "4vw", bottom: "46%" }, w: "clamp(28px,3.4vw,52px)", drift: -140, only: "md" },
-  // phones: a strip above the text and one below it
-  { kind: "slab", color: "orange", at: { left: "8%", top: "13%" }, w: "76px", rot: 14, drift: -50, only: "phone" },
-  { kind: "burst", color: "white", at: { left: "5%", top: "12%" }, w: "28px", rot: 12, drift: -80, only: "phone" },
-  { kind: "half", color: "mint", at: { right: "-22px", top: "15%" }, w: "96px", rot: -62, drift: 40, only: "phone" },
-  { kind: "star", color: "sun", at: { left: "-44px", bottom: "-12px" }, w: "150px", rot: 12, drift: 30, only: "phone" },
-  { kind: "arch", color: "mint", at: { left: "82px", bottom: "-58px" }, w: "104px", rot: -8, drift: -20, only: "phone" },
-  { kind: "shield", color: "orange", at: { right: "26px", bottom: "18px" }, w: "84px", rot: 16, drift: -30, only: "phone" },
-  { kind: "shield", color: "white", line: true, at: { right: "18px", bottom: "28px" }, w: "84px", rot: 16, drift: -60, only: "phone" },
-];
-
-function HomeHero() {
+/** top of the detailed pages: the title and a short text on the sky, a photo in an arch or `aside`, and the city */
+export function PageHero({ title, text, photoName, aside }: { title: ReactNode; text: ReactNode; photoName?: string; aside?: ReactNode }) {
   useLang();
   return (
-    <Band id="top" tone="cobalt" shapes={HERO_SHAPES} className="flex min-h-[100svh] items-center">
-      <div className="mx-auto max-w-[820px] pb-36 pt-44 text-center md:pb-24 md:pt-28">
-        <h1 data-guide="title" className="select-none text-balance text-[clamp(38px,5.7vw,80px)] font-semibold leading-[1.03] tracking-[-0.04em]"><Stable k="home.hero.title" /></h1>
-        <p className="mx-auto mt-8 max-w-[46ch] text-[18px] leading-relaxed text-mist md:text-[21px]"><Stable k="home.hero.steps" /></p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          {nextRoundOpen() ? (
-            // several cities on one day: the button leads to the block where people pick their city
-            <CodeRegister href={sectionLink("", "hackathons")} />
-          ) : (
-            // after the round: follow the channel for the next one
-            <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={follow}>
-              <Stable k="landing.next.follow" />
-            </a>
-          )}
-          <a href="#/hackathons" className="inline-flex min-h-14 items-center justify-center rounded-lg border-2 border-line px-8 text-[17px] font-semibold transition-colors hover:border-ink hover:bg-tint">
-            <Stable k="home.more" />
-          </a>
-        </div>
-      </div>
-    </Band>
-  );
-}
-
-/* What Lumora is in one sentence, then the day itself: morning, during the day, evening. */
-function Day() {
-  useLang();
-  const steps = [
-    { key: "case", edge: "border-mint", art: <CaseArt /> },
-    { key: "prototype", edge: "border-sun", art: <PrototypeArt /> },
-    { key: "pitch", edge: "border-orange", art: <PitchArt /> },
-  ];
-  return (
-    <Section id="about">
-      <div className="relative">
-        <p data-guide="title" className="max-w-[24ch] text-[clamp(28px,3.6vw,46px)] font-semibold leading-[1.15] tracking-[-0.03em]">
-          <Stable k="home.about.why" />
-        </p>
-        <More href="#/about" />
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[30%] lg:block">
-          <div className="absolute left-[4%] top-[8%] w-10"><Shape kind="burst" color="orange" /></div>
-          <div className="absolute left-[42%] top-[-6%] w-12"><Shape kind="shield" color="cobalt" /></div>
-          <div className="absolute right-0 top-[22%] w-14"><Shape kind="dot" color="sun" /></div>
-          <div className="absolute left-[50%] top-[50%] w-9 rotate-12"><Shape kind="tri" color="ink" line /></div>
-          <div className="absolute left-[22%] top-[74%] w-11"><Shape kind="star" color="mint" /></div>
-        </div>
-      </div>
-      <ol className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3 md:gap-8">
-        {steps.map((s, i) => (
-          <Rise key={s.key} i={i} className={`flex min-w-0 flex-col items-center rounded-xl border-[3px] ${s.edge} px-6 pb-9 pt-10 text-center`}>
-            <div className="h-28 w-40">{s.art}</div>
-            <h2 className="mt-6 text-[22px]"><Stable k={`home.format.${s.key}`} /></h2>
-            <p className="mt-2 text-[16px] text-mist"><Stable k={`home.format.when.${s.key}`} /></p>
-          </Rise>
-        ))}
-      </ol>
-    </Section>
-  );
-}
-
-const at = (left: string, top: string, w: string, rot = 0) => ({ position: "absolute" as const, left, top, width: w, transform: `rotate(${rot}deg)` });
-
-/** a brief with a question on it */
-function CaseArt() {
-  return (
-    <div className="relative h-full">
-      <div style={at("24%", "2%", "52%", -6)}><Shape kind="square" color="mint" /></div>
-      <div style={at("35%", "22%", "26%", -6)}><Shape kind="wave" color="ink" /></div>
-      <div style={at("35%", "46%", "26%", -6)}><Shape kind="wave" color="ink" /></div>
-      <div style={at("66%", "50%", "27%")}><Shape kind="dot" color="cobalt" /></div>
-      <div style={at("6%", "8%", "14%")}><Shape kind="burst" color="orange" /></div>
-    </div>
-  );
-}
-
-/** a screen with code, coming together */
-function PrototypeArt() {
-  return (
-    <div className="relative h-full">
-      <div style={at("14%", "14%", "72%")}><Shape kind="slab" color="cobalt" /></div>
-      <div style={at("33%", "31%", "34%")}><Shape kind="code" color="white" /></div>
-      <div style={at("2%", "62%", "24%", 12)}><Shape kind="star" color="sun" /></div>
-      <div style={at("76%", "-2%", "20%")}><Shape kind="ring" color="orange" /></div>
-      <div style={at("78%", "66%", "17%", -12)}><Shape kind="square" color="mint" /></div>
-    </div>
-  );
-}
-
-/** the three places */
-function PitchArt() {
-  return (
-    <div className="relative h-full">
-      <div style={at("8%", "50%", "26%")}><Shape kind="arch" color="mint" /></div>
-      <div style={at("35%", "28%", "30%")}><Shape kind="arch" color="orange" /></div>
-      <div style={at("66%", "58%", "24%")}><Shape kind="arch" color="cobalt" /></div>
-      <div style={at("42%", "-4%", "16%", 10)}><Shape kind="star" color="sun" /></div>
-      <div style={at("78%", "22%", "14%", 20)}><Shape kind="burst" color="orange" /></div>
-    </div>
-  );
-}
-
-function Why() {
-  useLang();
-  return (
-    <Section className="!pt-4 md:!pt-8">
-      <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+    <section id="top" className="relative overflow-hidden">
+      <div className={`${wrap} grid items-center gap-12 pb-12 pt-36 md:grid-cols-[1.35fr_0.65fr] md:gap-14 md:pt-32`}>
         <div>
-          <h2 data-guide="title" className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]"><Stable k="home.about.title" /></h2>
-          <div data-guide="text" className="mt-7 grid gap-3 text-[17px] leading-relaxed text-mist">
-            <p><Stable k="home.about.lead" /></p>
-            <p><Stable k="home.about.fact3" /></p>
-          </div>
-          <div className="mt-4"><More href="#/about" /></div>
+          <h1 data-guide className="text-balance text-[clamp(38px,5.4vw,76px)] font-semibold leading-[1.02] tracking-[-0.04em]">{title}</h1>
+          <div className="mt-9 max-w-[56ch] text-[17px] leading-relaxed text-mist md:text-[19px]">{text}</div>
         </div>
-        <HeroPhotos />
+        {aside ?? (photoName && <ArchPhoto name={photoName} />)}
       </div>
-    </Section>
-  );
-}
-
-const PLANNED_SHAPES: Placed[] = [
-  { kind: "star", color: "sun", at: { right: "4vw", top: "20%" }, w: "clamp(140px,19vw,300px)", rot: 10, drift: -60, only: "md" },
-  { kind: "ring", color: "white", at: { right: "20vw", top: "19%" }, w: "clamp(30px,3.6vw,56px)", drift: -120, only: "md" },
-  { kind: "square", color: "mint", at: { right: "27vw", top: "52%" }, w: "clamp(26px,3vw,46px)", rot: 22, drift: -90, only: "md" },
-  { kind: "shield", color: "cobalt", at: { right: "13vw", bottom: "12%" }, w: "clamp(56px,6.4vw,100px)", rot: -10, drift: -40, only: "md" },
-  { kind: "tri", color: "white", line: true, at: { right: "11.4vw", bottom: "9%" }, w: "clamp(26px,3vw,46px)", rot: 14, drift: -110, only: "md" },
-  { kind: "arch", color: "cobalt", at: { left: "3vw", bottom: "-7vw" }, w: "clamp(120px,13vw,200px)", rot: 14, drift: 30, only: "md" },
-  { kind: "burst", color: "white", at: { right: "32vw", top: "14%" }, w: "clamp(28px,3vw,46px)", drift: -140, only: "md" },
-  { kind: "star", color: "sun", at: { right: "-34px", top: "24px" }, w: "120px", rot: 10, drift: -30, only: "phone" },
-  { kind: "shield", color: "cobalt", at: { right: "72px", top: "34px" }, w: "44px", rot: -10, drift: -20, only: "phone" },
-];
-
-/* The orange screen: no round is open, the next one is announced in the channel. */
-function Planned() {
-  useLang();
-  return (
-    <Band id="hackathons" tone="orange" shapes={PLANNED_SHAPES} className="scroll-mt-16">
-      <div className="max-w-[620px] pb-24 pt-44 md:pb-48 md:pt-40">
-        <h2 data-guide="title" className="text-[clamp(32px,4.6vw,60px)] leading-[1.05] tracking-[-0.035em]"><Stable k="landing.next.noneTitle" /></h2>
-        <p data-guide="text" className="mt-8 max-w-[44ch] text-[18px] leading-relaxed text-mist md:text-[20px]"><Stable k="landing.next.noneText" /></p>
-        <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={`${follow} mt-10`}>
-          <Stable k="landing.next.follow" />
-        </a>
-      </div>
-    </Band>
-  );
-}
-
-/* The last three rounds; the full list is on the Hackathons page. */
-function Recent() {
-  const { t, tp } = useLang();
-  const date = (iso: string) => fmtDate(new Date(`${iso}T12:00`), { day: "numeric", month: "long", year: "numeric" });
-  const marks = ["bg-orange", "bg-sun", "bg-mint"];
-  return (
-    <Section id="rounds">
-      <h2 data-guide="title" className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]"><Stable k="landing.rounds.title" /></h2>
-      <ul className="mt-10 grid gap-10 md:mt-14 md:grid-cols-3 md:gap-8">
-        {lumora.rounds.slice(0, 3).map((r, i) => (
-          <Rise key={r.id} i={i} className="min-w-0">
-            <span aria-hidden className={`block h-2 w-14 rounded-full ${marks[i]}`} />
-            <h3 className="mt-5 text-[26px]"><Stable k={`home.city.${r.city}`} /></h3>
-            <p className="mt-2 text-[16px] text-mist">{date(r.date)}</p>
-            <p className="text-[16px] text-mist">{[r.venue, r.teams ? tp("landing.rounds.teams", r.teams, { n: r.teams }) : ""].filter(Boolean).join(", ")}</p>
-            {r.podium[0] && <p className="mt-2 text-[16px] font-medium">{t("landing.rounds.winner", { team: r.podium[0] })}</p>}
-          </Rise>
-        ))}
-      </ul>
-      <div className="mt-8"><More href="#/hackathons" /></div>
-    </Section>
-  );
-}
-
-function ToPartners() {
-  useLang();
-  return (
-    <section id="to-partners" className="relative overflow-hidden py-28 md:py-40">
-      <ShapeField
-        items={[
-          { kind: "slab", color: "orange", at: { left: "4vw", top: "26%" }, w: "clamp(90px,12vw,190px)", rot: 12, drift: -50, only: "md" },
-          { kind: "slab", color: "cobalt", line: true, at: { left: "5.4vw", top: "22%" }, w: "clamp(90px,12vw,190px)", rot: 12, drift: -90, only: "md" },
-          { kind: "tri", color: "sun", line: true, at: { left: "16vw", bottom: "20%" }, w: "38px", rot: 8, drift: -120, only: "md" },
-          { kind: "dot", color: "mint", at: { left: "26vw", bottom: "8%" }, w: "52px", drift: -60, only: "md" },
-          { kind: "star", color: "sun", at: { right: "4vw", top: "24%" }, w: "clamp(120px,14vw,220px)", rot: 6, drift: -40, only: "md" },
-          { kind: "burst", color: "mint", at: { right: "21vw", bottom: "18%" }, w: "42px", drift: -130, only: "md" },
-          { kind: "wave", color: "cobalt", at: { right: "25vw", top: "8%" }, w: "84px", drift: -90, only: "md" },
-          { kind: "slab", color: "orange", at: { left: "-14px", top: "20px" }, w: "84px", rot: 12, only: "phone" },
-          { kind: "star", color: "sun", at: { right: "-18px", bottom: "20px" }, w: "88px", rot: 6, only: "phone" },
-          { kind: "dot", color: "mint", at: { left: "40px", bottom: "34px" }, w: "30px", only: "phone" },
-        ]}
-      />
-      <div className={`${wrap} relative text-center`}>
-        <h2 data-guide="title" className="mx-auto max-w-[18ch] text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]"><Stable k="home.partners.ctaTitle" /></h2>
-        <p className="mx-auto mt-7 max-w-[46ch] text-[17px] leading-relaxed text-mist"><Stable k="home.partners.ctaText" /></p>
-        <a href="#/partners" className={`${follow} mt-8`}><Stable k="home.nav.partners" /></a>
-      </div>
+      <Skyline className="h-[90px] md:h-[170px]" />
     </section>
-  );
-}
-
-/** the shapes on the right of a page's opening band, by its colour */
-const PAGE_SHAPES: Record<Tone, Placed[]> = {
-  orange: PLANNED_SHAPES,
-  cobalt: [],
-  mint: [
-    { kind: "slab", color: "cobalt", at: { right: "5vw", top: "24%" }, w: "clamp(150px,21vw,330px)", rot: -10, drift: -50, only: "md" },
-    { kind: "code", color: "white", at: { right: "12vw", top: "33%" }, w: "clamp(56px,7vw,112px)", rot: -10, drift: -90, only: "md" },
-    { kind: "star", color: "sun", at: { right: "25vw", bottom: "14%" }, w: "clamp(60px,8vw,130px)", rot: 14, drift: -70, only: "md" },
-    { kind: "arch", color: "orange", at: { right: "4vw", bottom: "-5vw" }, w: "clamp(90px,11vw,180px)", rot: 8, drift: 20, only: "md" },
-    { kind: "burst", color: "ink", at: { right: "31vw", top: "20%" }, w: "44px", drift: -140, only: "md" },
-    { kind: "slab", color: "cobalt", at: { right: "-18px", top: "76px" }, w: "104px", rot: -10, only: "phone" },
-    { kind: "star", color: "sun", at: { right: "92px", top: "84px" }, w: "38px", rot: 14, only: "phone" },
-  ],
-  sun: [
-    { kind: "shield", color: "cobalt", at: { right: "9vw", top: "19%" }, w: "clamp(130px,17vw,270px)", rot: 10, drift: -50, only: "md" },
-    { kind: "shield", color: "ink", line: true, at: { right: "7vw", top: "22%" }, w: "clamp(130px,17vw,270px)", rot: 10, drift: -100, only: "md" },
-    { kind: "half", color: "orange", at: { right: "24vw", bottom: "12%" }, w: "clamp(80px,10vw,160px)", rot: -14, drift: -70, only: "md" },
-    { kind: "dot", color: "mint", at: { right: "4vw", bottom: "10%" }, w: "clamp(50px,6vw,96px)", drift: -30, only: "md" },
-    { kind: "wave", color: "ink", at: { right: "28vw", top: "20%" }, w: "80px", drift: -130, only: "md" },
-    { kind: "shield", color: "cobalt", at: { right: "14px", top: "80px" }, w: "64px", rot: 10, only: "phone" },
-    { kind: "dot", color: "mint", at: { right: "88px", top: "112px" }, w: "28px", only: "phone" },
-  ],
-};
-
-/** top of the detailed pages: one colour, the title and a short text; shapes or `aside` on the right */
-export function PageHero({ tone, title, text, aside }: { tone: Tone; title: ReactNode; text: ReactNode; aside?: ReactNode }) {
-  useLang();
-  return (
-    <Band id="top" tone={tone} shapes={aside ? undefined : PAGE_SHAPES[tone]} className="flex items-center md:min-h-[86svh]">
-      <div className={`pb-20 md:py-32 ${aside ? "grid items-center gap-12 pt-28 md:grid-cols-[1.35fr_0.65fr] md:gap-16" : "pt-48"}`}>
-        <div className="max-w-[640px]">
-          <h1 data-guide="title" className="select-none text-balance text-[clamp(36px,5vw,68px)] font-semibold leading-[1.04] tracking-[-0.038em]">{title}</h1>
-          <div data-guide="text" className="mt-8 max-w-[56ch] text-[17px] leading-relaxed text-mist md:text-[19px]">{text}</div>
-        </div>
-        {aside}
-      </div>
-    </Band>
   );
 }
 

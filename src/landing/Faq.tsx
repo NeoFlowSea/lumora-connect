@@ -24,7 +24,7 @@ export function Faq({ area = "landing.faq", keys = KEYS }: { area?: string; keys
     <Section id="faq">
       <Fade className="grid gap-8 md:grid-cols-[1fr_1.8fr] md:gap-12">
         <div>
-          <h2 data-guide="title" className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]"><Stable k={`${area}.title`} /></h2>
+          <h2 data-guide className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]"><Stable k={`${area}.title`} /></h2>
           <p className="mt-3 max-w-[60ch] text-[16px] text-mist"><Stable k={`${area}.lead`} /></p>
         </div>
         <ul className="border-t border-line">
