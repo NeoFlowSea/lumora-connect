@@ -18,9 +18,9 @@ const FORMATS = ["case", "venue", "prize", "jury"] as const;
 export function PartnersPage({ to }: { to?: string }) {
   useLang();
   return (
-    <SitePage to={to}>
+    <SitePage to={to} tone="sun">
       <PageHero
-        kicker="home.partners.kicker"
+        tone="sun"
         title={<Stable k="home.partners.title" />}
         text={
           <>
@@ -32,11 +32,10 @@ export function PartnersPage({ to }: { to?: string }) {
             </a>
           </>
         }
-        photoName="school21-judge"
       />
       <Proof />
 
-      <Section id="why" className="border-t border-line">
+      <Section id="why">
         <Fade>
           <SectionHead title={<Stable k="home.partners.whyTitle" />} lead={<Stable k="home.partners.whyLead" />} />
           <dl className="grid gap-x-10 gap-y-8 md:grid-cols-2">
@@ -54,7 +53,7 @@ export function PartnersPage({ to }: { to?: string }) {
         </Fade>
       </Section>
 
-      <Section id="formats" className="border-t border-line">
+      <Section id="formats">
         <Fade>
           <SectionHead title={<Stable k="home.partners.formatsTitle" />} lead={<Stable k="home.partners.formatsLead" />} />
           <ul className="grid gap-3">
@@ -72,10 +71,10 @@ export function PartnersPage({ to }: { to?: string }) {
         </Fade>
       </Section>
 
-      <Section id="write" className="border-t border-line">
+      <Section id="write">
         <Fade className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <h2 className="text-[clamp(26px,3.2vw,40px)] leading-tight tracking-[-0.025em]">
+            <h2 data-guide="title" className="text-[clamp(30px,3.8vw,48px)] leading-tight tracking-[-0.025em]">
               <Stable k="home.partners.ctaTitle" />
             </h2>
             <p className="mt-3 max-w-[62ch] text-[16px] text-mist">

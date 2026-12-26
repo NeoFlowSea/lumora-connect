@@ -1,6 +1,6 @@
 import { useLang } from "../i18n";
 import { lumora } from "../content/lumora";
-import { Wordmark } from "../components/Logo";
+import { Shield } from "../components/Logo";
 import { isExternal, onAnchor, wrap } from "./parts";
 import { sectionLink } from "../lib/router";
 import { Stable } from "../i18n/Stable";
@@ -46,18 +46,20 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t border-line bg-cloud">
-      <div className={`${wrap} grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:py-14`}>
+    <footer data-tone="cobalt" className="band-cobalt">
+      <div className={`${wrap} grid gap-10 py-14 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:py-20`}>
         <div>
           <a href="#/" onClick={(e) => onAnchor(e, "#/")} aria-label={t("common.brand")} className="inline-flex min-h-11 items-center">
-            <Wordmark connect={false} />
+            <span className="flex items-center gap-3 text-[26px] font-semibold tracking-[-0.02em]">
+              <Shield size={34} mono="currentColor" /> Lumora
+            </span>
           </a>
           <p className="mt-4 max-w-[48ch] text-[14px] text-mist"><Stable k="common.footer.tagline" /></p>
         </div>
         {columns.map((c) => (
           <nav key={c.h} aria-label={c.h}>
-            <h2 className="text-[14px] font-semibold tracking-normal">{c.h}</h2>
-            <ul className="mt-2 text-[14px] text-mist">
+            <h2 className="text-[17px] font-semibold tracking-normal">{c.h}</h2>
+            <ul className="mt-2 text-[15px] text-mist">
               {c.l.map(([label, href]) => (
                 <li key={href}>
                   <a

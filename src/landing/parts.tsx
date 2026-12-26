@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import type Lenis from "lenis";
 import { t } from "../i18n";
 import { pageOf } from "../lib/router";
+import { ShapeField, type Placed } from "./Shapes";
 
 /* Small pieces shared by the landing sections, the site header and the footer. */
 
@@ -45,8 +46,21 @@ export const wrap = "mx-auto w-full max-w-[1200px] px-5 md:px-8";
 
 export function Section({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
   return (
-    <section id={id} className={`py-16 md:py-24 ${className}`}>
+    <section id={id} className={`py-16 md:py-28 ${className}`}>
       <div className={wrap}>{children}</div>
+    </section>
+  );
+}
+
+export type Tone = "cobalt" | "orange" | "sun" | "mint";
+
+/** a full-width flat colour band with shapes behind its content (.band-* in index.css sets the text and
+    button colours inside). `data-tone` tells the guide cursor which colours stand out here. */
+export function Band({ id, tone, shapes, className = "", children }: { id?: string; tone: Tone; shapes?: Placed[]; className?: string; children: ReactNode }) {
+  return (
+    <section id={id} data-tone={tone} className={`band-${tone} relative overflow-hidden ${className}`}>
+      {shapes && <ShapeField items={shapes} />}
+      <div className={`${wrap} relative`}>{children}</div>
     </section>
   );
 }
@@ -92,8 +106,8 @@ export function SectionHead({ title, lead, aside }: { title: ReactNode; lead?: R
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10">
       <div className="max-w-[880px]">
-        <h2 className="text-[clamp(26px,3.2vw,40px)] tracking-[-0.025em]">{title}</h2>
-        {lead && <p className="mt-3 text-[16px] text-mist">{lead}</p>}
+        <h2 data-guide="title" className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]">{title}</h2>
+        {lead && <p className="mt-6 max-w-[64ch] text-[17px] leading-relaxed text-mist">{lead}</p>}
       </div>
       {aside}
     </div>

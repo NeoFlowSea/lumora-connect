@@ -7,7 +7,7 @@ import { Stable } from "../i18n/Stable";
 export function FinalCta() {
   useLang();
   return (
-    <Section className="border-t border-line">
+    <Section>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col rounded-xl bg-surface p-7 md:p-10">
           <h2 className="text-[clamp(24px,2.8vw,34px)] tracking-[-0.025em]"><Stable k="landing.final.studentTitle" /></h2>

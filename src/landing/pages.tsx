@@ -22,17 +22,11 @@ const CHANNELS: [string, string, string, LucideIcon][] = [
 
 export function AboutPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to}>
+    <SitePage to={to} tone="orange">
       <PageHero
-        kicker="home.about.kicker"
+        tone="orange"
         title={<Stable k="home.about.title" />}
-        text={
-          <>
-            <p><Stable k="home.about.lead" /></p>
-            <p className="mt-3"><Stable k="home.about.whyMore" /></p>
-          </>
-        }
-        photoName="tashkent-stage"
+        text={<p><Stable k="home.about.lead" /></p>}
       />
       <Proof />
       <About team={false} head={false} />
@@ -45,9 +39,9 @@ export function AboutPage({ to }: { to?: string }) {
 
 export function HackathonsPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to}>
+    <SitePage to={to} tone="mint">
       <PageHero
-        kicker="home.hackathons.kicker"
+        tone="mint"
         title={<Stable k="home.hackathons.title" />}
         text={
           <>
@@ -55,7 +49,6 @@ export function HackathonsPage({ to }: { to?: string }) {
             <p className="mt-3"><Stable k="home.about.regions" vars={{ n: lumora.numbers.regions }} /></p>
           </>
         }
-        photoName="school21-pitch"
       />
       <Format />
       <NextHackathon allRounds />
@@ -67,9 +60,9 @@ export function HackathonsPage({ to }: { to?: string }) {
 
 export function ContactsPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to}>
+    <SitePage to={to} tone="cobalt">
       <PageHero
-        kicker="home.contacts.kicker"
+        tone="cobalt"
         title={<Stable k="home.contact.title" />}
         text={
           <>
@@ -82,10 +75,9 @@ export function ContactsPage({ to }: { to?: string }) {
             <p className="mt-3 text-[14px] text-mist">@{lumora.links.contact.split("/").pop()}</p>
           </>
         }
-        photoName="school21-hallway"
         aside={
           // the Lumora mark with the official channels under it
-          <div className="flex w-full flex-col items-center justify-center gap-8 rounded-xl border border-line bg-surface p-8 md:aspect-[4/5]">
+          <div className="on-paper flex w-full flex-col items-center justify-center gap-8 rounded-xl bg-surface p-8 md:aspect-[4/5]">
             <LogoTile size={150} />
             <div className="w-full max-w-[300px]">
               <p className="text-center text-[14px] font-medium text-sky"><Stable k="home.contacts.channelsTitle" /></p>

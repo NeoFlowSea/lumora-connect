@@ -10,7 +10,7 @@ export function HowItWorks() {
     { id: "for-companies", title: t("landing.how.companies"), key: "c", cta: { label: t("landing.how.companiesCta"), href: "#/register?type=company" } },
   ];
   return (
-    <Section id="how" className="border-t border-line">
+    <Section id="how">
       <Fade>
         <SectionHead title={<Stable k="landing.how.title" />} lead={<Stable k="landing.how.lead" />} />
         <div className="grid gap-4 md:grid-cols-2">

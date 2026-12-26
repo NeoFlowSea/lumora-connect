@@ -15,17 +15,17 @@ const GALLERY = ["school21-group", "school21-pitch", "tashkent-stage", "andijan-
 export function NextHackathon({ allRounds = false }: { allRounds?: boolean }) {
   useLang();
   return (
-    <section id="hackathons" className="scroll-mt-16 bg-blue-deep py-16 text-white md:py-24">
+    <section id="hackathons" data-tone="cobalt" className="scroll-mt-16 bg-cobalt py-16 text-white md:py-28">
       <div className={wrap}>
         {/* plain bold heading (the glitch style was removed at the owner's request) */}
-        <h2 className="text-[clamp(32px,4.6vw,56px)] font-bold leading-[1.05] tracking-[-0.03em]">
+        <h2 data-guide="title" className="text-[clamp(32px,4.6vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em]">
           <Stable k="landing.next.title" />
         </h2>
-        <p className="mt-3 max-w-[80ch] text-[16px] text-white"><Stable k="landing.next.lead" /></p>
+        <p className="mt-6 max-w-[64ch] text-[17px] text-white"><Stable k="landing.next.lead" /></p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.7fr_1fr]">
           <NextRound />
-          <div className="rounded-xl bg-paper/25 p-6 md:p-8">
+          <div className="rounded-xl border-2 border-white/40 p-6 md:p-8">
             <h3 className="text-[19px]"><Stable k="landing.next.juryTitle" /></h3>
             <p className="mt-1 text-[14px] text-white"><Stable k="landing.next.juryLead" /></p>
             <ol className="mt-5 grid gap-4">
@@ -51,8 +51,8 @@ function NextRound() {
   // once the day is over, no countdown at zero and no Register: the next round is being planned
   if (!nextRoundOpen()) {
     return (
-      <div className="rounded-xl bg-surface p-6 text-ink ring-2 ring-accent md:p-10">
-        <h3 className="text-[clamp(26px,3.4vw,40px)] font-bold leading-[1.1] tracking-[-0.03em]">
+      <div className="flex flex-col items-start justify-center rounded-xl bg-surface p-6 text-ink md:p-10">
+        <h3 className="text-[clamp(26px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.03em]">
           <Stable k="landing.next.noneTitle" />
         </h3>
         <p className="mt-3 max-w-[60ch] text-[16px] text-mist">
@@ -156,7 +156,7 @@ function PastRounds({ initialAll }: { initialAll: boolean }) {
       <Fade>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h3 className="text-[clamp(22px,2.6vw,30px)] tracking-[-0.02em]"><Stable k="landing.rounds.title" /></h3>
+            <h3 data-guide="title" className="text-[clamp(22px,2.6vw,30px)] tracking-[-0.02em]"><Stable k="landing.rounds.title" /></h3>
             <p className="mt-1 text-[15px] text-white/90"><Stable k="landing.rounds.lead" vars={{ n: lumora.rounds.length }} /></p>
           </div>
         </div>

@@ -9,7 +9,7 @@ export function Projects() {
   const { t } = useLang();
   const date = (iso: string) => fmtDate(new Date(`${iso}T12:00`), { day: "numeric", month: "long", year: "numeric" });
   return (
-    <Section id="talent" className="border-t border-line">
+    <Section id="talent">
       <Fade>
         <SectionHead title={<Stable k="landing.projects.title" />} lead={<Stable k="landing.projects.lead" />} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
