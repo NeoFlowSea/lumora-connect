@@ -1,17 +1,20 @@
 import { useEffect, useRef } from "react";
 import { clamp, clock, hour, parseHour, smooth } from "./hour";
+import { onTick } from "./ticker";
 
-/* The cursor that travels down the page together with the reader (owner, 26 Dec 2026), carrying the time.
+/* The cursor that travels down the page together with the reader (owner, 26 Dec 2026). It looks down, the way
+   the page goes, and carries the time; when the reader turns back up, it turns round.
 
-   Elements with data-guide are its stops, data-time="11:30" sets the clock there. The place of the cursor
-   is a continuous function of the scroll: near a stop it stays by the text, between two stops it glides
-   along a soft curve from one to the other. So it moves exactly when the reader moves, and never jumps.
-   A frame around a stop fades in by itself as the cursor comes near and fades out as it leaves; the cursor
-   does not draw it. Nothing here takes clicks, and screen readers do not see it. */
+   Elements with data-guide are its stops, data-time="11:30" sets the clock there. The place of the cursor is a
+   continuous function of the scroll: at a stop it hangs over the heading and points at it, between two stops it
+   goes down past the right side of the text to the next one. While the page moves it runs a little ahead.
+   A thin frame around a stop fades in by itself as the cursor comes near; the cursor does not draw it.
+   Nothing here takes clicks, and screen readers do not see it. */
 
 type Stop = { x: number; y: number; w: number; h: number; end: number; at: number; time: number | null; night: boolean };
 
-const LINE = 0.44; // where on the screen people read
+/** where on the screen a heading is when the cursor is at it: lower and lower down the page */
+const line = (done: number) => 0.34 + clamp(done) * 0.2;
 
 /** the box of the visible words. Copies in other languages (Stable) are aria-hidden and do not count. */
 function words(el: HTMLElement) {
@@ -35,7 +38,7 @@ function words(el: HTMLElement) {
 
 export function Guide({ from, to }: { from: number; to: number }) {
   const cursor = useRef<HTMLDivElement>(null);
-  const pointer = useRef<SVGSVGElement>(null);
+  const pointer = useRef<HTMLDivElement>(null);
   const tag = useRef<HTMLSpanElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLDivElement>(null);
@@ -44,9 +47,9 @@ export function Guide({ from, to }: { from: number; to: number }) {
     const C = cursor.current!, P = pointer.current!, T = tag.current!, L = layer.current!, F = front.current!;
     let stops: Stop[] = [];
     let frames: { el: HTMLElement; on: number }[] = [];
-    let raf = 0, last = performance.now(), measured = 0, moved = 0, dirty = true;
+    let last = performance.now(), measured = 0, moved = 0, dirty = true;
     let glide = window.scrollY; // the scroll, smoothed: drives the way between the stops
-    let x = NaN, y = NaN, lean = 0, shown = "";
+    let x = NaN, y = NaN, lean = 0, pitch = 0, turn = 0, speed = 0, back = 0, prev = window.scrollY, shown = "";
 
     const measure = () => {
       dirty = false;
@@ -58,7 +61,7 @@ export function Guide({ from, to }: { from: number; to: number }) {
       document.querySelectorAll<HTMLElement>("[data-guide]").forEach((el) => {
         const b = words(el);
         if (!b) return;
-        list.push({ ...b, y: b.y + top, at: clamp(b.y + top + b.h / 2 - vh * LINE, 0, max), time: parseHour(el.dataset.time), night: !!el.closest("[data-night]") });
+        list.push({ ...b, y: b.y + top, at: clamp(b.y + top - vh * line((b.y + top) / (max + vh)), 0, max), time: parseHour(el.dataset.time), night: !!el.closest("[data-night]") });
       });
       list.sort((a, b) => a.y - b.y);
       // stops side by side, or squeezed at the very end, are spread out, so each gets its turn without a rush
@@ -94,15 +97,13 @@ export function Guide({ from, to }: { from: number; to: number }) {
       });
     };
 
-    /** the tip of the cursor by a stop, on the screen: outside the frame, on its right, by the last line, so the
-        cursor and its clock never lie on the text under the heading */
+    /** the tip of the cursor over a stop, on the screen: above the end of the heading's first lines */
     const rest = (s: Stop, w: number, phone: boolean) => ({
-      x: Math.min(s.x + s.w + (phone ? 12 : 22), w - (phone ? 94 : 92)),
-      y: s.y + (phone && s.x + s.w + 106 > w ? s.h + 8 : Math.max(-6, s.h - (phone ? 46 : 54))) - window.scrollY,
+      x: Math.min(s.x + s.w - (phone ? 18 : 34), w - (phone ? 66 : 90)),
+      y: s.y - (phone ? 12 : 18) - window.scrollY,
     });
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
       const dt = clamp((now - last) / 1000, 0, 0.1);
       last = now;
       const scroll = window.scrollY;
@@ -110,7 +111,10 @@ export function Guide({ from, to }: { from: number; to: number }) {
       // blocks still rising into place shift the words, so measuring goes on for a moment after the scroll
       if (dirty || (now - moved < 1500 && now - measured > 350)) measure();
       if (!stops.length) return;
-      glide += (scroll - glide) * (1 - Math.exp(-dt * 7));
+      glide += (scroll - glide) * (1 - Math.exp(-dt * 6));
+      // the speed of the page, px per second, smoothed
+      speed += ((dt ? (scroll - prev) / dt : 0) - speed) * (1 - Math.exp(-dt * 5));
+      prev = scroll;
       if (Math.abs(scroll - glide) < 0.2) glide = scroll;
 
       const w = document.documentElement.clientWidth, vh = window.innerHeight, phone = w < 768;
@@ -121,30 +125,38 @@ export function Guide({ from, to }: { from: number; to: number }) {
       const e = smooth((u - 0.08) / 0.84); // it rests for a moment at each end
 
       const A = rest(a, w, phone), B = b ? rest(b, w, phone) : A;
-      // a soft bow to the side, so the way is a curve and stays off the text
-      const bow = Math.sin(Math.PI * e) * Math.min(phone ? 26 : 120, b ? (b.at - a.at) * 0.2 : 0, Math.max(0, w - 100 - Math.max(A.x, B.x)));
-      const gx = A.x + (B.x - A.x) * e + bow;
-      const way = A.y + (B.y - A.y) * e;
-      const roof = w < 1024 ? 128 : 92; // under the header
-      const gy = clamp(way, roof, vh - (phone ? 150 : 84)) + Math.sin(now / 900) * 2.5;
-      if (Number.isNaN(x)) (x = w + 60), (y = gy);
-      const f = 1 - Math.exp(-dt * 7);
-      const px = x;
+      // out to the right of the text and back in, so it never crosses a paragraph where there is room
+      const out = smooth(Math.min(u, 1 - u) / 0.24);
+      const side = Math.min(w - (phone ? 58 : 100), Math.max(A.x, B.x) + (phone ? 40 : 170));
+      const gx = (A.x + (B.x - A.x) * e) * (1 - out) + side * out;
+      const way = A.y + (B.y - A.y) * smooth((u - 0.16) / 0.68);
+      const ahead = clamp(speed * 0.05, -70, 110);
+      const roof = w < 1024 ? 150 : 118; // under the header, with room for the whole cursor
+      const gy = clamp(way + ahead, roof, vh - (phone ? 96 : 40)) + Math.sin(now / 1000) * 3;
+      if (Number.isNaN(x)) (x = gx), (y = -60);
+      const f = 1 - Math.exp(-dt * 5.5);
+      const px = x, py = y;
       x += (gx - x) * f;
       y += (gy - y) * f;
-      // it leans a little into the turn, like something carried by the wind
-      lean += (clamp((x - px) / Math.max(dt, 0.008) / 40, -14, 14) - lean) * (1 - Math.exp(-dt * 7));
-      C.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+      const vx = (x - px) / Math.max(dt, 0.008), vy = (y - py) / Math.max(dt, 0.008);
+      const soft = 1 - Math.exp(-dt * 5);
+      // it swings into the turns and dips its nose with the speed, like a paper plane
+      lean += (clamp(-vx / 16, -26, 26) - lean) * soft;
+      pitch += (clamp(vy / 9 + speed / 40, -38, 38) - pitch) * soft;
+      // it looks down; on the way back up it turns round, and faces down again once the page rests
+      if (speed < -140) back = now;
+      turn += ((now - back < 420 ? 180 : 0) - turn) * (1 - Math.exp(-dt * 4.5));
+      C.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       // past the last stop the text has left the screen: the cursor goes to sleep
-      C.style.opacity = `${smooth((way - roof + 150) / 110)}`;
-      P.style.transform = `rotate(${lean.toFixed(2)}deg)`;
+      C.style.opacity = `${smooth((way - roof + 170) / 110)}`;
+      P.style.transform = `rotateZ(${(lean + turn).toFixed(2)}deg) rotateX(${(-pitch).toFixed(2)}deg) rotateY(${(Math.sin(now / 1400) * 24 + lean * 1.1).toFixed(2)}deg)`;
 
       const h = a.time! + ((b?.time ?? a.time!) - a.time!) * (b ? smooth(u) : 0);
       if (Math.abs(h - hour.get()) > 0.002) hour.set(h);
       const c = clock(h);
       if (c !== shown) T.textContent = shown = c;
 
-      const k = 1 - Math.exp(-dt * 8);
+      const k = 1 - Math.exp(-dt * 4.5);
       frames.forEach((fr, j) => {
         const near = j === i ? 1 - e : j === i + 1 ? e : 0;
         const want = smooth((near - 0.45) / 0.5);
@@ -152,7 +164,7 @@ export function Guide({ from, to }: { from: number; to: number }) {
         fr.on += (want - fr.on) * k;
         if (Math.abs(want - fr.on) < 0.004) fr.on = want;
         fr.el.style.opacity = fr.on.toFixed(3);
-        fr.el.style.transform = `scale(${(1.035 - fr.on * 0.035).toFixed(4)})`;
+        fr.el.style.transform = `scale(${(1.02 - fr.on * 0.02).toFixed(4)})`;
       });
     };
 
@@ -164,9 +176,9 @@ export function Guide({ from, to }: { from: number; to: number }) {
     lang.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     window.addEventListener("resize", stale);
     document.fonts?.ready.then(stale);
-    raf = requestAnimationFrame(tick);
+    const off = onTick(tick, 1);
     return () => {
-      cancelAnimationFrame(raf);
+      off();
       ro.disconnect();
       lang.disconnect();
       window.removeEventListener("resize", stale);
@@ -179,12 +191,23 @@ export function Guide({ from, to }: { from: number; to: number }) {
     <>
       <div ref={layer} aria-hidden className="pointer-events-none absolute left-0 top-0 z-[5]" />
       <div ref={front} aria-hidden className="pointer-events-none absolute left-0 top-0 z-20" />
-      <div ref={cursor} aria-hidden className="pointer-events-none fixed left-0 top-0 z-30 opacity-0">
-        <svg ref={pointer} viewBox="0 0 40 44" className="block w-[30px] overflow-visible md:w-[40px]" style={{ transformOrigin: "2px 2px" }}>
-          <path d="M3 3L35 16.5Q38 18 34.8 19.4L21 24.4Q19.6 25 19 26.4L13.8 39.6Q12.4 42.6 11.2 39.4L3 3Z" fill="var(--color-accent)" stroke="var(--color-surface)" strokeWidth="3" strokeLinejoin="round" />
-        </svg>
-        <span ref={tag} className="absolute left-[31px] top-[9px] rounded-md md:rounded-tl-none bg-accent px-2 py-0.5 text-[13px] font-semibold tabular-nums leading-[1.5] text-on-accent md:left-[27px] md:top-[34px] md:text-[14px]" />
+      <div ref={cursor} aria-hidden className="pointer-events-none fixed left-0 top-0 z-30 opacity-0" style={{ perspective: 420 }}>
+        {/* the tip is at 0,0; the body is above it. A stack of slices gives it real thickness */}
+        <div ref={pointer} className="absolute h-0 w-0" style={{ transformStyle: "preserve-3d", transformOrigin: "0 -22px" }}>
+          {SLICES.map((z, i) => (
+            <svg key={i} viewBox="-24 -50 48 52" className="absolute bottom-0 left-0 w-[36px] max-w-none overflow-visible md:w-[48px]" style={{ transform: `translate(-50%, 0) translateZ(${z}px)` }}>
+              <path d={ARROW} fill={i === SLICES.length - 1 ? "var(--color-accent)" : "var(--color-accent-side)"} stroke={i === SLICES.length - 1 ? "var(--color-accent)" : "var(--color-accent-side)"} strokeWidth="5" strokeLinejoin="round" />
+              {/* the folded half in the light */}
+              {i === SLICES.length - 1 && <path d="M0 0L-17 -41L0 -33Z" fill="#ffffff" fillOpacity=".28" />}
+            </svg>
+          ))}
+        </div>
+        <span ref={tag} className="absolute bottom-[18px] left-[20px] rounded-md bg-surface px-2 py-0.5 text-[13px] font-semibold tabular-nums leading-[1.5] text-ink md:bottom-[24px] md:left-[27px] md:text-[14px]" />
       </div>
     </>
   );
 }
+
+/** a dart that looks down */
+const ARROW = "M0 0L-17 -41L0 -33L17 -41Z";
+const SLICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3];

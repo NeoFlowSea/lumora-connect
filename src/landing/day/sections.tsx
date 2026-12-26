@@ -20,7 +20,7 @@ import { star8 } from "./Sky";
 const big = "inline-flex min-h-14 items-center justify-center rounded-xl px-7 text-center text-[17px] font-semibold transition-colors";
 const primary = `${big} bg-accent text-on-accent hover:bg-accent-deep`;
 const outline = `${big} border-2 border-ink/25 hover:border-ink`;
-const h2 = "text-[clamp(32px,4.4vw,58px)] leading-[1.04] tracking-[-0.035em]";
+const h2 = "text-[clamp(30px,3.7vw,50px)] font-bold leading-[1.1] tracking-[-0.022em]";
 
 function Title({ k, time, className = "" }: { k: string; time: string; className?: string }) {
   return (
@@ -35,11 +35,11 @@ export function Dawn() {
   useLang();
   return (
     <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <div className={`${wrap} flex flex-1 flex-col justify-center pb-10 pt-40 lg:pt-36`}>
-        <h1 data-guide data-time="8:00" className="max-w-[15ch] text-[clamp(40px,6.8vw,96px)] font-semibold leading-[0.98] tracking-[-0.045em]">
+      <div className={`${wrap} flex flex-1 flex-col justify-center pb-10 pt-44 lg:pt-40`}>
+        <h1 data-guide data-time="8:00" className="max-w-[13ch] text-[clamp(38px,5.6vw,78px)] font-bold leading-[1.04] tracking-[-0.03em]">
           <Stable k="home.day.title" />
         </h1>
-        <p className="mt-9 max-w-[44ch] text-[18px] leading-relaxed md:text-[21px]">
+        <p className="mt-8 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]">
           <Stable k="home.day.lead" />
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -50,12 +50,12 @@ export function Dawn() {
               <Stable k="landing.next.follow" />
             </a>
           )}
-          <a href={sectionLink("", "programme")} className={outline}>
+          <a href={sectionLink("", "programme")} className={`${outline} bg-surface`}>
             <Stable k="home.day.start" />
           </a>
         </div>
       </div>
-      <Skyline className="h-[130px] md:h-[240px]" />
+      <Skyline className="h-[150px] md:h-[200px]" />
     </section>
   );
 }
@@ -67,7 +67,7 @@ export function Morning() {
     <Section id="about">
       <div className="grid items-center gap-12 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
         <div>
-          <h2 data-guide data-time="9:30" className="text-[clamp(28px,3.6vw,48px)] leading-[1.12] tracking-[-0.03em]">
+          <h2 data-guide data-time="9:30" className="text-[clamp(26px,3vw,40px)] font-bold leading-[1.2] tracking-[-0.018em]">
             <Stable k="home.about.why" />
           </h2>
           <p className="mt-8 max-w-[52ch] text-[18px] leading-relaxed text-mist">
@@ -164,19 +164,23 @@ export function Programme() {
   useLang();
   return (
     <Section id="programme" className="!pb-10">
-      <Title k="home.day.programme" time="10:30" className="max-w-[16ch]" />
-      <ol className="mt-14 md:mt-20">
+      <Title k="home.day.programme" time="10:30" className="max-w-[20ch]" />
+      <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed text-mist"><Stable k="home.day.programme.text" /></p>
+      <ol className="mt-10 md:mt-14">
         {PROGRAMME.map((p) => (
-          <li key={p.k} className="grid grid-cols-[56px_1fr] items-start gap-x-5 border-t-2 border-ink/15 py-8 md:grid-cols-[170px_96px_1fr] md:items-center md:gap-x-10 md:py-11">
-            <span className="col-start-2 text-[17px] font-semibold tabular-nums text-mist md:col-start-1 md:text-[clamp(30px,3.4vw,46px)] md:tracking-[-0.03em] md:text-ink">{p.time}</span>
-            <svg viewBox="0 0 64 64" aria-hidden strokeLinejoin="round" strokeLinecap="round" fill="none" className="col-start-1 row-span-2 row-start-1 w-14 md:col-start-2 md:row-span-1 md:w-20">
-              {p.art}
-            </svg>
-            <div className="col-start-2 md:col-start-3">
-              <h3 data-guide data-time={p.time} className="text-[clamp(22px,2.4vw,32px)] tracking-[-0.02em]">
+          <li key={p.k} className="grid grid-cols-[1fr_92px] items-start gap-x-4 border-t border-ink/20 py-9 md:grid-cols-[130px_1fr_220px] md:items-center md:gap-x-10 md:py-8">
+            <span className="col-start-1 mb-3 text-[17px] font-semibold tabular-nums text-mist md:mb-0 md:text-[22px]">{p.time}</span>
+            {/* the 3D thing stands here (scene3d.ts); the drawing shows until it is ready */}
+            <span data-prop={p.k} aria-hidden className="col-start-2 row-span-2 row-start-1 block aspect-square w-[88px] self-center md:col-start-3 md:row-span-1 md:w-[184px]">
+              <svg viewBox="0 0 64 64" strokeLinejoin="round" strokeLinecap="round" fill="none" className="flat-only h-full w-full p-3 md:p-10">
+                {p.art}
+              </svg>
+            </span>
+            <div className="col-start-1 md:col-start-2 md:row-start-1">
+              <h3 data-guide data-time={p.time} className="text-[clamp(21px,2.2vw,30px)] font-bold tracking-[-0.015em]">
                 <Stable k={`home.day.p.${p.k}`} />
               </h3>
-              <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-mist md:text-[17px]">
+              <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-mist md:text-[18px]">
                 <Stable k={`home.day.p.${p.k}.text`} />
               </p>
             </div>
@@ -286,9 +290,9 @@ export function Awards() {
   const last = lumora.rounds.find((r) => r.id === PODIUM.round)!;
   const others = lumora.rounds.filter((r) => r.id !== PODIUM.round).slice(0, 4);
   const steps = [
-    { place: 2, h: "h-[150px] md:h-[170px]", cls: "bg-accent text-on-accent" },
-    { place: 1, h: "h-[210px] md:h-[240px]", cls: "bg-lamp text-[#17174a]" },
-    { place: 3, h: "h-[110px] md:h-[120px]", cls: "bg-white text-[#17174a]" },
+    { place: 2, h: "h-[120px] md:h-[170px]", cls: "bg-[#2f63c4] text-white" },
+    { place: 1, h: "h-[170px] md:h-[250px]", cls: "bg-lamp text-[#17174a]" },
+    { place: 3, h: "h-[84px] md:h-[115px]", cls: "bg-white text-[#17174a]" },
   ];
   return (
     <Section id="rounds">
@@ -296,7 +300,7 @@ export function Awards() {
       <p className="mt-8 text-[18px] text-mist">
         {t(`home.city.${last.city}`)}, {date(last.date)}, {last.venue}, {tp("landing.rounds.teams", last.teams, { n: last.teams })}
       </p>
-      <ol className="mt-12 grid grid-cols-3 items-end gap-2 md:mt-16 md:gap-4">
+      <ol className="mt-12 grid max-w-[900px] grid-cols-3 items-end md:mt-14">
         {steps.map((s, i) => (
           <motion.li
             key={s.place}
@@ -308,15 +312,16 @@ export function Awards() {
             className="min-w-0 text-center"
           >
             <p className="break-words text-[15px] font-semibold leading-tight md:text-[26px] md:tracking-[-0.02em]">{last.podium[s.place - 1]}</p>
-            <p className="mb-3 mt-1 text-[12px] tabular-nums text-ink/80 md:text-[16px]">{t("home.day.sum", { sum: PODIUM.prizes[s.place - 1].toLocaleString(locale()) })}</p>
-            <div className={`grid place-items-center rounded-t-2xl ${s.h} ${s.cls}`}>
-              <span className="text-[56px] font-semibold leading-none tracking-[-0.05em] md:text-[110px]">{s.place}</span>
+            <p className="mt-1 text-[12px] tabular-nums text-ink/80 md:text-[16px]">{t("home.day.sum", { sum: PODIUM.prizes[s.place - 1].toLocaleString(locale()) })}</p>
+            <div data-prop={`step${s.place}`} className={`relative mt-9 grid place-items-center md:mt-14 ${s.h} ${s.cls.replace(/bg-\S+/, "")}`}>
+              <span aria-hidden className={`flat-only absolute inset-0 ${s.cls}`} />
+              <span className="relative text-[48px] font-bold leading-none tracking-[-0.03em] md:text-[88px]">{s.place}</span>
             </div>
           </motion.li>
         ))}
       </ol>
-      <div className="rounded-b-2xl bg-surface px-5 py-3 md:px-8">
-        <ul className="divide-y divide-line">
+      <div className="mt-10 md:mt-14">
+        <ul className="divide-y divide-ink/20 border-y border-ink/20">
           {others.map((r) => (
             <li key={r.id} className="grid gap-x-6 py-3.5 text-[16px] sm:grid-cols-[1.2fr_1fr_1fr]">
               <span className="font-semibold">{REGION[r.city] ? t(`home.region.${REGION[r.city]}`) : r.city}</span>
@@ -362,6 +367,12 @@ export function NightMap() {
       <Title k="home.day.map" time="19:30" className="max-w-[18ch]" />
       <div className="mt-10 grid items-center gap-10 md:mt-14 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
         <svg ref={box} data-scene viewBox={UZ_VIEWBOX} role="group" aria-label={t("home.about.citiesTitle")} className="h-auto w-full overflow-visible" onMouseLeave={() => setOn(null)}>
+          {/* the thickness of the relief */}
+          <g aria-hidden>
+            {UZ_REGIONS.map((r) => (
+              <motion.path key={r.key} d={r.d} initial={false} animate={{ y: count[r.key] && seen ? 16 : 7 }} transition={{ duration: 0.9 }} fill={count[r.key] ? "#a86d12" : "#1b1850"} stroke={count[r.key] ? "#a86d12" : "#1b1850"} strokeWidth="1.5" strokeLinejoin="round" />
+            ))}
+          </g>
           {UZ_REGIONS.map((r) => {
             const has = !!count[r.key];
             const at = lit.findIndex((x) => x.key === r.key);
@@ -377,11 +388,11 @@ export function NightMap() {
                 onFocus={() => setOn(r.key)}
                 onClick={() => setOn(r.key)}
                 initial={false}
-                animate={{ fillOpacity: has && seen ? 1 : on === r.key ? 0.32 : 0.12 }}
+                animate={{ fill: has && seen ? (on === r.key ? "#fff3cf" : "#ffc53d") : on === r.key ? "#5a55b0" : "#3a368a" }}
                 transition={{ duration: 0.5, delay: on || !has ? 0 : at * 0.12 }}
-                fill={!has ? "var(--color-ink)" : on === r.key ? "#fff3cf" : "var(--color-lamp)"}
-                stroke="var(--day-sky)"
-                strokeWidth={r.key === "tashkent" ? 1 : 2.5}
+                stroke="#17174a"
+                strokeOpacity={0.55}
+                strokeWidth={r.key === "tashkent" ? 0.8 : 1.4}
                 strokeLinejoin="round"
                 className="cursor-pointer outline-none"
               />
@@ -434,7 +445,8 @@ export function Tomorrow() {
           <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={`${primary} mt-7`}><Stable k="landing.next.follow" /></a>
         </div>
         <div>
-          <Title k="home.partners.ctaTitle" time="21:00" className="!text-[clamp(28px,3.4vw,44px)]" />
+          {/* not a stop: two side by side would make the cursor dash across */}
+          <h2 className={`${h2} !text-[clamp(28px,3.4vw,44px)]`}><Stable k="home.partners.ctaTitle" /></h2>
           <p className="mt-8 max-w-[44ch] text-[17px] leading-relaxed text-mist"><Stable k="home.partners.ctaText" /></p>
           <a href="#/partners" className={`${outline} mt-7`}><Stable k="home.nav.partners" /></a>
         </div>

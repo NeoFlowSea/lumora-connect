@@ -42,12 +42,12 @@ export function PageHero({ title, text, photoName, aside }: { title: ReactNode; 
     <section id="top" className="relative overflow-hidden">
       <div className={`${wrap} grid items-center gap-12 pb-12 pt-36 md:grid-cols-[1.35fr_0.65fr] md:gap-14 md:pt-32`}>
         <div>
-          <h1 data-guide className="text-balance text-[clamp(38px,5.4vw,76px)] font-semibold leading-[1.02] tracking-[-0.04em]">{title}</h1>
-          <div className="mt-9 max-w-[56ch] text-[17px] leading-relaxed text-mist md:text-[19px]">{text}</div>
+          <h1 data-guide className="text-balance text-[clamp(34px,4.6vw,64px)] font-bold leading-[1.08] tracking-[-0.026em]">{title}</h1>
+          <div className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-mist md:text-[19px]">{text}</div>
         </div>
         {aside ?? (photoName && <ArchPhoto name={photoName} />)}
       </div>
-      <Skyline className="h-[90px] md:h-[170px]" />
+      <Skyline className="h-[140px] md:h-[230px]" />
     </section>
   );
 }

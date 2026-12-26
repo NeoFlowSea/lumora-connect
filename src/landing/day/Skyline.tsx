@@ -37,7 +37,9 @@ export function Skyline({ night = false, className = "" }: { night?: boolean; cl
   const far = night ? "#26256b" : "var(--day-far)";
   const lamp = night ? "#ffd05c" : "var(--day-lamp)";
   return (
-    <svg data-scene={night ? undefined : ""} viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden className={`pointer-events-none block w-full ${className}`}>
+    // the block keeps its height in 3D too: the city stands on its lower edge
+    <div data-ground className={className}>
+    <svg data-scene={night ? undefined : ""} viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden className="flat-only pointer-events-none block h-full w-full">
       <path fill={far} d="M0 260V178L88 128L150 160L268 82L372 150L470 108L560 166L700 98L806 150L930 88L1042 156L1160 104L1262 160L1360 118L1440 158V260Z" />
       <path fill={near} fillRule="evenodd" d={NEAR} />
       <path fill={near} d="M0 252H1440V261H0Z" />
@@ -45,5 +47,6 @@ export function Skyline({ night = false, className = "" }: { night?: boolean; cl
       {/* light in the arches and at the top of the tower */}
       <path fill={lamp} d="M182 260V222Q200 196 218 222V260ZM1286 260V228Q1300 206 1314 228V260ZM657 100H663V106H657ZM92 104H100V112H92Z" />
     </svg>
+    </div>
   );
 }

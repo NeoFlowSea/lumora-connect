@@ -50,6 +50,7 @@ const TOKENS: Record<string, [string, string]> = {
   "--color-mist": ["#3b3f70", "#cfd2f5"],
   "--color-accent": ["#1e4fa3", "#ffc53d"],
   "--color-accent-deep": ["#173f84", "#ffd675"],
+  "--color-accent-side": ["#123263", "#c98a14"],
   "--color-on-accent": ["#ffffff", "#17174a"],
   "--color-sky": ["#1e4fa3", "#ffd675"],
   "--color-surface": ["#ffffff", "#282769"],

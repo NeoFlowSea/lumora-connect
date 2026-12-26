@@ -48,7 +48,7 @@ export function Footer() {
 
   return (
     <footer data-night>
-      <Skyline night className="-mb-px h-[120px] md:h-[230px]" />
+      <Skyline night className="-mb-px h-[230px] md:h-[420px]" />
       <div className="bg-[#100f38] pb-20 text-white md:pb-0">
       <div className={`${wrap} grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:py-16`}>
         <div>

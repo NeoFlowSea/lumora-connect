@@ -2,7 +2,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useMode } from "../../theme/theme";
 import { clamp, hour, nightAt, scene, smooth, tokens } from "./hour";
 
-/* The sky behind a page: one flat colour that follows the clock, a sun that is an eight-pointed star of
+/* The sky behind a page: one flat colour that follows the clock, and far stars. The sun, clouds and moon here
+   are flat stand-ins until the 3D scene is ready (Scene.tsx): a sun that is an eight-pointed star of
    Uzbek tilework and crosses the screen during the day, clouds, and at night the crescent with twelve
    stars, as on the flag. It also writes the day's colours on `root`, so all text and buttons follow. */
 
@@ -88,13 +89,13 @@ export function Sky({ root }: { root: RefObject<HTMLElement> }) {
           <span key={i} className="day-twinkle absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r * 2, height: s.r * 2, animationDelay: `${(i % 7) * 0.6}s` }} />
         ))}
       </div>
-      <div ref={sun} className="absolute left-0 top-0 w-[76px] md:w-[168px]">
+      <div ref={sun} className="flat-only absolute left-0 top-0 w-[76px] md:w-[168px]">
         <svg viewBox="0 0 100 100" className="block overflow-visible">
           <path d={star8(50, 50, 48)} fill="#ffd257" stroke="#ffd257" strokeWidth="4" strokeLinejoin="round" />
           <circle cx="50" cy="50" r="29" fill="#ffbd2e" />
         </svg>
       </div>
-      <div ref={moon} className="absolute right-[5vw] top-[15vh] w-[110px] opacity-0 md:w-[190px]">
+      <div ref={moon} className="flat-only absolute right-[5vw] top-[15vh] w-[110px] opacity-0 md:w-[190px]">
         <svg viewBox="0 0 190 90" className="block overflow-visible" fill="#fff3cf">
           <path d="M58 10A36 36 0 1 0 58 80A29 29 0 1 1 58 10Z" />
           {FLAG_STARS.map(([x, y], i) => (
@@ -102,7 +103,7 @@ export function Sky({ root }: { root: RefObject<HTMLElement> }) {
           ))}
         </svg>
       </div>
-      <div ref={clouds}>
+      <div ref={clouds} className="flat-only">
         {CLOUDS.map((c, i) => (
           <svg key={i} viewBox="0 0 200 70" className="absolute overflow-visible" style={{ top: `${c.top}%`, left: `${c.from}%`, width: `clamp(${c.w * 0.5}px, ${c.w / 13}vw, ${c.w}px)` }}>
             <path d="M24 62a20 20 0 0 1 2-40 34 34 0 0 1 62-10 28 28 0 0 1 46 10 20 20 0 0 1 40 6 17 17 0 0 1 2 34Z" fill="#ffffff" fillOpacity=".72" />

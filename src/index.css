@@ -236,12 +236,16 @@ textarea {
   26% { opacity: 0; }
 }
 
+/* flat drawings that the 3D scene replaces once it runs */
+[data-3d] .flat-only {
+  visibility: hidden;
+}
 /* The day (src/landing/day). The frame fades in by itself when the guide cursor is near. */
 .day-frame {
   position: absolute;
-  border: 2px solid var(--color-frame);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--day-glass, #ffffff) 55%, transparent);
+  border: 1.5px solid var(--color-frame);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--day-glass, #ffffff) 38%, transparent);
   opacity: 0;
 }
 .day-frame-night {

@@ -6,7 +6,9 @@ import { SiteTabs } from "./SiteTabs";
 import { openApp } from "../pages/PublicFrame";
 import { scrollToId, setLenis } from "./parts";
 import { Guide } from "./day/Guide";
+import { Scene } from "./day/Scene";
 import { Sky } from "./day/Sky";
+import { onTick } from "./day/ticker";
 import { MOTION_ALWAYS } from "../lib/motion";
 
 /* Frame of the site pages: the sky and its clock, header, smooth scroll on desktop, the guide cursor,
@@ -20,19 +22,15 @@ export function SitePage({ to, hours = [9, 15], children }: { to?: string; hours
     // smooth scroll only on desktop with a fine pointer; phones keep native scrolling
     const desktop = window.matchMedia("(pointer: fine) and (min-width: 768px)").matches;
     const reduced = !MOTION_ALWAYS && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
+    let off = () => {};
     let lenis: Lenis | null = null;
     if (desktop && !reduced) {
-      lenis = new Lenis({ lerp: 0.09 });
+      lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9 });
       setLenis(lenis);
-      const loop = (time: number) => {
-        lenis?.raf(time);
-        raf = requestAnimationFrame(loop);
-      };
-      raf = requestAnimationFrame(loop);
+      off = onTick((time) => lenis?.raf(time), 0);
     }
     return () => {
-      cancelAnimationFrame(raf);
+      off();
       setLenis(null);
       lenis?.destroy();
     };
@@ -55,6 +53,7 @@ export function SitePage({ to, hours = [9, 15], children }: { to?: string; hours
   return (
     <div ref={root} className="relative text-ink">
       <Sky root={root} />
+      <Scene root={root} />
       <Guide from={hours[0]} to={hours[1]} />
       <Nav onOpenApp={() => openApp()} />
       <div className="relative z-10 min-h-[100svh]">

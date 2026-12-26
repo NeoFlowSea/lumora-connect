@@ -93,7 +93,7 @@ export function SectionHead({ title, lead, aside }: { title: ReactNode; lead?: R
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10">
       <div className="max-w-[880px]">
-        <h2 data-guide className="text-[clamp(30px,3.8vw,48px)] tracking-[-0.03em]">{title}</h2>
+        <h2 data-guide className="text-[clamp(28px,3.3vw,44px)] font-bold tracking-[-0.02em]">{title}</h2>
         {lead && <p className="mt-6 max-w-[64ch] text-[17px] leading-relaxed text-mist">{lead}</p>}
       </div>
       {aside}
