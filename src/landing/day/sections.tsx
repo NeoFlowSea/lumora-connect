@@ -60,7 +60,7 @@ export function Opening() {
         <h1 data-guide data-time="8:00" className="mx-auto max-w-[14ch] text-[clamp(38px,6vw,84px)] font-bold leading-[1.04] tracking-[-0.03em]">
           <Stable k="home.day.title" />
         </h1>
-        <p className="mx-auto mt-7 max-w-[46ch] text-[18px] leading-relaxed md:text-[20px]">
+        <p className="mx-auto mt-7 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]">
           <Stable k="home.day.lead" />
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
