@@ -15,10 +15,10 @@ const GALLERY = ["school21-group", "school21-pitch", "tashkent-stage", "andijan-
 export function NextHackathon({ allRounds = false }: { allRounds?: boolean }) {
   useLang();
   return (
-    <section id="hackathons" data-night className="scroll-mt-16 bg-night py-16 text-white md:py-28">
+    <section id="hackathons" data-night className="relative scroll-mt-16 bg-night py-16 text-white md:py-28">
       <div className={wrap}>
         {/* plain bold heading (the glitch style was removed at the owner's request) */}
-        <h2 data-guide className="text-[clamp(32px,4.6vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em]">
+        <h2 data-guide data-lane={0.97} className="text-[clamp(32px,4.6vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em]">
           <Stable k="landing.next.title" />
         </h2>
         <p className="mt-6 max-w-[64ch] text-[17px] text-white"><Stable k="landing.next.lead" /></p>
@@ -156,7 +156,7 @@ function PastRounds({ initialAll }: { initialAll: boolean }) {
       <Fade>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h3 data-guide className="text-[clamp(22px,2.6vw,30px)] tracking-[-0.02em]"><Stable k="landing.rounds.title" /></h3>
+            <h3 data-guide data-lane={0.97} className="text-[clamp(22px,2.6vw,30px)] tracking-[-0.02em]"><Stable k="landing.rounds.title" /></h3>
             <p className="mt-1 text-[15px] text-white/90"><Stable k="landing.rounds.lead" vars={{ n: lumora.rounds.length }} /></p>
           </div>
         </div>

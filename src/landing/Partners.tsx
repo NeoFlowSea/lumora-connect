@@ -20,7 +20,7 @@ export function PartnersPage({ to }: { to?: string }) {
   return (
     <SitePage to={to} hours={[14, 18.2]}>
       <PageHero
-        photoName="school21-judge"
+        view="khiva"
         title={<Stable k="home.partners.title" />}
         text={
           <>
@@ -74,7 +74,7 @@ export function PartnersPage({ to }: { to?: string }) {
       <Section id="write">
         <Fade className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <h2 data-guide className="text-[clamp(30px,3.8vw,48px)] leading-tight tracking-[-0.025em]">
+            <h2 data-guide data-lane={0.97} className="text-[clamp(30px,3.8vw,48px)] leading-tight tracking-[-0.025em]">
               <Stable k="home.partners.ctaTitle" />
             </h2>
             <p className="mt-3 max-w-[62ch] text-[16px] text-mist">

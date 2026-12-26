@@ -11,44 +11,47 @@ import { Faq } from "./Faq";
 import { SitePage } from "./SitePage";
 import { RegionMap } from "./RegionMap";
 import { StepsLoop } from "./StepsLoop";
-import { ArchPhoto, Awards, Dawn, DrawCase, Morning, NightMap, Programme, Tomorrow } from "./day/sections";
-import { Skyline } from "./day/Skyline";
+import type { UzView } from "../content/uzPhotos";
+import { Awards, Chimgan, DrawCase, Khiva, Morning, Night, Opening, Places, Programme, Zinda } from "./day/sections";
+import { View } from "./day/View";
 import { Fade, Rise, Section, SectionHead, isExternal, onAnchor, spotMove, wrap } from "./parts";
 import { Stable } from "../i18n/Stable";
 
-/* Lumora home, #/: one hackathon day, from sunrise to lights out (src/landing/day). The detailed pages
-   (pages.tsx: About, Hackathons, Contacts) carry the rest and reuse the sections below.
-   Facts: src/content/lumora.ts. */
+/* Lumora home, #/: real places of Uzbekistan with depth, and between them what Lumora is, how a day goes, a
+   real case, the last round, the map (src/landing/day). The detailed pages (pages.tsx: About, Hackathons,
+   Contacts) carry the rest and reuse the sections below. Facts: src/content/lumora.ts. */
 export function Home({ to }: { to?: string }) {
   return (
     <SitePage to={to} hours={[8, 21]}>
-      <Dawn />
+      <Opening />
       <Morning />
+      <Khiva />
       <Programme />
+      <Chimgan />
       <DrawCase />
       {nextRoundOpen() && <NextHackathon />}
       <Awards />
-      <NightMap />
-      <Tomorrow />
+      <Zinda />
+      <Places />
       <Proof numbers={false} />
+      <Night />
     </SitePage>
   );
 }
 
-/** top of the detailed pages: the title and a short text on the sky, a photo in an arch or `aside`, and the city */
-export function PageHero({ title, text, photoName, aside }: { title: ReactNode; text: ReactNode; photoName?: string; aside?: ReactNode }) {
+/** top of the detailed pages: a view of a real place with the title, a short text and maybe `aside` on it */
+export function PageHero({ view, title, text, aside }: { view: UzView; title: ReactNode; text: ReactNode; aside?: ReactNode }) {
   useLang();
   return (
-    <section id="top" className="relative overflow-hidden">
-      <div className={`${wrap} grid items-center gap-12 pb-12 pt-36 md:grid-cols-[1.35fr_0.65fr] md:gap-14 md:pt-32`}>
-        <div>
+    <View id="top" name={view} way="0.97 0.96" className="flex min-h-[88svh] items-center" scrim="bg-gradient-to-r from-[#0a0f33]/85 via-[#0a0f33]/55 to-[#0a0f33]/10">
+      <div className={`${wrap} relative grid items-center gap-12 pb-20 pt-40 max-md:pr-12 md:grid-cols-[1.35fr_0.65fr] md:gap-14 lg:pt-32`}>
+        <div data-block>
           <h1 data-guide className="text-balance text-[clamp(34px,4.6vw,64px)] font-bold leading-[1.08] tracking-[-0.026em]">{title}</h1>
-          <div className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-mist md:text-[19px]">{text}</div>
+          <div className="mt-7 max-w-[56ch] text-[17px] leading-relaxed md:text-[19px]">{text}</div>
         </div>
-        {aside ?? (photoName && <ArchPhoto name={photoName} />)}
+        {aside}
       </div>
-      <Skyline className="h-[140px] md:h-[230px]" />
-    </section>
+    </View>
   );
 }
 

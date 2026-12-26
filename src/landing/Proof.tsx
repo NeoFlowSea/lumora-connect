@@ -37,7 +37,7 @@ export function Proof({ numbers = true }: { numbers?: boolean }) {
   const names = [...lumora.partners, ...(more > 0 ? [t("landing.proof.more", { n: more })] : [])];
 
   return (
-    <section aria-label={t("landing.proof.label")} className="pt-10 md:pt-14">
+    <section aria-label={t("landing.proof.label")} className="relative bg-paper pt-10 md:pt-14">
       {numbers && <div className={`${wrap} grid grid-cols-2 gap-y-8 py-10 md:grid-cols-4 md:py-12`}>
         {stats.map((s) => (
           <div key={s.l} className="pr-4">

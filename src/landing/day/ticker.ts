@@ -4,9 +4,13 @@ type Tick = (now: number) => void;
 const list: { order: number; fn: Tick }[] = [];
 let raf = 0;
 
+/** one frame; exported so that a check can play the page frame by frame */
+export const frame = (now: number) => {
+  for (const l of [...list]) l.fn(now);
+};
 const run = (now: number) => {
   raf = requestAnimationFrame(run);
-  for (const l of [...list]) l.fn(now);
+  frame(now);
 };
 
 export function onTick(fn: Tick, order: 0 | 1 | 2): () => void {

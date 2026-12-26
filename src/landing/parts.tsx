@@ -46,8 +46,8 @@ export const wrap = "mx-auto w-full max-w-[1200px] px-5 md:px-8";
 
 export function Section({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
   return (
-    <section id={id} className={`py-16 md:py-28 ${className}`}>
-      <div className={wrap}>{children}</div>
+    <section id={id} className={`relative bg-paper py-16 md:py-28 ${className}`}>
+      <div className={`${wrap} max-md:pr-11`}>{children}</div>
     </section>
   );
 }
@@ -93,7 +93,7 @@ export function SectionHead({ title, lead, aside }: { title: ReactNode; lead?: R
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10">
       <div className="max-w-[880px]">
-        <h2 data-guide className="text-[clamp(28px,3.3vw,44px)] font-bold tracking-[-0.02em]">{title}</h2>
+        <h2 data-guide data-lane={0.97} className="text-[clamp(28px,3.3vw,44px)] font-bold tracking-[-0.02em]">{title}</h2>
         {lead && <p className="mt-6 max-w-[64ch] text-[17px] leading-relaxed text-mist">{lead}</p>}
       </div>
       {aside}

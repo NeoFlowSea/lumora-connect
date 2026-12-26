@@ -33,7 +33,8 @@
   --color-night: #1c1a55; /* night panels and the footer, white text */
   --color-lamp: #ffc53d; /* lamp light: dark text only */
   --color-rose: #f9a081; /* dusk: dark text only */
-  --color-frame: #1e4fa3; /* the frame that appears by the guide cursor */
+  --color-route: #1e4fa3; /* the cursor's road */
+  --color-ink-solid: #14163f; /* the cursor itself, the same in light and dark */
   --font-display: "Onest", system-ui, sans-serif; /* headings */
   --font-body: "Onest", system-ui, sans-serif; /* all text */
   --font-glitch: "Rubik Glitch", "Onest", sans-serif; /* the landing hackathon heading only */
@@ -236,34 +237,67 @@ textarea {
   26% { opacity: 0; }
 }
 
-/* flat drawings that the 3D scene replaces once it runs */
-[data-3d] .flat-only {
+/* a window onto a place: the plain picture gives way to the one drawn with depth (day/View.tsx) */
+[data-live] > .view-still {
   visibility: hidden;
 }
-/* The day (src/landing/day). The frame fades in by itself when the guide cursor is near. */
+/* the frame that fades in by itself around a heading while the cursor is near */
 .day-frame {
   position: absolute;
-  border: 1.5px solid var(--color-frame);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--day-glass, #ffffff) 38%, transparent);
+  border: 1.5px solid currentColor;
+  border-radius: 10px;
+  color: var(--color-sky);
   opacity: 0;
 }
-.day-frame-night {
-  --color-frame: var(--color-lamp);
-  background: none;
+/* the cursor's route through the page, drawn like a road on a map (day/Route.tsx) */
+.route-ahead,
+.route-behind,
+.route-marks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
 }
-@keyframes day-twinkle {
-  50% { opacity: 0.25; }
+.route-ahead path,
+.route-behind path {
+  fill: none;
+  stroke-linecap: round;
 }
-.day-twinkle {
-  animation: day-twinkle 4.2s ease-in-out infinite;
+.route-case {
+  stroke: #ffffff;
+  stroke-width: 9;
 }
-/* a pointed arch, as in the portals of Samarkand and Bukhara */
-.day-arch {
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 97V34C2 18 26 11 50 0C74 11 98 18 100 34V97Q100 100 96 100H4Q0 100 0 97Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 97V34C2 18 26 11 50 0C74 11 98 18 100 34V97Q100 100 96 100H4Q0 100 0 97Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+.route-line {
+  stroke: var(--color-route);
+  stroke-width: 4;
 }
-
+.route-ahead .route-case {
+  stroke-width: 7;
+  stroke-opacity: 0.35;
+}
+.route-ahead .route-line {
+  stroke-width: 3;
+  stroke-dasharray: 1 12;
+}
+.route-star {
+  fill: #ffffff;
+  stroke: var(--color-route);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  transition: fill 0.4s;
+}
+.route-star.on {
+  fill: var(--color-route);
+  stroke: #ffffff;
+}
+.route-pointer {
+  filter: drop-shadow(0 6px 7px rgb(10 14 50 / 0.35));
+}
+/* a border of eight-pointed stars and crosses, the commonest pattern of the tiled walls */
+.girih {
+  height: 36px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' fill='none' stroke='%231e4fa3' stroke-width='1.1'%3E%3Cpath d='M18 3L22.4 7.4H28.6V13.6L33 18L28.6 22.4V28.6H22.4L18 33L13.6 28.6H7.4V22.4L3 18L7.4 13.6V7.4H13.6Z' fill='%231e4fa3' fill-opacity='.1'/%3E%3Cpath d='M18 9.5L20.5 12H24V15.5L26.5 18L24 20.5V24H20.5L18 26.5L15.5 24H12V20.5L9.5 18L12 15.5V12H15.5Z' stroke='%231b93a0'/%3E%3Ccircle cx='18' cy='18' r='2.2' fill='%231b93a0' stroke='none'/%3E%3Cpath d='M28.6 7.4L36 0M7.4 7.4L0 0M28.6 28.6L36 36M7.4 28.6L0 36M33 18H36M0 18H3M18 0V3M18 33V36'/%3E%3C/svg%3E") center / 36px 36px repeat-x;
+}
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }

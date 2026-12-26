@@ -1,7 +1,7 @@
 import { useLang } from "../i18n";
 import { lumora } from "../content/lumora";
 import { Shield } from "../components/Logo";
-import { Skyline } from "./day/Skyline";
+import { CEILING, UZ } from "../content/uzPhotos";
 import { isExternal, onAnchor, wrap } from "./parts";
 import { sectionLink } from "../lib/router";
 import { Stable } from "../i18n/Stable";
@@ -48,8 +48,7 @@ export function Footer() {
 
   return (
     <footer data-night>
-      <Skyline night className="-mb-px h-[230px] md:h-[420px]" />
-      <div className="bg-[#100f38] pb-20 text-white md:pb-0">
+      <div className="relative bg-[#0b1030] pb-20 text-white md:pb-0">
       <div className={`${wrap} grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:py-16`}>
         <div>
           <a href="#/" onClick={(e) => onAnchor(e, "#/")} aria-label={t("common.brand")} className="inline-flex min-h-11 items-center">
@@ -90,6 +89,16 @@ export function Footer() {
               <Stable k="common.footer.terms" />
             </a>
           </div>
+          {/* the licences ask to name the authors */}
+          <p className="max-w-[70ch] text-[12px] leading-relaxed md:text-right">
+            {t("home.footer.photos")}{" "}
+            {[...Object.values(UZ), CEILING].map((p, i) => (
+              <span key={p.page}>
+                {i > 0 && ", "}
+                <a href={p.page} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{p.credit}</a> ({p.licence})
+              </span>
+            ))}
+          </p>
         </div>
       </div>
       </div>

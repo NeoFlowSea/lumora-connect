@@ -5,13 +5,12 @@ import { Footer } from "./Footer";
 import { SiteTabs } from "./SiteTabs";
 import { openApp } from "../pages/PublicFrame";
 import { scrollToId, setLenis } from "./parts";
-import { Guide } from "./day/Guide";
-import { Scene } from "./day/Scene";
-import { Sky } from "./day/Sky";
+import { Route } from "./day/Route";
+import { Stage } from "./day/View";
 import { onTick } from "./day/ticker";
 import { MOTION_ALWAYS } from "../lib/motion";
 
-/* Frame of the site pages: the sky and its clock, header, smooth scroll on desktop, the guide cursor,
+/* Frame of the site pages: the views with depth behind the page, the cursor's route, header, smooth scroll on desktop, 
    footer and the bottom tab bar on phones. `hours` is the part of the day the page takes, from its top
    to its bottom; stops with data-time set the clock in between.
    `to` is the section to open at ("#/?to=about"), or a plain anchor ("#faq"). */
@@ -52,9 +51,8 @@ export function SitePage({ to, hours = [9, 15], children }: { to?: string; hours
 
   return (
     <div ref={root} className="relative text-ink">
-      <Sky root={root} />
-      <Scene root={root} />
-      <Guide from={hours[0]} to={hours[1]} />
+      <Stage root={root} />
+      <Route from={hours[0]} to={hours[1]} />
       <Nav onOpenApp={() => openApp()} />
       <div className="relative z-10 min-h-[100svh]">
         <main>{children}</main>

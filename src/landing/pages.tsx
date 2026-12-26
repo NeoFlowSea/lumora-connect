@@ -24,7 +24,7 @@ export function AboutPage({ to }: { to?: string }) {
   return (
     <SitePage to={to} hours={[8.5, 15]}>
       <PageHero
-        photoName="tashkent-stage"
+        view="zinda"
         title={<Stable k="home.about.title" />}
         text={<p><Stable k="home.about.lead" /></p>}
       />
@@ -41,7 +41,7 @@ export function HackathonsPage({ to }: { to?: string }) {
   return (
     <SitePage to={to} hours={[10, 18]}>
       <PageHero
-        photoName="school21-pitch"
+        view="registan"
         title={<Stable k="home.hackathons.title" />}
         text={
           <>
@@ -62,6 +62,7 @@ export function ContactsPage({ to }: { to?: string }) {
   return (
     <SitePage to={to} hours={[16.5, 20.5]}>
       <PageHero
+        view="night"
         title={<Stable k="home.contact.title" />}
         text={
           <>
@@ -71,12 +72,12 @@ export function ContactsPage({ to }: { to?: string }) {
             <a href={lumora.links.contact} target="_blank" rel="noopener noreferrer" className={`${btn.primary} mt-8 !min-h-14 !px-7 !text-[17px]`}>
               <Send size={18} aria-hidden /> <Stable k="home.contacts.write" />
             </a>
-            <p className="mt-3 text-[14px] text-mist">@{lumora.links.contact.split("/").pop()}</p>
+            <p className="mt-3 text-[14px]">@{lumora.links.contact.split("/").pop()}</p>
           </>
         }
         aside={
           // the Lumora mark with the official channels under it
-          <div className="flex w-full flex-col items-center justify-center gap-8 rounded-xl bg-surface p-8 md:aspect-[4/5]">
+          <div className="flex w-full flex-col items-center justify-center gap-8 rounded-lg bg-surface p-8 text-ink">
             <LogoTile size={150} />
             <div className="w-full max-w-[300px]">
               <p className="text-center text-[14px] font-medium text-sky"><Stable k="home.contacts.channelsTitle" /></p>

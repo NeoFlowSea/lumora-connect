@@ -1,76 +1,96 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { fmtDate, locale, useLang } from "../../i18n";
 import { Stable } from "../../i18n/Stable";
 import { CASES } from "../../content/cases";
 import { lumora, nextRoundOpen, photo } from "../../content/lumora";
+import { CEILING } from "../../content/uzPhotos";
 import { UZ_REGIONS, UZ_VIEWBOX } from "../../content/uzMap";
 import { sectionLink } from "../../lib/router";
 import { CodeRegister } from "../CodeRegister";
 import { HeroPhotos } from "../HeroPhotos";
 import { CountUp } from "../Proof";
-import { Section, wrap } from "../parts";
-import { Skyline } from "./Skyline";
-import { star8 } from "./Sky";
+import { wrap } from "../parts";
+import { View } from "./View";
 
-/* The home page as one hackathon day, hour by hour. data-guide marks the stops of the guide cursor and
-   data-time the hour the sky and the cursor's clock show there. The hours inside Programme are the real
-   programme of a round (migration 0019); the hours of the other sections are only the light of the day. */
+/* The home page: real places seen through windows with depth, and calm paper pages between them with the
+   photos of real rounds. The cursor's route (Route.tsx) runs through all of it: data-guide is a heading it
+   passes, data-block the text it goes round, data-time the hour its clock shows there. The hours in Programme
+   are the real programme of a round (migration 0019). */
 
-const big = "inline-flex min-h-14 items-center justify-center rounded-xl px-7 text-center text-[17px] font-semibold transition-colors";
+const big = "inline-flex min-h-14 items-center justify-center rounded-lg px-7 text-center text-[17px] font-semibold transition-colors";
 const primary = `${big} bg-accent text-on-accent hover:bg-accent-deep`;
-const outline = `${big} border-2 border-ink/25 hover:border-ink`;
+const outline = `${big} border border-ink/35 hover:border-ink`;
+const light = `${big} bg-white text-[var(--color-ink-solid)] hover:bg-white/85`;
+const glass = `${big} border border-white/60 text-white hover:border-white hover:bg-white/10`;
 const h2 = "text-[clamp(30px,3.7vw,50px)] font-bold leading-[1.1] tracking-[-0.022em]";
 
-function Title({ k, time, className = "" }: { k: string; time: string; className?: string }) {
+/** an opaque page between two views; `edge` draws the tiled border on its top, `lane` keeps the road on one side */
+function Page({ id, edge = true, lane, children }: { id?: string; edge?: boolean; lane?: number; children: ReactNode }) {
   return (
-    <h2 data-guide data-time={time} className={`${h2} ${className}`}>
+    <section id={id} className="relative bg-paper">
+      {edge && <div aria-hidden className="girih" />}
+      {lane && <div aria-hidden data-way={`${lane} 0.96`} className="absolute inset-0" />}
+      {/* phones leave the right edge to the route */}
+      <div className={`${wrap} py-20 max-md:pr-12 md:py-28`}>{children}</div>
+    </section>
+  );
+}
+
+/** `lane`: where the road runs beside this section, a share of the width; without it, just past the text */
+function Title({ k, time, lane, className = "" }: { k: string; time?: string; lane?: number; className?: string }) {
+  return (
+    <h2 data-guide data-time={time} data-lane={lane} className={`${h2} ${className}`}>
       <Stable k={k} />
     </h2>
   );
 }
 
-/* 08:00, sunrise over the city */
-export function Dawn() {
+/** the name of the place in the corner of a view */
+const Place = ({ k }: { k: string }) => {
+  const { t } = useLang();
+  return <p className={`${wrap} absolute inset-x-0 bottom-5 text-[14px] font-medium text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.55)] md:bottom-7 md:text-[15px]`}>{t(`home.day.place.${k}`)}</p>;
+};
+
+export function Opening() {
   useLang();
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <div className={`${wrap} flex flex-1 flex-col justify-center pb-10 pt-44 lg:pt-40`}>
-        <h1 data-guide data-time="8:00" className="max-w-[13ch] text-[clamp(38px,5.6vw,78px)] font-bold leading-[1.04] tracking-[-0.03em]">
+    <View id="top" name="registan" way="0.765 0.48, 0.62 0.96" className="flex min-h-[100svh] items-start" scrim="bg-gradient-to-b from-[#140c33]/70 via-[#140c33]/20 to-transparent">
+      <div className={`${wrap} relative pt-40 text-center lg:pt-[15vh]`}>
+        <h1 data-guide data-time="8:00" className="mx-auto max-w-[14ch] text-[clamp(38px,6vw,84px)] font-bold leading-[1.04] tracking-[-0.03em]">
           <Stable k="home.day.title" />
         </h1>
-        <p className="mt-8 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]">
+        <p className="mx-auto mt-7 max-w-[46ch] text-[18px] leading-relaxed md:text-[20px]">
           <Stable k="home.day.lead" />
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           {nextRoundOpen() ? (
             <CodeRegister href={sectionLink("", "hackathons")} />
           ) : (
-            <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={primary}>
+            <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={light}>
               <Stable k="landing.next.follow" />
             </a>
           )}
-          <a href={sectionLink("", "programme")} className={`${outline} bg-surface`}>
+          <a href={sectionLink("", "programme")} className={glass}>
             <Stable k="home.day.start" />
           </a>
         </div>
       </div>
-      <Skyline className="h-[150px] md:h-[200px]" />
-    </section>
+      <Place k="registan" />
+    </View>
   );
 }
 
-/* 09:30, who runs it */
 export function Morning() {
   useLang();
   return (
-    <Section id="about">
-      <div className="grid items-center gap-12 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-        <div>
-          <h2 data-guide data-time="9:30" className="text-[clamp(26px,3vw,40px)] font-bold leading-[1.2] tracking-[-0.018em]">
+    <Page id="about">
+      <div className="grid items-center gap-12 md:grid-cols-[1fr_0.9fr] md:gap-28">
+        <div data-block>
+          <h2 data-guide data-time="9:30" className="text-[clamp(26px,2.8vw,38px)] font-bold leading-[1.22] tracking-[-0.018em]">
             <Stable k="home.about.why" />
           </h2>
-          <p className="mt-8 max-w-[52ch] text-[18px] leading-relaxed text-mist">
+          <p className="mt-7 max-w-[52ch] text-[18px] leading-relaxed text-mist">
             <Stable k="home.about.fact1" />
           </p>
           <a href="#/about" className={`${outline} mt-8`}>
@@ -79,121 +99,70 @@ export function Morning() {
         </div>
         <HeroPhotos />
       </div>
-    </Section>
+    </Page>
   );
 }
 
-const PROGRAMME: { time: string; k: string; art: ReactNode }[] = [
-  {
-    // a pass on a ribbon
-    time: "11:00",
-    k: "checkin",
-    art: (
-      <>
-        <path d="M22 4L32 24L42 4" stroke="var(--color-accent)" strokeWidth="5" />
-        <rect x="14" y="22" width="36" height="38" rx="6" fill="var(--color-lamp)" />
-        <path d="M22 32H30V40H22ZM34 32H42V40H34ZM22 44H30V52H22ZM35 45H41V51H35Z" fill="#17174a" />
-      </>
-    ),
-  },
-  {
-    // the case in an envelope
-    time: "11:30",
-    k: "opening",
-    art: (
-      <>
-        <path d="M14 8H50V40H14Z" fill="#fff" stroke="#17174a" strokeWidth="3" />
-        <path d="M22 17H42M22 25H36" stroke="#17174a" strokeWidth="3" />
-        <path d="M6 26L32 44L58 26V56Q58 60 54 60H10Q6 60 6 56Z" fill="var(--color-rose)" />
-      </>
-    ),
-  },
-  {
-    // heads together over a laptop
-    time: "12:00",
-    k: "work1",
-    art: (
-      <>
-        <rect x="12" y="14" width="40" height="28" rx="4" fill="#17174a" />
-        <path d="M27 22L21 28L27 34M37 22L43 28L37 34" stroke="var(--color-lamp)" strokeWidth="3" fill="none" />
-        <path d="M4 46H60L55 55H9Z" fill="var(--color-accent)" />
-      </>
-    ),
-  },
-  {
-    // tea in a piala
-    time: "13:20",
-    k: "break",
-    art: (
-      <>
-        <path d="M24 6Q19 12 24 18M36 4Q31 11 36 18" stroke="var(--color-mist)" strokeWidth="3" fill="none" />
-        <path d="M10 24H54Q53 48 38 53H26Q11 48 10 24Z" fill="#fff" stroke="#17174a" strokeWidth="3" />
-        <path d="M13 32H51Q50 38 47 42H17Q14 38 13 32Z" fill="var(--color-accent)" />
-        <path d="M24 53H40V59H24Z" fill="#17174a" />
-      </>
-    ),
-  },
-  {
-    // the prototype comes together
-    time: "13:40",
-    k: "work2",
-    art: (
-      <>
-        <rect x="17" y="4" width="30" height="56" rx="6" fill="#17174a" />
-        <rect x="21" y="11" width="22" height="38" rx="2" fill="#fff" />
-        <path d={star8(32, 26, 8)} fill="var(--color-lamp)" />
-        <path d="M25 40H39M25 45H34" stroke="var(--color-accent)" strokeWidth="3" />
-      </>
-    ),
-  },
-  {
-    // the microphone
-    time: "15:00",
-    k: "pitch",
-    art: (
-      <>
-        <rect x="23" y="4" width="18" height="32" rx="9" fill="var(--color-rose)" />
-        <path d="M14 26Q14 46 32 46T50 26M32 46V58M22 59H42" stroke="#17174a" strokeWidth="4" fill="none" />
-      </>
-    ),
-  },
+/** a view with nothing on it but the place and the cursor's way across */
+export const Khiva = () => (
+  <View name="khiva" way="0.26 0.1, 0.76 0.92" className="h-[78svh] min-h-[420px]">
+    <Place k="khiva" />
+  </View>
+);
+export const Chimgan = () => (
+  <View name="chimgan" way="0.7 0.08, 0.2 0.94" className="h-[82svh] min-h-[420px]">
+    <Place k="chimgan" />
+  </View>
+);
+export const Zinda = () => (
+  <View name="zinda" way="0.56 0.08, 0.88 0.94" className="h-[88svh] min-h-[420px]">
+    <Place k="zinda" />
+  </View>
+);
+
+const PROGRAMME: { time: string; k: string; photo?: string }[] = [
+  { time: "11:00", k: "checkin", photo: "school21-hallway" },
+  { time: "11:30", k: "opening", photo: "andijan-room" },
+  { time: "12:00", k: "work1", photo: "school21-teams" },
+  { time: "13:20", k: "break" },
+  { time: "13:40", k: "work2", photo: "bukhara-build" },
+  { time: "15:00", k: "pitch", photo: "school21-pitch" },
 ];
 
-/* 11:00-16:00, the programme; every line is a stop */
+/* 11:00-16:00, the programme, with photos of real rounds; every line is a point of the route */
 export function Programme() {
   useLang();
   return (
-    <Section id="programme" className="!pb-10">
-      <Title k="home.day.programme" time="10:30" className="max-w-[20ch]" />
-      <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed text-mist"><Stable k="home.day.programme.text" /></p>
-      <ol className="mt-10 md:mt-14">
+    <Page id="programme">
+      <div data-block>
+        <Title k="home.day.programme" time="10:30" />
+        <p className="mt-6 max-w-[52ch] text-[18px] leading-relaxed text-mist">
+          <Stable k="home.day.programme.text" />
+        </p>
+      </div>
+      <ol className="mt-12 md:mt-16">
         {PROGRAMME.map((p) => (
-          <li key={p.k} className="grid grid-cols-[1fr_92px] items-start gap-x-4 border-t border-ink/20 py-9 md:grid-cols-[130px_1fr_220px] md:items-center md:gap-x-10 md:py-8">
-            <span className="col-start-1 mb-3 text-[17px] font-semibold tabular-nums text-mist md:mb-0 md:text-[22px]">{p.time}</span>
-            {/* the 3D thing stands here (scene3d.ts); the drawing shows until it is ready */}
-            <span data-prop={p.k} aria-hidden className="col-start-2 row-span-2 row-start-1 block aspect-square w-[88px] self-center md:col-start-3 md:row-span-1 md:w-[184px]">
-              <svg viewBox="0 0 64 64" strokeLinejoin="round" strokeLinecap="round" fill="none" className="flat-only h-full w-full p-3 md:p-10">
-                {p.art}
-              </svg>
-            </span>
-            <div className="col-start-1 md:col-start-2 md:row-start-1">
-              <h3 data-guide data-time={p.time} className="text-[clamp(21px,2.2vw,30px)] font-bold tracking-[-0.015em]">
+          <li key={p.k} className="grid gap-x-10 gap-y-5 border-t border-line py-8 md:grid-cols-[90px_minmax(0,1fr)_minmax(0,430px)] md:gap-x-10 md:py-10">
+            <span className="text-[17px] font-semibold tabular-nums text-sky md:pt-1.5 md:text-[21px]">{p.time}</span>
+            <div data-block className="md:max-w-[400px]">
+              <h3 data-guide data-time={p.time} className="text-[clamp(21px,2.1vw,28px)] font-bold tracking-[-0.015em]">
                 <Stable k={`home.day.p.${p.k}`} />
               </h3>
-              <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-mist md:text-[18px]">
+              <p className="mt-4 text-[17px] leading-relaxed text-mist">
                 <Stable k={`home.day.p.${p.k}.text`} />
               </p>
             </div>
+            {p.photo && <img src={photo(p.photo, 800)} alt={lumora.photos[p.photo]} width={800} height={533} loading="lazy" decoding="async" className="aspect-[3/2] w-full rounded-md bg-cloud object-cover" />}
           </li>
         ))}
       </ol>
-    </Section>
+    </Page>
   );
 }
 
 const SECONDS = 60;
 
-/* 16:00, try it yourself: a real case from a past round and a minute for an idea */
+/* a real case from a past round and a minute to think about it, under a painted ceiling of Shah-i-Zinda */
 export function DrawCase() {
   const { t, lang } = useLang();
   const [i, setI] = useState(-1);
@@ -213,11 +182,11 @@ export function DrawCase() {
   };
 
   return (
-    <Section id="case">
-      <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
-        <div>
+    <Page id="case">
+      <div className="grid items-center gap-12 md:grid-cols-[1fr_1.15fr] md:gap-28">
+        <div data-block>
           <Title k="home.day.case" time="16:00" />
-          <p className="mt-8 max-w-[46ch] text-[18px] leading-relaxed text-mist">
+          <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-mist">
             <Stable k="home.day.case.text" />
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -232,121 +201,93 @@ export function DrawCase() {
           </div>
         </div>
 
-        {/* a stack of envelopes; the drawn one turns over */}
-        <div className="relative mx-auto aspect-[4/3] w-full max-w-[480px]" style={{ perspective: 1200 }}>
-          <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-4 rotate-[4deg] rounded-2xl bg-accent" />
-          <div aria-hidden className="absolute inset-0 -rotate-2 rounded-2xl bg-rose" />
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div
-              key={i}
-              initial={{ rotateY: 90, y: -18 }}
-              animate={{ rotateY: 0, y: 0 }}
-              exit={{ x: "55%", rotate: 14, opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className={`absolute inset-0 flex flex-col rounded-2xl p-6 text-[#17174a] md:p-8 ${c ? "bg-white" : "bg-lamp"}`}
-              aria-live="polite"
-            >
-              {c && round ? (
-                <>
-                  <span className="text-[14px] font-medium text-[#4b4f7a]">
-                    {t(`home.region.${c.region}`)}, {fmtDate(new Date(`${round.date}T12:00`), { month: "long", year: "numeric" })}
-                  </span>
-                  <p className="my-auto text-[clamp(20px,2.3vw,29px)] font-semibold leading-[1.2] tracking-[-0.02em]">{c.text[lang]}</p>
-                  {left === null ? (
-                    <span className="text-[14px] text-[#4b4f7a]">{round.podium[0] && t("landing.rounds.winner", { team: round.podium[0] })}</span>
-                  ) : left > 0 ? (
-                    <div className="flex items-center gap-4">
-                      <span className="font-pixel text-[18px] tabular-nums">{String(left).padStart(2, "0")}</span>
-                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#e3ebfb]">
-                        <span className="block h-full rounded-full bg-[#1e4fa3]" style={{ width: `${(left / SECONDS) * 100}%` }} />
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-[16px] font-semibold text-[#1e4fa3]">{t("home.day.case.done")}</span>
-                  )}
-                </>
-              ) : (
-                <svg viewBox="0 0 100 60" aria-hidden className="m-auto w-3/5" fill="none" stroke="#17174a" strokeWidth="3" strokeLinejoin="round">
-                  <path d="M6 6H94V54H6Z" />
-                  <path d="M6 8L50 36L94 8" />
-                  <path d={star8(50, 36, 9)} fill="#fff" />
-                </svg>
-              )}
-            </motion.div>
+        <div className="relative grid min-h-[360px] place-items-center overflow-hidden rounded-md md:min-h-[440px]">
+          <motion.img src={CEILING.photo} alt="" loading="lazy" decoding="async" initial={false} animate={{ scale: 1.5, rotate: Math.max(0, i) * 7 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 h-full w-full object-cover" />
+          <AnimatePresence mode="wait" initial={false}>
+            {c && round && (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="relative m-5 flex w-[min(420px,calc(100%-40px))] flex-col gap-6 rounded-md bg-white p-6 text-[var(--color-ink-solid)] md:p-8"
+                aria-live="polite"
+              >
+                <span className="text-[14px] text-[#4b4f7a]">
+                  {t(`home.region.${c.region}`)}, {fmtDate(new Date(`${round.date}T12:00`), { month: "long", year: "numeric" })}
+                </span>
+                <p className="text-[clamp(20px,1.9vw,25px)] font-semibold leading-[1.28] tracking-[-0.012em]">{c.text[lang]}</p>
+                {left === null ? (
+                  <span className="text-[14px] text-[#4b4f7a]">{round.podium[0] && t("landing.rounds.winner", { team: round.podium[0] })}</span>
+                ) : left > 0 ? (
+                  <div className="flex items-center gap-4">
+                    <span className="w-8 text-[20px] font-semibold tabular-nums">{left}</span>
+                    <span className="h-1 flex-1 bg-[#dfe6f4]">
+                      <span className="block h-full bg-[#1e4fa3] transition-[width] duration-1000 ease-linear" style={{ width: `${(left / SECONDS) * 100}%` }} />
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-[16px] font-semibold text-[#1e4fa3]">{t("home.day.case.done")}</span>
+                )}
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       </div>
-    </Section>
+    </Page>
   );
 }
 
 /** who stood on the podium of the latest round with results; prizes as the jury gave them (migration 0037) */
 const PODIUM = { round: "r-tashkent-2026-12", prizes: [1_500_000, 1_000_000, 500_000] };
 
-/* 17:30, golden hour: the podium and the rounds before it */
-export function Awards() {
-  const { t, tp } = useLang();
-  const date = (iso: string) => fmtDate(new Date(`${iso}T12:00`), { day: "numeric", month: "long", year: "numeric" });
-  const last = lumora.rounds.find((r) => r.id === PODIUM.round)!;
-  const others = lumora.rounds.filter((r) => r.id !== PODIUM.round).slice(0, 4);
-  const steps = [
-    { place: 2, h: "h-[120px] md:h-[170px]", cls: "bg-[#2f63c4] text-white" },
-    { place: 1, h: "h-[170px] md:h-[250px]", cls: "bg-lamp text-[#17174a]" },
-    { place: 3, h: "h-[84px] md:h-[115px]", cls: "bg-white text-[#17174a]" },
-  ];
-  return (
-    <Section id="rounds">
-      <Title k="home.day.awards" time="17:00" />
-      <p className="mt-8 text-[18px] text-mist">
-        {t(`home.city.${last.city}`)}, {date(last.date)}, {last.venue}, {tp("landing.rounds.teams", last.teams, { n: last.teams })}
-      </p>
-      <ol className="mt-12 grid max-w-[900px] grid-cols-3 items-end md:mt-14">
-        {steps.map((s, i) => (
-          <motion.li
-            key={s.place}
-            style={{ transformOrigin: "bottom" }}
-            initial={{ scaleY: 0.35, opacity: 0 }}
-            whileInView={{ scaleY: 1, opacity: 1 }}
-            viewport={{ once: true, margin: "-15% 0px" }}
-            transition={{ duration: 0.7, delay: [0.18, 0.36, 0][i], ease: [0.22, 1, 0.36, 1] }}
-            className="min-w-0 text-center"
-          >
-            <p className="break-words text-[15px] font-semibold leading-tight md:text-[26px] md:tracking-[-0.02em]">{last.podium[s.place - 1]}</p>
-            <p className="mt-1 text-[12px] tabular-nums text-ink/80 md:text-[16px]">{t("home.day.sum", { sum: PODIUM.prizes[s.place - 1].toLocaleString(locale()) })}</p>
-            <div data-prop={`step${s.place}`} className={`relative mt-9 grid place-items-center md:mt-14 ${s.h} ${s.cls.replace(/bg-\S+/, "")}`}>
-              <span aria-hidden className={`flat-only absolute inset-0 ${s.cls}`} />
-              <span className="relative text-[48px] font-bold leading-none tracking-[-0.03em] md:text-[88px]">{s.place}</span>
-            </div>
-          </motion.li>
-        ))}
-      </ol>
-      <div className="mt-10 md:mt-14">
-        <ul className="divide-y divide-ink/20 border-y border-ink/20">
-          {others.map((r) => (
-            <li key={r.id} className="grid gap-x-6 py-3.5 text-[16px] sm:grid-cols-[1.2fr_1fr_1fr]">
-              <span className="font-semibold">{REGION[r.city] ? t(`home.region.${REGION[r.city]}`) : r.city}</span>
-              <span className="text-mist">{date(r.date)}</span>
-              <span className="text-mist">{r.venue}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <a href={sectionLink("hackathons", "hackathons")} className={`${outline} mt-8`}>
-        <Stable k="home.day.allRounds" />
-      </a>
-    </Section>
-  );
-}
 const REGION: Record<string, string> = {
   Tashkent: "tashkent", Andijan: "andijan", Guliston: "syrdarya", Bukhara: "bukhara", Nukus: "karakalpakstan", Samarkand: "samarkand",
   Fergana: "fergana", Karshi: "kashkadarya", Namangan: "namangan", Jizzakh: "jizzakh", Surkhandarya: "surkhandarya",
 };
 
-/* 19:30, the country after dark: regions where a round took place have their lights on */
-export function NightMap() {
+export function Awards() {
   const { t, tp } = useLang();
-  const box = useRef<SVGSVGElement>(null);
-  const seen = useInView(box, { once: true, margin: "-25% 0px" });
+  const date = (iso: string) => fmtDate(new Date(`${iso}T12:00`), { day: "numeric", month: "long", year: "numeric" });
+  const last = lumora.rounds.find((r) => r.id === PODIUM.round)!;
+  const others = lumora.rounds.filter((r) => r.id !== PODIUM.round).slice(0, 5);
+  return (
+    <Page id="rounds" lane={0.8}>
+      <div data-block>
+        <Title k="home.day.awards" time="17:00" lane={0.8} />
+        <p className="mt-6 text-[18px] text-mist">
+          {t(`home.city.${last.city}`)}, {date(last.date)}, {last.venue}, {tp("landing.rounds.teams", last.teams, { n: last.teams })}
+        </p>
+      </div>
+      <ol className="mt-10 max-w-[880px] md:mt-14">
+        {last.podium.map((team, i) => (
+          <li key={team} className="grid grid-cols-[44px_1fr] items-baseline gap-x-4 border-t border-line py-5 md:grid-cols-[110px_1fr_auto] md:gap-x-8 md:py-6">
+            <span className={`font-bold leading-none tracking-[-0.04em] ${["text-[56px] text-sky md:text-[104px]", "text-[44px] text-sky/75 md:text-[76px]", "text-[36px] text-sky/55 md:text-[56px]"][i]}`}>{i + 1}</span>
+            <span className="min-w-0 break-words text-[clamp(22px,3vw,38px)] font-bold tracking-[-0.02em]">{team}</span>
+            <span className="col-start-2 text-[16px] tabular-nums text-mist md:col-start-3 md:text-[19px]">{t("home.day.sum", { sum: PODIUM.prizes[i].toLocaleString(locale()) })}</span>
+          </li>
+        ))}
+      </ol>
+      <ul className="mt-12 max-w-[880px] border-t-2 border-ink">
+        {others.map((r) => (
+          <li key={r.id} className="grid gap-x-6 border-b border-line py-3.5 text-[16px] sm:grid-cols-[1.1fr_1fr_1.2fr]">
+            <span className="font-semibold">{REGION[r.city] ? t(`home.region.${REGION[r.city]}`) : r.city}</span>
+            <span className="text-mist">{date(r.date)}</span>
+            <span className="text-mist">{r.venue}</span>
+          </li>
+        ))}
+      </ul>
+      <a href={sectionLink("hackathons", "hackathons")} className={`${outline} mt-8`}>
+        <Stable k="home.day.allRounds" />
+      </a>
+    </Page>
+  );
+}
+
+/* where the rounds took place: a map with the names on it */
+export function Places() {
+  const { t, tp } = useLang();
   const [on, setOn] = useState<string | null>(null);
   const count = useMemo(() => {
     const m: Record<string, number> = {};
@@ -362,22 +303,17 @@ export function NightMap() {
     { v: lumora.numbers.students, s: "+", l: "landing.proof.students" },
     { v: lumora.numbers.partners, s: "+", l: "landing.proof.partners" },
   ];
+  // the names that would fall on each other in the narrow valley stand aside
+  const shift: Record<string, [number, number]> = { tashkent: [-6, -20], namangan: [-10, -26], andijan: [26, 30], fergana: [-20, 40], syrdarya: [-58, -18], jizzakh: [-34, 34], samarkand: [-10, 34], surkhandarya: [6, 34], bukhara: [0, 34], kashkadarya: [0, 34], karakalpakstan: [0, 36] };
   return (
-    <Section id="map">
-      <Title k="home.day.map" time="19:30" className="max-w-[18ch]" />
-      <div className="mt-10 grid items-center gap-10 md:mt-14 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
-        <svg ref={box} data-scene viewBox={UZ_VIEWBOX} role="group" aria-label={t("home.about.citiesTitle")} className="h-auto w-full overflow-visible" onMouseLeave={() => setOn(null)}>
-          {/* the thickness of the relief */}
-          <g aria-hidden>
-            {UZ_REGIONS.map((r) => (
-              <motion.path key={r.key} d={r.d} initial={false} animate={{ y: count[r.key] && seen ? 16 : 7 }} transition={{ duration: 0.9 }} fill={count[r.key] ? "#a86d12" : "#1b1850"} stroke={count[r.key] ? "#a86d12" : "#1b1850"} strokeWidth="1.5" strokeLinejoin="round" />
-            ))}
-          </g>
+    <Page id="map" lane={0.968}>
+      <Title k="home.day.map" time="19:00" lane={0.968} />
+      <div className="mt-10 grid items-center gap-10 md:mt-12 lg:grid-cols-[1.8fr_1fr] lg:gap-16">
+        <svg viewBox={UZ_VIEWBOX} role="group" aria-label={t("home.about.citiesTitle")} className="h-auto w-full overflow-visible" onMouseLeave={() => setOn(null)}>
           {UZ_REGIONS.map((r) => {
             const has = !!count[r.key];
-            const at = lit.findIndex((x) => x.key === r.key);
             return (
-              <motion.path
+              <path
                 key={r.key}
                 d={r.d}
                 tabIndex={0}
@@ -387,75 +323,65 @@ export function NightMap() {
                 onMouseEnter={() => setOn(r.key)}
                 onFocus={() => setOn(r.key)}
                 onClick={() => setOn(r.key)}
-                initial={false}
-                animate={{ fill: has && seen ? (on === r.key ? "#fff3cf" : "#ffc53d") : on === r.key ? "#5a55b0" : "#3a368a" }}
-                transition={{ duration: 0.5, delay: on || !has ? 0 : at * 0.12 }}
-                stroke="#17174a"
-                strokeOpacity={0.55}
-                strokeWidth={r.key === "tashkent" ? 0.8 : 1.4}
+                fill={has ? "var(--color-sky)" : "var(--color-tint-2)"}
+                fillOpacity={has ? (on === r.key ? 1 : Math.min(0.88, 0.5 + count[r.key] * 0.09)) : on === r.key ? 1 : 0.7}
+                stroke="var(--color-paper)"
+                strokeWidth={r.key === "tashkent" ? 1 : 2}
                 strokeLinejoin="round"
-                className="cursor-pointer outline-none"
+                className="cursor-pointer outline-none transition-[fill-opacity] duration-300"
               />
             );
           })}
-          {lit.map((r, i) => (
-            <motion.path
-              key={r.key}
-              d={star8(r.cx, r.cy, r.key === "tashkent" ? 9 : 10 + Math.min(6, count[r.key] * 1.5))}
-              fill="#1e4fa3"
-              stroke="#ffffff"
-              strokeWidth="2.5"
-              pointerEvents="none"
-              initial={false}
-              animate={{ scale: seen ? 1 : 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.2 + i * 0.09 }}
-            />
-          ))}
+          {lit.map((r) => {
+            const [dx, dy] = shift[r.key] ?? [0, 34];
+            return (
+              <g key={r.key} pointerEvents="none">
+                <circle cx={r.cx} cy={r.cy} r={5.5} fill="#ffffff" stroke="var(--color-ink-solid)" strokeWidth="2.5" />
+                <text x={r.cx + dx} y={r.cy + dy} textAnchor="middle" className="hidden text-[19px] font-semibold sm:block" fill="var(--color-ink)" stroke="var(--color-paper)" strokeWidth="5" paintOrder="stroke" strokeLinejoin="round">
+                  {t(`home.region.${r.key}`)}
+                </text>
+              </g>
+            );
+          })}
         </svg>
         <div>
-          <div className="min-h-[96px]" aria-live="polite">
-            <p className="text-[24px] font-semibold tracking-[-0.02em]">{on ? t(`home.region.${on}`) : t("home.day.map.hint")}</p>
+          <div className="min-h-[86px]" aria-live="polite">
+            <p className="text-[22px] font-bold tracking-[-0.015em]">{on ? t(`home.region.${on}`) : t("home.day.map.hint")}</p>
             <p className="mt-1 text-[17px] text-mist">{on ? (count[on] ? tp("home.day.map.rounds", count[on], { n: count[on] }) : t("home.map.soon")) : t("home.day.map.text", { n: lit.length })}</p>
           </div>
-          <dl className="mt-8 grid grid-cols-3 gap-4 border-t-2 border-line pt-6 lg:grid-cols-1 lg:gap-5">
+          <dl className="mt-6 grid gap-5 border-t border-line pt-6">
             {stats.map((s) => (
-              <div key={s.l} className="lg:flex lg:items-baseline lg:gap-4">
-                <dd className="text-[clamp(26px,3.6vw,48px)] font-semibold leading-none tracking-[-0.035em] text-accent">
+              <div key={s.l}>
+                <dd className="text-[clamp(30px,3.2vw,44px)] font-bold leading-none tracking-[-0.03em]">
                   <CountUp to={s.v} suffix={s.s} />
                 </dd>
-                <dt className="mt-2 text-[14px] leading-snug text-mist lg:mt-0 lg:text-[16px]"><Stable k={s.l} /></dt>
+                <dt className="mt-1.5 text-[15px] text-mist"><Stable k={s.l} /></dt>
               </div>
             ))}
           </dl>
         </div>
       </div>
-    </Section>
+    </Page>
   );
 }
 
-/* 21:00, lights out: the next round and partners */
-export function Tomorrow() {
+/* the road ends on the square at night: the next round and partners */
+export function Night() {
   useLang();
   return (
-    <Section id="next" className="!pt-6">
-      <div className="grid gap-12 md:grid-cols-2 md:gap-16">
-        <div>
-          <Title k={nextRoundOpen() ? "landing.next.title" : "landing.next.noneTitle"} time="20:30" className="!text-[clamp(28px,3.4vw,44px)]" />
-          <p className="mt-8 max-w-[44ch] text-[17px] leading-relaxed text-mist"><Stable k="landing.next.noneText" /></p>
-          <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={`${primary} mt-7`}><Stable k="landing.next.follow" /></a>
+    <View id="next" name="night" className="flex min-h-[100svh] items-start" scrim="bg-gradient-to-b from-[#070d2e]/80 via-[#070d2e]/30 to-transparent">
+      <div className={`${wrap} relative pb-[46vh] pt-32 max-md:pr-12 md:pt-36`}>
+        <div data-block className="max-w-[620px]">
+          <Title k={nextRoundOpen() ? "landing.next.title" : "landing.next.noneTitle"} time="20:30" />
+          <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed"><Stable k="landing.next.noneText" /></p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={light}><Stable k="landing.next.follow" /></a>
+            <a href="#/partners" className={glass}><Stable k="home.nav.partners" /></a>
+          </div>
         </div>
-        <div>
-          {/* not a stop: two side by side would make the cursor dash across */}
-          <h2 className={`${h2} !text-[clamp(28px,3.4vw,44px)]`}><Stable k="home.partners.ctaTitle" /></h2>
-          <p className="mt-8 max-w-[44ch] text-[17px] leading-relaxed text-mist"><Stable k="home.partners.ctaText" /></p>
-          <a href="#/partners" className={`${outline} mt-7`}><Stable k="home.nav.partners" /></a>
-        </div>
+        <div aria-hidden data-way="0.5 0.98" data-time="21:00" className="absolute inset-x-0 bottom-0 top-0" />
       </div>
-    </Section>
+      <Place k="night" />
+    </View>
   );
-}
-
-/** a photo in a pointed arch */
-export function ArchPhoto({ name }: { name: string }) {
-  return <img src={photo(name, 800)} alt={lumora.photos[name]} width={800} height={1000} decoding="async" className="day-arch mx-auto aspect-[4/5] w-full max-w-[400px] bg-cloud object-cover" />;
 }
