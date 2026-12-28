@@ -6,15 +6,16 @@ import type { View as Rect, Views } from "./photo3d";
 import { onTick } from "./ticker";
 
 /* A window onto a real place. The photo is drawn with depth by one canvas behind the page (Stage); until it is
-   ready, and without WebGL, the plain picture shows. `way` lays the cursor's route through the window. */
-export function View({ name, way, time, className = "", scrim = "", id, children }: { name: UzView; way?: string; time?: string; className?: string; scrim?: string; id?: string; children?: ReactNode }) {
+   ready, and without WebGL, the plain picture shows. `spot` is a point the companion shows,
+   in shares of the size, `side` where it stands. */
+export function View({ name, spot, side, className = "", scrim = "", id, children }: { name: UzView; spot?: string; side?: "left" | "right"; className?: string; scrim?: string; id?: string; children?: ReactNode }) {
   const { t } = useLang();
   const place = t(`home.day.place.${name}`);
   return (
     <section id={id} data-view={name} className={`relative overflow-hidden text-white ${className}`}>
       <img src={UZ[name].photo} alt={place} loading={name === "registan" ? "eager" : "lazy"} decoding="async" className="view-still absolute inset-0 h-full w-full object-cover" style={{ objectPosition: UZ[name].focus.map((v) => `${v * 100}%`).join(" ") }} />
       {scrim && <div aria-hidden className={`absolute inset-0 ${scrim}`} />}
-      {way && <div aria-hidden data-way={way} data-time={time} data-place={place.split(",")[0]} className="absolute inset-0" />}
+      {spot && <div aria-hidden data-spot={spot} data-side={side} data-say={t("home.guide.place", { place })} className="absolute inset-0" />}
       {children}
     </section>
   );

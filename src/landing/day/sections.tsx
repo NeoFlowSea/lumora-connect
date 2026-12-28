@@ -14,9 +14,9 @@ import { wrap } from "../parts";
 import { View } from "./View";
 
 /* The home page: real places seen through windows with depth, and calm paper pages between them with the
-   photos of real rounds. The cursor's route (Route.tsx) runs through all of it: data-guide is a heading it
-   passes, data-block the text it goes round, data-time the hour its clock shows there. The hours in Programme
-   are the real programme of a round (migration 0019). */
+   photos of real rounds. The companion (Guide.tsx) flies along: data-guide is
+   a heading it shows, data-block the text it keeps off, data-say its words. The hours in Programme are the real
+   programme of a round (migration 0019). */
 
 const big = "inline-flex min-h-14 items-center justify-center rounded-lg px-7 text-center text-[17px] font-semibold transition-colors";
 const primary = `${big} bg-accent text-on-accent hover:bg-accent-deep`;
@@ -25,22 +25,21 @@ const light = `${big} bg-white text-[var(--color-ink-solid)] hover:bg-white/85`;
 const glass = `${big} border border-white/60 text-white hover:border-white hover:bg-white/10`;
 const h2 = "text-[clamp(30px,3.7vw,50px)] font-bold leading-[1.1] tracking-[-0.022em]";
 
-/** an opaque page between two views; `edge` draws the tiled border on its top, `lane` keeps the road on one side */
-function Page({ id, edge = true, lane, children }: { id?: string; edge?: boolean; lane?: number; children: ReactNode }) {
+/** an opaque page between two views; `edge` draws the tiled border on its top */
+function Page({ id, edge = true, children }: { id?: string; edge?: boolean; children: ReactNode }) {
   return (
     <section id={id} className="relative bg-paper">
       {edge && <div aria-hidden className="girih" />}
-      {lane && <div aria-hidden data-way={`${lane} 0.96`} className="absolute inset-0" />}
-      {/* phones leave the right edge to the route */}
-      <div className={`${wrap} py-20 max-md:pr-12 md:py-28`}>{children}</div>
+      <div className={`${wrap} py-20 md:py-28`}>{children}</div>
     </section>
   );
 }
 
-/** `lane`: where the road runs beside this section, a share of the width; without it, just past the text */
-function Title({ k, time, lane, className = "" }: { k: string; time?: string; lane?: number; className?: string }) {
+/** `say`: what the companion says here, a key of home.guide.* */
+function Title({ k, say, className = "" }: { k: string; say?: string; className?: string }) {
+  const { t } = useLang();
   return (
-    <h2 data-guide data-time={time} data-lane={lane} className={`${h2} ${className}`}>
+    <h2 data-guide data-say={say && t(`home.guide.${say}`)} className={`${h2} ${className}`}>
       <Stable k={k} />
     </h2>
   );
@@ -53,11 +52,11 @@ const Place = ({ k }: { k: string }) => {
 };
 
 export function Opening() {
-  useLang();
+  const { t } = useLang();
   return (
-    <View id="top" name="registan" way="0.765 0.48, 0.62 0.96" className="flex min-h-[100svh] items-start" scrim="bg-gradient-to-b from-[#140c33]/70 via-[#140c33]/20 to-transparent">
+    <View id="top" name="registan" className="flex min-h-[100svh] items-start" scrim="bg-gradient-to-b from-[#140c33]/70 via-[#140c33]/20 to-transparent">
       <div className={`${wrap} relative pt-40 text-center lg:pt-[15vh]`}>
-        <h1 data-guide data-time="8:00" className="mx-auto max-w-[14ch] text-[clamp(38px,6vw,84px)] font-bold leading-[1.04] tracking-[-0.03em]">
+        <h1 data-guide data-say={t("home.guide.hello")} className="mx-auto max-w-[14ch] text-[clamp(38px,6vw,84px)] font-bold leading-[1.04] tracking-[-0.03em]">
           <Stable k="home.day.title" />
         </h1>
         <p className="mx-auto mt-7 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]">
@@ -82,12 +81,12 @@ export function Opening() {
 }
 
 export function Morning() {
-  useLang();
+  const { t } = useLang();
   return (
     <Page id="about">
       <div className="grid items-center gap-12 md:grid-cols-[1fr_0.9fr] md:gap-28">
         <div data-block>
-          <h2 data-guide data-time="9:30" className="text-[clamp(26px,2.8vw,38px)] font-bold leading-[1.22] tracking-[-0.018em]">
+          <h2 data-guide data-say={t("home.guide.about")} className="text-[clamp(26px,2.8vw,38px)] font-bold leading-[1.22] tracking-[-0.018em]">
             <Stable k="home.about.why" />
           </h2>
           <p className="mt-7 max-w-[52ch] text-[18px] leading-relaxed text-mist">
@@ -103,19 +102,19 @@ export function Morning() {
   );
 }
 
-/** a view with nothing on it but the place and the cursor's way across */
+/** a view with nothing on it but the place; `spot` is what the companion points at */
 export const Khiva = () => (
-  <View name="khiva" way="0.26 0.1, 0.76 0.92" className="h-[78svh] min-h-[420px]">
+  <View name="khiva" spot="0.735 0.5" side="left" className="h-[78svh] min-h-[420px]">
     <Place k="khiva" />
   </View>
 );
 export const Chimgan = () => (
-  <View name="chimgan" way="0.7 0.08, 0.2 0.94" className="h-[82svh] min-h-[420px]">
+  <View name="chimgan" spot="0.5 0.62" side="right" className="h-[82svh] min-h-[420px]">
     <Place k="chimgan" />
   </View>
 );
 export const Zinda = () => (
-  <View name="zinda" way="0.56 0.08, 0.88 0.94" className="h-[88svh] min-h-[420px]">
+  <View name="zinda" spot="0.62 0.5" side="right" className="h-[88svh] min-h-[420px]">
     <Place k="zinda" />
   </View>
 );
@@ -129,13 +128,13 @@ const PROGRAMME: { time: string; k: string; photo?: string }[] = [
   { time: "15:00", k: "pitch", photo: "school21-pitch" },
 ];
 
-/* 11:00-16:00, the programme, with photos of real rounds; every line is a point of the route */
+/* 11:00-16:00, the programme, with photos of real rounds; the companion stops at every line */
 export function Programme() {
   useLang();
   return (
     <Page id="programme">
       <div data-block>
-        <Title k="home.day.programme" time="10:30" />
+        <Title k="home.day.programme" say="programme" />
         <p className="mt-6 max-w-[52ch] text-[18px] leading-relaxed text-mist">
           <Stable k="home.day.programme.text" />
         </p>
@@ -145,14 +144,14 @@ export function Programme() {
           <li key={p.k} className="grid gap-x-10 gap-y-5 border-t border-line py-8 md:grid-cols-[90px_minmax(0,1fr)_minmax(0,430px)] md:gap-x-10 md:py-10">
             <span className="text-[17px] font-semibold tabular-nums text-sky md:pt-1.5 md:text-[21px]">{p.time}</span>
             <div data-block className="md:max-w-[400px]">
-              <h3 data-guide data-time={p.time} className="text-[clamp(21px,2.1vw,28px)] font-bold tracking-[-0.015em]">
+              <h3 data-guide className="text-[clamp(21px,2.1vw,28px)] font-bold tracking-[-0.015em]">
                 <Stable k={`home.day.p.${p.k}`} />
               </h3>
               <p className="mt-4 text-[17px] leading-relaxed text-mist">
                 <Stable k={`home.day.p.${p.k}.text`} />
               </p>
             </div>
-            {p.photo && <img src={photo(p.photo, 800)} alt={lumora.photos[p.photo]} width={800} height={533} loading="lazy" decoding="async" className="aspect-[3/2] w-full rounded-md bg-cloud object-cover" />}
+            {p.photo && <img data-perch src={photo(p.photo, 800)} alt={lumora.photos[p.photo]} width={800} height={533} loading="lazy" decoding="async" className="aspect-[3/2] w-full rounded-md bg-cloud object-cover" />}
           </li>
         ))}
       </ol>
@@ -185,7 +184,7 @@ export function DrawCase() {
     <Page id="case">
       <div className="grid items-center gap-12 md:grid-cols-[1fr_1.15fr] md:gap-28">
         <div data-block>
-          <Title k="home.day.case" time="16:00" />
+          <Title k="home.day.case" say="case" />
           <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-mist">
             <Stable k="home.day.case.text" />
           </p>
@@ -201,7 +200,7 @@ export function DrawCase() {
           </div>
         </div>
 
-        <div className="relative grid min-h-[360px] place-items-center overflow-hidden rounded-md md:min-h-[440px]">
+        <div data-perch className="relative grid min-h-[360px] place-items-center overflow-hidden rounded-md md:min-h-[440px]">
           <motion.img src={CEILING.photo} alt="" loading="lazy" decoding="async" initial={false} animate={{ scale: 1.5, rotate: Math.max(0, i) * 7 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 h-full w-full object-cover" />
           <AnimatePresence mode="wait" initial={false}>
             {c && round && (
@@ -253,9 +252,9 @@ export function Awards() {
   const last = lumora.rounds.find((r) => r.id === PODIUM.round)!;
   const others = lumora.rounds.filter((r) => r.id !== PODIUM.round).slice(0, 5);
   return (
-    <Page id="rounds" lane={0.8}>
+    <Page id="rounds">
       <div data-block>
-        <Title k="home.day.awards" time="17:00" lane={0.8} />
+        <Title k="home.day.awards" say="awards" />
         <p className="mt-6 text-[18px] text-mist">
           {t(`home.city.${last.city}`)}, {date(last.date)}, {last.venue}, {tp("landing.rounds.teams", last.teams, { n: last.teams })}
         </p>
@@ -306,8 +305,8 @@ export function Places() {
   // the names that would fall on each other in the narrow valley stand aside
   const shift: Record<string, [number, number]> = { tashkent: [-6, -20], namangan: [-10, -26], andijan: [26, 30], fergana: [-20, 40], syrdarya: [-58, -18], jizzakh: [-34, 34], samarkand: [-10, 34], surkhandarya: [6, 34], bukhara: [0, 34], kashkadarya: [0, 34], karakalpakstan: [0, 36] };
   return (
-    <Page id="map" lane={0.968}>
-      <Title k="home.day.map" time="19:00" lane={0.968} />
+    <Page id="map">
+      <Title k="home.day.map" say="map" />
       <div className="mt-10 grid items-center gap-10 md:mt-12 lg:grid-cols-[1.8fr_1fr] lg:gap-16">
         <svg viewBox={UZ_VIEWBOX} role="group" aria-label={t("home.about.citiesTitle")} className="h-auto w-full overflow-visible" onMouseLeave={() => setOn(null)}>
           {UZ_REGIONS.map((r) => {
@@ -365,21 +364,20 @@ export function Places() {
   );
 }
 
-/* the road ends on the square at night: the next round and partners */
+/* the page ends on the square at night: the next round and partners */
 export function Night() {
   useLang();
   return (
     <View id="next" name="night" className="flex min-h-[100svh] items-start" scrim="bg-gradient-to-b from-[#070d2e]/80 via-[#070d2e]/30 to-transparent">
-      <div className={`${wrap} relative pb-[46vh] pt-32 max-md:pr-12 md:pt-36`}>
+      <div className={`${wrap} relative pb-[46vh] pt-32 md:pt-36`}>
         <div data-block className="max-w-[620px]">
-          <Title k={nextRoundOpen() ? "landing.next.title" : "landing.next.noneTitle"} time="20:30" />
+          <Title k={nextRoundOpen() ? "landing.next.title" : "landing.next.noneTitle"} say="next" />
           <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed"><Stable k="landing.next.noneText" /></p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={lumora.links.telegram} target="_blank" rel="noreferrer" className={light}><Stable k="landing.next.follow" /></a>
             <a href="#/partners" className={glass}><Stable k="home.nav.partners" /></a>
           </div>
         </div>
-        <div aria-hidden data-way="0.5 0.98" data-time="21:00" className="absolute inset-x-0 bottom-0 top-0" />
       </div>
       <Place k="night" />
     </View>

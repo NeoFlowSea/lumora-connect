@@ -25,18 +25,21 @@ void main(){
   vec2 base = focus + (u - focus) * cover;
   vec2 eye = focus;
   // march along the ray through the depth map: near layers move with the full shift, the sky stays
-  const int N = 18;
+  const int N = 40;
   float layer = 1.; vec2 at = base; float hit = 0.;
   for (int i = 0; i <= N; i++) {
     layer = 1. - float(i) / float(N);
     vec2 q = eye + (base - eye) / (1. + zoom * layer) - shift * layer;
     float d = D(q);
     if (d >= layer) {
-      // halfway back to the last step, for a smooth edge
-      float up = min(1., layer + 1. / float(N));
-      vec2 r = eye + (base - eye) / (1. + zoom * up) - shift * up;
-      float a = d - layer, b = up - D(r);
-      at = mix(q, r, clamp(a / max(a + b, 1e-4), 0., 1.)); hit = d; break;
+      // the exact place between this step and the last one, by halving
+      float lo = layer, hi = min(1., layer + 1. / float(N));
+      for (int j = 0; j < 5; j++) {
+        float m = (lo + hi) * .5;
+        q = eye + (base - eye) / (1. + zoom * m) - shift * m;
+        if (D(q) >= m) lo = m; else hi = m;
+      }
+      at = eye + (base - eye) / (1. + zoom * lo) - shift * lo; hit = d; break;
     }
     at = q; hit = d;
   }

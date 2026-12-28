@@ -5,16 +5,15 @@ import { Footer } from "./Footer";
 import { SiteTabs } from "./SiteTabs";
 import { openApp } from "../pages/PublicFrame";
 import { scrollToId, setLenis } from "./parts";
-import { Route } from "./day/Route";
+import { Guide } from "./day/Guide";
 import { Stage } from "./day/View";
 import { onTick } from "./day/ticker";
 import { MOTION_ALWAYS } from "../lib/motion";
 
-/* Frame of the site pages: the views with depth behind the page, the cursor's route, header, smooth scroll on desktop, 
-   footer and the bottom tab bar on phones. `hours` is the part of the day the page takes, from its top
-   to its bottom; stops with data-time set the clock in between.
+/* Frame of the site pages: the views with depth behind the page, the companion, header, smooth scroll on
+   desktop, footer and the bottom tab bar on phones.
    `to` is the section to open at ("#/?to=about"), or a plain anchor ("#faq"). */
-export function SitePage({ to, hours = [9, 15], children }: { to?: string; hours?: [number, number]; children: ReactNode }) {
+export function SitePage({ to, children }: { to?: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,7 +51,7 @@ export function SitePage({ to, hours = [9, 15], children }: { to?: string; hours
   return (
     <div ref={root} className="relative text-ink">
       <Stage root={root} />
-      <Route from={hours[0]} to={hours[1]} />
+      <Guide />
       <Nav onOpenApp={() => openApp()} />
       <div className="relative z-10 min-h-[100svh]">
         <main>{children}</main>

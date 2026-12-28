@@ -31,7 +31,7 @@ export function HeroPhotos() {
 
   return (
     <div className="peek">
-      <div role="group" aria-roledescription="carousel" aria-label={t("home.hero.photos")} className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-cloud md:aspect-[4/5] lg:aspect-square">
+      <div data-perch role="group" aria-roledescription="carousel" aria-label={t("home.hero.photos")} className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-cloud md:aspect-[4/5] lg:aspect-square">
         {PHOTOS.map((p, k) => (
           <img
             key={p}

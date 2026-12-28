@@ -22,7 +22,7 @@ import { Stable } from "../i18n/Stable";
    Contacts) carry the rest and reuse the sections below. Facts: src/content/lumora.ts. */
 export function Home({ to }: { to?: string }) {
   return (
-    <SitePage to={to} hours={[8, 21]}>
+    <SitePage to={to}>
       <Opening />
       <Morning />
       <Khiva />
@@ -43,8 +43,8 @@ export function Home({ to }: { to?: string }) {
 export function PageHero({ view, title, text, aside }: { view: UzView; title: ReactNode; text: ReactNode; aside?: ReactNode }) {
   useLang();
   return (
-    <View id="top" name={view} way="0.97 0.96" className="flex min-h-[88svh] items-center" scrim="bg-gradient-to-r from-[#0a0f33]/85 via-[#0a0f33]/55 to-[#0a0f33]/10">
-      <div className={`${wrap} relative grid items-center gap-12 pb-20 pt-40 max-md:pr-12 md:grid-cols-[1.35fr_0.65fr] md:gap-14 lg:pt-32`}>
+    <View id="top" name={view} className="flex min-h-[88svh] items-center" scrim="bg-gradient-to-r from-[#0a0f33]/85 via-[#0a0f33]/55 to-[#0a0f33]/10">
+      <div className={`${wrap} relative grid items-center gap-12 pb-20 pt-40 md:grid-cols-[1.35fr_0.65fr] md:gap-14 lg:pt-32`}>
         <div data-block>
           <h1 data-guide className="text-balance text-[clamp(34px,4.6vw,64px)] font-bold leading-[1.08] tracking-[-0.026em]">{title}</h1>
           <div className="mt-7 max-w-[56ch] text-[17px] leading-relaxed md:text-[19px]">{text}</div>

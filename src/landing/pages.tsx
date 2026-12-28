@@ -22,7 +22,7 @@ const CHANNELS: [string, string, string, LucideIcon][] = [
 
 export function AboutPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to} hours={[8.5, 15]}>
+    <SitePage to={to}>
       <PageHero
         view="zinda"
         title={<Stable k="home.about.title" />}
@@ -39,7 +39,7 @@ export function AboutPage({ to }: { to?: string }) {
 
 export function HackathonsPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to} hours={[10, 18]}>
+    <SitePage to={to}>
       <PageHero
         view="registan"
         title={<Stable k="home.hackathons.title" />}
@@ -60,7 +60,7 @@ export function HackathonsPage({ to }: { to?: string }) {
 
 export function ContactsPage({ to }: { to?: string }) {
   return (
-    <SitePage to={to} hours={[16.5, 20.5]}>
+    <SitePage to={to}>
       <PageHero
         view="night"
         title={<Stable k="home.contact.title" />}

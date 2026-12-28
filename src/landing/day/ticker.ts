@@ -1,5 +1,5 @@
 /* One animation loop for the site pages. The order matters: first the smooth scroll moves the page, then the
-   guide cursor reads it, then the 3D scene draws. With separate loops the 3D things trail the text by a frame. */
+   companion reads it, then the views draw. With separate loops they trail the text by a frame. */
 type Tick = (now: number) => void;
 const list: { order: number; fn: Tick }[] = [];
 let raf = 0;
