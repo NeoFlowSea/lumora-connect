@@ -41,7 +41,7 @@ const CHANNEL_URL = `https://t.me/${CHANNEL.slice(1)}`;
 const FRIENDS_NEEDED = 0;
 /** QR passes go only to members of confirmed teams; invites give no pass (owner, 3 Dec 2026) */
 const REFERRAL_PASS = false;
-const SITE = "https://neoflowsea.github.io/lumora-connect/";
+const SITE = "https://lumorahackathon.uz/";
 /** the site as a Telegram Mini App: ?tg=1 tells it to sign in with Telegram; go = the page to open */
 const appUrl = (go = "/app/hackathons") => `${SITE}?tg=1&go=${encodeURIComponent(go)}`;
 
