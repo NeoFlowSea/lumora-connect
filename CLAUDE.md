@@ -2,7 +2,7 @@
 
 Lumora runs one-day IT hackathons (case competitions) for students in Uzbek cities. The site shows the dates and results, registers teams and takes their projects; the same code holds the participant's account and the admin. It runs on a real backend: Supabase (Postgres, Auth, Realtime, Edge Function `tg-bot` for the Telegram bot `@Lumora_connect_bot`). Notes for later live in `TODO.md`.
 
-Lumora Connect (jobs, companies, swipes, chat) was removed from the site, the account and the admin on 29 Dec 2026 by the owner: do not bring it back unless asked. Its tables stay in the database untouched; the last version with it is `main` before the `site-2027` merge.
+Lumora Connect (jobs, companies, swipes, chat) was removed from the site, the account and the admin on 29 Dec 2026 by the owner: do not bring it back unless asked. Its tables stay in the database untouched; the last version with it is the git tag `archive/site-2026-12`.
 
 ## Priority
 - The owner's direct instructions in chat come first. When the owner asks for something that goes against a rule in this file or in a project skill, do what the owner asked and mention in one line which rule it overrides.
@@ -29,7 +29,7 @@ Uzbek (Latin), Russian and English. `src/i18n/index.tsx` has `t("area.key", vars
 Vite + React 18 + TypeScript, Tailwind v4 (`@import "tailwindcss"` in `src/index.css`, tokens in `@theme`), Three.js, Framer Motion, Lenis, lucide-react, self-hosted fonts via @fontsource. `base: "./"` in vite.config so the build works on GitHub Pages. Deploy workflow in `.github/workflows/deploy.yml`: every push to `main` publishes the site root.
 
 ## Design rules
-- "Koshin" (branch `site-2027`, 29 Dec 2026): white plaster and one strong thing, the glazed star-and-cross tiles of Khiva and Samarkand. Everything else stays quiet: no second effect next to the tiles, no decoration for its own sake.
+- "Koshin" (live since 29 Dec 2026): white plaster and one strong thing, the glazed star-and-cross tiles of Khiva and Samarkand. Everything else stays quiet: no second effect next to the tiles, no decoration for its own sake.
 - Turned down by the owner before: a copy of HackDuke, flat cartoon shapes, a toy 3D city, photo views with a fairy or cursor companion. Do not bring them back.
 - Every shape of the tiles says something true: the dial is the real programme (a star is ten minutes), the map is the real rounds, the columns are the real winners.
 - Colours are tokens in `src/index.css` (light and dark): lapis for actions and links, saffron (`lamp`, `btn.go`) only for signing up for a hackathon, turquoise and white in the tiles. No hex colours in components.
