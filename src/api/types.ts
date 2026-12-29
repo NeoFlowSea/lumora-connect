@@ -1,4 +1,4 @@
-/* Domain model for Lumora Connect. The mock API (src/api/mock.ts) and any
+/* Domain model for Lumora. The mock API (src/api/mock.ts) and any
    future real backend both speak these types. */
 
 export type Role = "talent" | "company" | "admin";
@@ -433,10 +433,6 @@ export interface DB {
   version: number;
   users: User[];
   creds: Credential[];
-  opportunities: Opportunity[];
-  applications: Application[];
-  swipes: Swipe[];
-  messages: Message[];
   notifications: Notification[];
   hackathons: Hackathon[];
   teams: TeamRegistration[];

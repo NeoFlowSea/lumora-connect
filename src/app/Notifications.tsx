@@ -182,11 +182,6 @@ export function NotificationsPage() {
           icon={<Bell size={20} />}
           title={t("app.notif.emptyTitle")}
           text={t("app.notif.emptyText")}
-          action={
-            <button onClick={() => go("#/app/swipe")} className={btn.primary}>
-              {t("app.notif.goSwipe")}
-            </button>
-          }
         />
       ) : (
         <div className="grid gap-6">

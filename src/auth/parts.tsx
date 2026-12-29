@@ -3,11 +3,10 @@ import { Fragment, useState, type InputHTMLAttributes, type ReactNode } from "re
 import { ExternalLink, Eye, EyeOff, Inbox } from "lucide-react";
 import { api } from "../api";
 import { useApi } from "../api/hooks";
-import { locale, useLang } from "../i18n";
+import { useLang } from "../i18n";
 import { Wordmark } from "../components/Logo";
 import { LangSwitch } from "../components/LangSwitch";
 import { Input, ago } from "../components/form";
-import { lumora, photo } from "../content/lumora";
 
 /* Shared pieces of the sign-in, sign-up and recovery screens. */
 
@@ -19,7 +18,7 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
       <div className="flex min-h-[100svh] min-w-0 flex-col">
         <header className="flex h-16 items-center justify-between gap-3 px-4 sm:px-8">
           <a href="#/" aria-label={t("common.nav.home")} className="flex min-h-11 min-w-0 items-center">
-            <Wordmark size={28} connect={false} />
+            <Wordmark size={28} />
           </a>
           <div className="flex shrink-0 items-center gap-3">
             <a href="#/" className="hidden text-[14px] font-medium text-mist hover:text-ink sm:inline">
@@ -47,37 +46,7 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
 }
 
 function SidePanel() {
-  const { t, lang } = useLang();
-  const n = lumora.numbers;
-  const facts = [
-    { v: n.hackathons, k: "hackathons" },
-    { v: n.students, k: "students" },
-    { v: n.regions, k: "regions" },
-    { v: n.partners, k: "partners" },
-  ];
-  return (
-    <aside className="sticky top-0 hidden h-[100svh] flex-col border-l border-line bg-surface lg:flex">
-      <figure className="relative m-0 min-h-0 flex-1 overflow-hidden">
-        <img src={photo("school21-group", 800)} alt={lumora.photos["school21-group"]} className="h-full w-full object-cover" />
-        <figcaption className="absolute bottom-0 left-0 right-0 bg-black/60 px-8 py-3 text-[12px] text-white/90">{t("auth.side.caption")}</figcaption>
-      </figure>
-      <div className="px-8 py-8 xl:px-10">
-        <p className="max-w-[44ch] text-[20px] font-semibold leading-snug text-ink">{lumora.slogans.postcode[lang]}</p>
-        <p className="mt-2 max-w-[60ch] text-[14px] text-mist">{t("auth.side.text")}</p>
-        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6">
-          {facts.map((f) => (
-            <div key={f.k}>
-              <dt className="sr-only">{t(`auth.side.${f.k}`)}</dt>
-              <dd className="m-0 text-[26px] font-semibold tabular-nums leading-none text-ink">{f.v.toLocaleString(locale())}+</dd>
-              <dd className="m-0 mt-1 text-[13px] text-mist" aria-hidden>
-                {t(`auth.side.${f.k}`)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </aside>
-  );
+  return <aside aria-hidden className="sticky top-0 hidden h-[100svh] bg-cloud bg-cover bg-left lg:block" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}photos/wall.webp)` }} />;
 }
 
 /** password field with a show / hide button */

@@ -10,8 +10,8 @@ registerArea("legal", legal);
    "<kind>.<n>.h" (heading) and "<kind>.<n>.b" (body). In a body, a blank line
    starts a new paragraph and lines starting with "- " form a list. */
 
-const SECTIONS = { privacy: 10, terms: 12 } as const;
-const UPDATED = new Date(2026, 11, 12);
+const SECTIONS = { privacy: 10, terms: 10 } as const;
+const UPDATED = new Date(2026, 11, 29);
 
 function Body({ text }: { text: string }) {
   return (
@@ -43,7 +43,7 @@ export function Legal({ kind }: { kind: "privacy" | "terms" }) {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = `${t(`legal.${kind}.title`)} · Lumora Connect`;
+    document.title = `${t(`legal.${kind}.title`)} · Lumora`;
     return () => {
       document.title = prev;
     };

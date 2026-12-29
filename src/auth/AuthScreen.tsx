@@ -1,26 +1,20 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
-import { ArrowLeft, Building2, GraduationCap } from "lucide-react";
-import type { OrgKind } from "../api/types";
 import { botLoginPoll, botLoginStart, forgetBotLogin, rememberSignIn, startSocialSignIn, type BotLogin, type PendingSignUp } from "../api/social";
 import { inMiniApp, miniAppFailure, miniAppSignIn } from "../lib/telegramApp";
 import { useLang } from "../i18n";
 import { ErrorNote, Field, Input, Spinner } from "../components/form";
-import { go } from "../lib/router";
-import { CitySelect, Segmented } from "../onboarding/fields";
+import { CitySelect } from "../onboarding/fields";
 import { AuthLayout, Consent } from "./parts";
-import { CONNECT_LAUNCHED } from "../lib/access";
 
 /* #/login and #/register. There are no passwords: people sign in with Telegram or Google.
-   Sign-up stays short: account type, a few fields and consent, then the provider. The choices
-   are applied when the person comes back (src/api/social.ts), and App sends new accounts to
-   onboarding (#/onboarding). */
+   Sign-up stays short: a name, a city and consent, then the provider. The choices are applied when
+   the person comes back (src/api/social.ts). */
 
 type Mode = "login" | "register";
-type AccountType = "talent" | "company";
 
-export function AuthScreen({ mode, initialType, next }: { mode: Mode; initialType?: AccountType; next?: string }) {
+export function AuthScreen({ mode, next }: { mode: Mode; next?: string }) {
   useLang();
-  return <AuthLayout>{mode === "login" ? <LoginForm next={next} /> : <RegisterFlow type={initialType} />}</AuthLayout>;
+  return <AuthLayout>{mode === "login" ? <LoginForm next={next} /> : <RegisterFlow />}</AuthLayout>;
 }
 
 function Heading({ title, text, step }: { title: string; text?: ReactNode; step?: string }) {
@@ -227,65 +221,19 @@ function LoginForm({ next }: { next?: string }) {
 
 /* ---------- sign up ---------- */
 
-function RegisterFlow({ type: asked }: { type?: AccountType }) {
+function RegisterFlow() {
   const { t } = useLang();
-  // company accounts come with Lumora Connect; until then everyone signs up as a student
-  const type = CONNECT_LAUNCHED ? asked : "talent";
-  if (!type) {
-    return (
-      <>
-        <Heading step={t("auth.register.step", { n: 1 })} title={t("auth.register.title")} text={t("auth.register.pickText")} />
-        <div className="grid gap-3">
-          <TypeCard icon={<GraduationCap size={22} />} title={t("auth.type.talent")} text={t("auth.type.talentText")} onClick={() => go("#/register?type=talent")} />
-          <TypeCard icon={<Building2 size={22} />} title={t("auth.type.company")} text={t("auth.type.companyText")} onClick={() => go("#/register?type=company")} />
-        </div>
-        <p className="mt-6 text-[14px] text-mist">
-          {t("auth.register.have")}{" "}
-          <a href="#/login" className={linkCls}>
-            {t("auth.register.signIn")}
-          </a>
-        </p>
-      </>
-    );
-  }
   return (
     <>
-      {CONNECT_LAUNCHED && (
-        <button type="button" onClick={() => go("#/register")} className="-ml-1 mb-4 inline-flex min-h-11 items-center gap-1.5 px-1 text-[14px] font-semibold text-mist hover:text-ink">
-          <ArrowLeft size={16} /> {t("auth.register.changeType")}
-        </button>
-      )}
-      <Heading
-        step={CONNECT_LAUNCHED ? t("auth.register.step", { n: 2 }) : undefined}
-        title={type === "talent" ? t("auth.register.talentTitle") : t("auth.register.companyTitle")}
-        text={type === "talent" ? t("auth.register.talentText") : t("auth.register.companyText")}
-      />
-      {type === "talent" ? <TalentForm /> : <CompanyForm />}
-      {!CONNECT_LAUNCHED && (
-        <p className="mt-6 text-[14px] text-mist">
-          {t("auth.register.have")}{" "}
-          <a href="#/login" className={linkCls}>
-            {t("auth.register.signIn")}
-          </a>
-        </p>
-      )}
+      <Heading title={t("auth.register.talentTitle")} text={t("auth.register.talentText")} />
+      <TalentForm />
+      <p className="mt-6 text-[14px] text-mist">
+        {t("auth.register.have")}{" "}
+        <a href="#/login" className={linkCls}>
+          {t("auth.register.signIn")}
+        </a>
+      </p>
     </>
-  );
-}
-
-function TypeCard({ icon, title, text, onClick }: { icon: ReactNode; title: string; text: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-start gap-4 rounded-xl border border-line bg-surface p-5 text-left transition-colors hover:border-sky hover:bg-tint-2"
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-blue text-white">{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-[17px] font-semibold text-ink">{title}</span>
-        <span className="mt-1 block text-[14px] leading-relaxed text-mist">{text}</span>
-      </span>
-    </button>
   );
 }
 
@@ -314,48 +262,6 @@ function TalentForm() {
       <Consent checked={f.consent} onChange={set("consent")} />
       <p className="mt-1 text-[14px] font-semibold">{t("auth.social.finish")}</p>
       <SocialButtons next="#/app/hackathons" check={check} />
-    </div>
-  );
-}
-
-function CompanyForm() {
-  const { t } = useLang();
-  const [f, setF] = useState({ name: "", orgKind: "company" as OrgKind, city: "", consent: false });
-  const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
-
-  const check = () => {
-    if (!f.name.trim()) return { error: t("api.noOrgName") };
-    if (!f.city.trim()) return { error: t("api.noCity") };
-    if (!f.consent) return { error: t("api.noConsent") };
-    return { signUp: { type: "company", name: f.name.trim(), orgKind: f.orgKind, city: f.city, consent: true } as PendingSignUp };
-  };
-
-  return (
-    <div className="grid gap-4">
-      <div className="grid gap-1.5">
-        <span className="text-[13px] font-medium text-mist">{t("auth.field.orgKind")}</span>
-        <Segmented
-          label={t("auth.field.orgKind")}
-          value={f.orgKind}
-          onChange={set("orgKind")}
-          options={[
-            { value: "company", label: t("auth.org.company") },
-            { value: "organization", label: t("auth.org.organization") },
-          ]}
-        />
-        <span className="text-[12px] text-mist">{f.orgKind === "company" ? t("auth.org.companyHint") : t("auth.org.organizationHint")}</span>
-      </div>
-      <Field label={f.orgKind === "company" ? t("auth.field.companyName") : t("auth.field.orgName")}>
-        <Input required autoComplete="organization" value={f.name} onChange={(e) => set("name")(e.target.value)} maxLength={80} />
-      </Field>
-      <div className="grid gap-1.5">
-        <span className="text-[13px] font-medium text-mist">{t("auth.field.city")}</span>
-        <CitySelect value={f.city} onChange={set("city")} />
-      </div>
-      <Consent checked={f.consent} onChange={set("consent")} />
-      <p className="mt-1 text-[14px] font-semibold">{t("auth.social.finish")}</p>
-      <SocialButtons next="#/onboarding" check={check} />
-      <p className="text-[13px] text-mist">{t("auth.register.reviewNote")}</p>
     </div>
   );
 }

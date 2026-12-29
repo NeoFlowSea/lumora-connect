@@ -1,12 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { common } from "./dict/common";
-import { landing } from "./dict/landing";
 import { auth } from "./dict/auth";
 import { profile } from "./dict/profile";
-import { jobs } from "./dict/jobs";
 import { app } from "./dict/app";
 import { api } from "./dict/api";
 import { home } from "./dict/home";
+import { site } from "./dict/site";
 
 /* Three interface languages. Every screen reads its strings through t("area.key").
    Dictionaries live in src/i18n/dict/<area>.ts, one file per area, each with en, ru and uz.
@@ -23,7 +22,7 @@ export const LANGS: { code: Lang; label: string; short: string }[] = [
 type Dict = Record<string, string>;
 type Area = { en: Dict; ru: Dict; uz: Dict };
 
-const areas: Record<string, Area> = { common, landing, home, auth, profile, jobs, app, api };
+const areas: Record<string, Area> = { common, site, home, auth, profile, app, api };
 
 /** areas that load with their own screens (admin, legal) register themselves here */
 export function registerArea(name: string, area: Area) {

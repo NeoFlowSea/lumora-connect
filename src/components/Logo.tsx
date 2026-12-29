@@ -31,14 +31,11 @@ export function LogoTile({ size = 32 }: { size?: number }) {
   );
 }
 
-/** `connect` adds the product name: on in the app and on Lumora Connect pages, off on the Lumora home */
-export function Wordmark({ size = 32, connect = true }: { size?: number; connect?: boolean }) {
+export function Wordmark({ size = 32 }: { size?: number }) {
   return (
     <span className="flex items-center gap-2.5">
       <LogoTile size={size} />
-      <span className="whitespace-nowrap font-display text-[15px] font-medium tracking-tight text-ink">
-        Lumora{connect && <> <span className="text-sky">Connect</span></>}
-      </span>
+      <span className="whitespace-nowrap font-display text-[20px] font-bold tracking-[-0.02em] text-ink">Lumora</span>
     </span>
   );
 }

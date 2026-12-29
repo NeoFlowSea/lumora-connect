@@ -1,16 +1,14 @@
-import { useState } from "react";
-import { Briefcase, CalendarDays, Trophy } from "lucide-react";
+import { CalendarDays, Trophy } from "lucide-react";
 import { api, statusLabel } from "../../api";
-import type { ApplicationWithOpportunity } from "../../api";
-import { useAction, useApi } from "../../api/hooks";
-import type { ApplicationStatus, TalentProfile } from "../../api/types";
+import { useApi } from "../../api/hooks";
+import type { TalentProfile } from "../../api/types";
 import { fmtDate, useLang } from "../../i18n";
-import { Empty, ErrorNote, Skeleton, Spinner, ago, when } from "../../components/form";
-import { Modal, btn, useToast } from "../../components/ui";
+import { Empty, ErrorNote, Skeleton, when } from "../../components/form";
+import { btn } from "../../components/ui";
 import { go } from "../../lib/router";
 import { Section, Tag } from "./kit";
 
-/* Talent activity on the profile page: hackathon results and teams, job applications. */
+/* A participant's hackathons: results and teams. */
 
 export function HackathonHistory({ u }: { u: TalentProfile }) {
   const { t } = useLang();
@@ -96,85 +94,6 @@ export function HackathonHistory({ u }: { u: TalentProfile }) {
         </div>
       )}
       {teams.error && <ErrorNote>{teams.error}</ErrorNote>}
-    </Section>
-  );
-}
-
-const STATUS_TONE: Record<ApplicationStatus, "line" | "tint" | "good" | "bad"> = { pending: "line", shortlisted: "tint", accepted: "good", rejected: "bad" };
-
-export function Applications() {
-  const { t } = useLang();
-  const toast = useToast();
-  const apps = useApi(() => api.opportunities.myApplications(), []);
-  const [confirm, setConfirm] = useState<ApplicationWithOpportunity | null>(null);
-  const withdraw = useAction(async (id: string) => {
-    await api.opportunities.withdraw(id);
-    return true;
-  });
-
-  async function doWithdraw() {
-    if (!confirm) return;
-    if (await withdraw.run(confirm.id)) {
-      setConfirm(null);
-      toast(t("profile.apps.withdrawn"));
-    }
-  }
-
-  return (
-    <Section id="applications" title={t("profile.sec.applications")}>
-      {apps.loading ? (
-        <Skeleton rows={2} className="h-16" />
-      ) : apps.error ? (
-        <ErrorNote>{apps.error}</ErrorNote>
-      ) : !apps.data?.length ? (
-        <Empty
-          icon={<Briefcase size={20} />}
-          title={t("profile.apps.emptyTitle")}
-          text={t("profile.apps.empty")}
-          action={
-            <button type="button" onClick={() => go("#/jobs")} className={btn.ghost}>
-              {t("profile.apps.browse")}
-            </button>
-          }
-        />
-      ) : (
-        <ul className="divide-y divide-line">
-          {apps.data.map((a) => (
-            <li key={a.id} className="grid gap-2 py-3 first:pt-0 last:pb-0">
-              <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                <div className="min-w-0 flex-1">
-                  <a href={`#/jobs/${a.opportunity.id}`} className="block font-semibold text-ink hover:text-sky">
-                    {a.opportunity.title}
-                  </a>
-                  <p className="text-[13px] text-mist">{t("profile.apps.meta", { company: a.opportunity.company.name, when: ago(a.createdAt) })}</p>
-                </div>
-                <Tag tone={STATUS_TONE[a.status]}>{t(`profile.apps.status.${a.status}`)}</Tag>
-              </div>
-              {a.note && <p className="rounded-lg bg-paper/50 px-3 py-2 text-[13px] text-mist">{t("profile.apps.note", { company: a.opportunity.company.name, note: a.note })}</p>}
-              {a.status !== "accepted" && (
-                <button type="button" onClick={() => setConfirm(a)} className="min-h-11 w-fit rounded-lg px-2 text-[13px] font-semibold text-mist hover:text-ink">
-                  {t("profile.apps.withdraw")}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Modal open={!!confirm} onClose={() => setConfirm(null)}>
-        <div className="grid gap-4">
-          <h2 className="text-[22px]">{t("profile.apps.confirmTitle")}</h2>
-          <p className="text-[15px] text-mist">{t("profile.apps.confirmText", { title: confirm?.opportunity.title ?? "" })}</p>
-          <ErrorNote>{withdraw.error}</ErrorNote>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={doWithdraw} disabled={withdraw.pending} className={`${btn.secondary} disabled:opacity-60`}>
-              {withdraw.pending && <Spinner />} {t("profile.apps.withdraw")}
-            </button>
-            <button type="button" onClick={() => setConfirm(null)} className={btn.ghost}>
-              {t("common.action.cancel")}
-            </button>
-          </div>
-        </div>
-      </Modal>
     </Section>
   );
 }

@@ -2,10 +2,7 @@ import { useSession } from "../api/hooks";
 import type { AdminProfile } from "../api/types";
 import { AdminShell, type AdminSection } from "./AdminShell";
 import { Overview } from "./Overview";
-import { Verification } from "./Verification";
-import { Companies } from "./Companies";
 import { Users } from "./Users";
-import { Opportunities } from "./Opportunities";
 import { Audit } from "./Audit";
 import { EventsList } from "./events/EventsList";
 import { EventEditor } from "./events/EventEditor";
@@ -25,7 +22,7 @@ registerArea("admin", adminTexts);
 export function AdminApp({ path }: { path: string[] }) {
   useLang(); // every admin screen below re-renders when the language changes
   const [first, second, third] = path;
-  const known: AdminSection[] = ["overview", "verification", "companies", "users", "events", "forms", "checkin", "results", "judging", "projects", "opportunities", "audit"];
+  const known: AdminSection[] = ["overview", "users", "events", "forms", "checkin", "results", "judging", "projects", "audit"];
   const user = useSession();
   const level = user?.kind === "admin" ? (user as AdminProfile).level : null;
   // volunteers only have the desk, judges the judging screen and the sent projects
@@ -42,17 +39,8 @@ export function AdminApp({ path }: { path: string[] }) {
 
   let page;
   switch (section) {
-    case "verification":
-      page = <Verification />;
-      break;
-    case "companies":
-      page = <Companies />;
-      break;
     case "users":
       page = <Users />;
-      break;
-    case "opportunities":
-      page = <Opportunities />;
       break;
     case "audit":
       page = <Audit />;

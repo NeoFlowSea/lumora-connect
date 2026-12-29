@@ -1,11 +1,9 @@
 import { t } from "../i18n";
-import type { FileRef } from "../api/types";
 
 /* Files in the preview live inside the browser DB as data URLs, so they are kept small:
    photos and logos are downscaled on a canvas, CVs are capped at 1.5 MB. */
 
 const IMAGE_LIMIT = 400_000; // characters of data URL, about 300 KB of image
-export const CV_LIMIT = 1_490_000; // bytes; stays under the API's 2,000,000 character cap once base64 encoded
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -51,22 +49,4 @@ export async function imageToDataUrl(file: File, max = 512): Promise<string> {
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-
-/** read a PDF into a FileRef */
-export function pdfToFileRef(file: File): Promise<FileRef> {
-  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return Promise.reject(new Error(t("profile.cv.notPdf")));
-  if (file.size > CV_LIMIT) return Promise.reject(new Error(t("profile.cv.tooBig")));
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve({ name: file.name, size: file.size, dataUrl: String(r.result) });
-    r.onerror = () => reject(new Error(t("common.state.error")));
-    r.readAsDataURL(file);
-  });
-}
-
-/** "1.2 MB" / "340 KB" */
-export function fileSize(bytes: number, loc: string): string {
-  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toLocaleString(loc, { maximumFractionDigits: 1 })} MB`;
-  return `${Math.max(1, Math.round(bytes / 1000)).toLocaleString(loc)} KB`;
 }

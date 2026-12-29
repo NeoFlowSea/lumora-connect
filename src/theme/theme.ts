@@ -1,12 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/* Site look: which palette, and light or dark.
-   PALETTE picks the palette family (colours in src/index.css and src/theme/palettes.css):
-   - "lumora": logo blue and white, light by default, with a dark mode the viewer can switch to;
-   - "classic": the navy design used until December 2026 (dark only).
-   To bring back the old look, set PALETTE = "classic" and publish. */
-export const PALETTE = "lumora" as "lumora" | "classic";
-
+/* Light or dark. The colours are tokens in src/index.css; dark mode redefines them there. */
 export type Mode = "light" | "dark";
 const KEY = "lumora-theme";
 const listeners = new Set<() => void>();
@@ -20,13 +14,12 @@ function read(): Mode {
   }
 }
 
-/** set the attributes on <html> and the browser bar colour */
+/** set the attribute on <html> and the browser bar colour */
 export function applyTheme() {
   const root = document.documentElement;
-  root.dataset.palette = PALETTE;
-  root.dataset.theme = PALETTE === "classic" ? "dark" : mode;
+  root.dataset.theme = mode;
   const bar = getComputedStyle(root).getPropertyValue("--color-paper").trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar || "#f5f7fc");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar || "#ffffff");
 }
 
 export function setMode(next: Mode) {
@@ -50,6 +43,3 @@ export function useMode(): [Mode, (m: Mode) => void] {
   );
   return [m, setMode];
 }
-
-/** the classic palette has no light version, so there is nothing to switch */
-export const CAN_SWITCH = PALETTE !== "classic";

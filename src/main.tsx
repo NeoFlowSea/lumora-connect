@@ -2,11 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 // fonts ship with the site, no Google Fonts dependency
-import "@fontsource/onest/400.css";
-import "@fontsource/onest/500.css";
-import "@fontsource/onest/600.css";
-import "@fontsource/onest/700.css";
-import "@fontsource/press-start-2p/400.css";
+import "@fontsource-variable/golos-text/index.css";
+import "@fontsource-variable/podkova/index.css";
 import "./index.css";
 import { applyTheme } from "./theme/theme";
 import { startMiniApp } from "./lib/telegramApp";
@@ -17,7 +14,7 @@ applyTheme();
 // switches to Russian, and for a moment the text shows in a fallback font with different widths.
 if (document.fonts?.load) {
   const sample = "Aa Жж Oʻʼ 0";
-  for (const w of [400, 500, 600, 700]) document.fonts.load(`${w} 16px Onest`, sample).catch(() => {});
+  for (const f of ["400 16px 'Golos Text Variable'", "700 16px 'Podkova Variable'"]) document.fonts.load(f, sample).catch(() => {});
 }
 
 // inside Telegram (the bot's Mini App) sign in first, so the app opens already signed in

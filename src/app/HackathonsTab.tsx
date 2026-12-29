@@ -8,6 +8,7 @@ import { ProjectLinks } from "./parts/ProjectLinks";
 import { Empty, ErrorNote, Field, Input, Select, Skeleton, Spinner, Textarea, when } from "../components/form";
 import { Modal, Pill, btn, useToast } from "../components/ui";
 import { lumora, photo } from "../content/lumora";
+import { cameOf, cityText, podiumOf } from "../site/data";
 import { cityLabel, fmtDate, getLang, locale, t, tp, trackLabel, useLang } from "../i18n";
 import { go, useRoute } from "../lib/router";
 
@@ -29,7 +30,7 @@ export function placeTitle(title: string): string {
 
 const typeName = (h: Pick<Hackathon, "eventType">) => t(`app.hack.type.${h.eventType}`);
 const modeName = (h: Pick<Hackathon, "mode">) => t(`app.hack.mode.${h.mode}`);
-const whereShort = (h: Hackathon) => (h.mode === "online" ? t("app.hack.mode.online") : h.city);
+const whereShort = (h: Hackathon) => (h.mode === "online" ? t("app.hack.mode.online") : cityText(h));
 const langName = (l: string) => {
   const k = `app.hack.lang.${l}`;
   const s = t(k);
@@ -65,7 +66,7 @@ function regLine(h: Hackathon, state: Reg): string {
 const teamSize = (h: Hackathon) =>
   h.teamMin === h.teamMax ? tp("app.hack.teamOf", h.teamMin) : t("app.hack.teamRange", { min: h.teamMin, max: h.teamMax });
 
-/* ---------- countdown: Press Start 2P digits, no animation ---------- */
+/* ---------- countdown ---------- */
 
 function useNow(ms: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -93,7 +94,7 @@ function Countdown({ to }: { to: string }) {
     <div role="timer" aria-label={t("app.hack.cd.aria", { d, h, m })} className="flex gap-2">
       {parts.map((p) => (
         <div key={p.l} aria-hidden className="min-w-[56px] rounded-lg bg-paper/70 px-2 py-2 text-center">
-          <div className="font-pixel text-[15px] leading-none text-accent">{String(p.v).padStart(2, "0")}</div>
+          <div className="font-display text-[24px] font-bold tabular-nums leading-none text-accent">{String(p.v).padStart(2, "0")}</div>
           <div className="mt-1.5 text-[12px] text-mist">{p.l}</div>
         </div>
       ))}
@@ -545,7 +546,7 @@ function RoundCard({ h }: { h: Hackathon }) {
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
         <div className="min-w-0">
           <div className="text-[13px] text-mist">{when(h.start, false)}</div>
-          <h3 className="mt-0.5 break-words text-[18px] leading-snug">{h.city}</h3>
+          <h3 className="mt-0.5 break-words text-[18px] leading-snug">{cityText(h)}</h3>
           {h.venue && <div className="mt-0.5 break-words text-[13px] text-mist">{h.venue}</div>}
         </div>
         <RoundNumbers h={h} />
@@ -555,10 +556,10 @@ function RoundCard({ h }: { h: Hackathon }) {
             <p className="mt-0.5 break-words text-[14px] leading-relaxed">{h.caseBrief}</p>
           </div>
         )}
-        {h.podium.length > 0 && (
+        {podiumOf(h).length > 0 && (
           <div>
             <div className="mb-1.5 text-[12px] text-mist">{t("app.hack.podium")}</div>
-            <Podium names={h.podium} />
+            <Podium names={podiumOf(h)} />
           </div>
         )}
         {h.sponsors.length > 0 && (
@@ -579,12 +580,12 @@ function RoundCard({ h }: { h: Hackathon }) {
 function RoundNumbers({ h }: { h: Hackathon }) {
   const round = lumora.rounds.find((r) => r.id === h.id);
   const teams = round ? round.teams : 0;
-  if (!h.participants && !teams) return null;
+  if (!cameOf(h) && !teams) return null;
   return (
     <div className="flex flex-wrap gap-x-5 gap-y-1">
-      {h.participants > 0 && (
+      {cameOf(h) > 0 && (
         <span className="text-[14px]">
-          <b className="text-accent">{num(h.participants)}</b> <span className="text-mist">{tp("app.hack.participantsN", h.participants)}</span>
+          <b className="text-accent">{num(cameOf(h))}</b> <span className="text-mist">{tp("app.hack.participantsN", cameOf(h))}</span>
         </span>
       )}
       {teams > 0 && (
@@ -714,10 +715,10 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
             <Block title={t("app.hack.roundSummary")}>
               <div className="grid gap-4">
                 <RoundNumbers h={h} />
-                {h.podium.length > 0 ? (
+                {podiumOf(h).length > 0 ? (
                   <div>
                     <div className="mb-2 text-[13px] text-mist">{t("app.hack.podium")}</div>
-                    <Podium names={h.podium} />
+                    <Podium names={podiumOf(h)} />
                   </div>
                 ) : (
                   <p className="text-[14px] text-mist">{t("app.hack.podiumUnknown")}</p>
@@ -877,7 +878,7 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
           <Block title={t("app.hack.where")}>
             <dl className="text-[14px]">
               <Row k={t("app.hack.format")} v={modeName(h)} />
-              <Row k={t("app.hack.city")} v={h.mode === "online" ? "" : h.city} />
+              <Row k={t("app.hack.city")} v={h.mode === "online" ? "" : cityText(h)} />
               <Row k={t("app.hack.venue")} v={h.mode === "online" ? "" : [h.venue, h.address !== h.city ? h.address : ""].filter(Boolean).join(", ")} />
               <Row k={t("app.hack.online")} v={h.mode !== "offline" && team ? h.onlineLink : ""} />
             </dl>

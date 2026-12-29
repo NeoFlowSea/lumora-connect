@@ -1,12 +1,11 @@
 import { Moon, Sun } from "lucide-react";
 import { useLang } from "../i18n";
-import { CAN_SWITCH, useMode } from "../theme/theme";
+import { useMode } from "../theme/theme";
 
 /* Light / dark switch for the header (src/theme/theme.ts). */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { t } = useLang();
   const [mode, setMode] = useMode();
-  if (!CAN_SWITCH) return null;
   const dark = mode === "dark";
   const label = dark ? t("common.theme.toLight") : t("common.theme.toDark");
   return (

@@ -2,21 +2,19 @@ import { hideCls, useHideOnScroll } from "../lib/useHideOnScroll";
 import { ThemeToggle } from "../components/ThemeToggle";
 import type { AdminProfile } from "../api/types";
 import type { ReactNode } from "react";
-import { BadgeCheck, BarChart3, Briefcase, Building2, CalendarDays, ClipboardList, ExternalLink, FolderGit2, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
+import { BarChart3, CalendarDays, ClipboardList, ExternalLink, FolderGit2, Gavel, LayoutGrid, LogOut, QrCode, ScrollText, Users as UsersIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
 import { LangSwitch } from "../components/LangSwitch";
 import { NotificationBell } from "../app/Notifications";
-import { api, statsNow } from "../api";
+import { api } from "../api";
 import { useSession } from "../api/hooks";
 import { t, useLang } from "../i18n";
 import { go } from "../lib/router";
 
-export type AdminSection = "overview" | "verification" | "companies" | "users" | "events" | "forms" | "checkin" | "results" | "judging" | "projects" | "opportunities" | "audit";
+export type AdminSection = "overview" | "users" | "events" | "forms" | "checkin" | "results" | "judging" | "projects" | "audit";
 
 const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] = [
   { key: "overview", icon: LayoutGrid, href: "#/admin" },
-  { key: "verification", icon: BadgeCheck, href: "#/admin/verification" },
-  { key: "companies", icon: Building2, href: "#/admin/companies" },
   { key: "users", icon: UsersIcon, href: "#/admin/users" },
   { key: "events", icon: CalendarDays, href: "#/admin/events" },
   { key: "forms", icon: ClipboardList, href: "#/admin/forms" },
@@ -24,7 +22,6 @@ const sections: { key: AdminSection; icon: typeof LayoutGrid; href: string }[] =
   { key: "results", icon: BarChart3, href: "#/admin/results" },
   { key: "judging", icon: Gavel, href: "#/admin/judging" },
   { key: "projects", icon: FolderGit2, href: "#/admin/projects" },
-  { key: "opportunities", icon: Briefcase, href: "#/admin/opportunities" },
   { key: "audit", icon: ScrollText, href: "#/admin/audit" },
 ];
 
@@ -33,11 +30,9 @@ export function AdminShell({ section, children }: { section: AdminSection; child
   const user = useSession(); // re-renders on every DB change, so the counts below stay fresh
   const hidden = useHideOnScroll();
   if (!user || user.kind !== "admin") return null;
-  const s = statsNow();
   // volunteers run the check-in desk and judges score teams; they see nothing else
   const level = (user as AdminProfile).level;
   const visible = level === "volunteer" ? sections.filter((x) => x.key === "checkin") : level === "judge" ? sections.filter((x) => x.key === "judging" || x.key === "projects") : level === "revoked" ? [] : sections;
-  const countFor = (k: AdminSection) => (k === "companies" ? s.pendingCompanies : k === "verification" ? s.pendingVerifications : 0);
 
   async function signOut() {
     await api.auth.logout();
@@ -79,7 +74,6 @@ export function AdminShell({ section, children }: { section: AdminSection; child
         <nav aria-label={t("admin.shell.sections")} className="scrollbar-none flex gap-1 overflow-x-auto border-t border-line px-2 py-1 md:hidden">
           {visible.map((x) => {
             const on = x.key === section;
-            const n = countFor(x.key);
             return (
               <button
                 key={x.key}
@@ -89,7 +83,6 @@ export function AdminShell({ section, children }: { section: AdminSection; child
               >
                 <x.icon size={15} />
                 {t(`admin.nav.${x.key}`)}
-                {n > 0 && <CountBadge n={n} />}
               </button>
             );
           })}
@@ -102,7 +95,6 @@ export function AdminShell({ section, children }: { section: AdminSection; child
           <nav aria-label={t("admin.shell.sections")} className="grid gap-0.5">
             {visible.map((x) => {
               const on = x.key === section;
-              const n = countFor(x.key);
               return (
                 <button
                   key={x.key}
@@ -112,7 +104,6 @@ export function AdminShell({ section, children }: { section: AdminSection; child
                 >
                   <x.icon size={17} />
                   <span className="min-w-0 flex-1 truncate">{t(`admin.nav.${x.key}`)}</span>
-                  {n > 0 && <CountBadge n={n} />}
                 </button>
               );
             })}
@@ -121,14 +112,6 @@ export function AdminShell({ section, children }: { section: AdminSection; child
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
-  );
-}
-
-function CountBadge({ n }: { n: number }) {
-  return (
-    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[12px] font-bold leading-none text-on-accent" aria-label={t("admin.shell.waiting", { n })}>
-      {n}
-    </span>
   );
 }
 

@@ -4,18 +4,12 @@ import { t } from "../i18n";
 import type {
   AdminLevel,
   AdminProfile,
-  Application,
-  ApplicationStatus,
   AuditEntry,
   CompanyProfile,
   CompanyStatus,
   Hackathon,
   HackathonInput,
-  Match,
-  Message,
   Notification,
-  Opportunity,
-  OpportunityInput,
   OutboxMail,
   RegisterInput,
   Result,
@@ -30,7 +24,7 @@ import type {
   TelegramLink,
 } from "./types";
 
-/* Lumora Connect API on Supabase. The screens call the same functions they called on the
+/* Lumora API on Supabase. The screens call the same functions they called on the
    old browser mock. Reading comes from the in-memory copy in ./db (what this visitor may see,
    kept fresh by Realtime). Every change is a database function (supabase/migrations), which
    checks permissions on the server; the checks repeated here only give quicker messages.
@@ -38,7 +32,6 @@ import type {
 
 export class ApiError extends Error {}
 
-const now = () => new Date().toISOString();
 const norm = (s: string) => s.trim().toLowerCase();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fail = (code: string, vars?: Record<string, string | number>): never => {
@@ -102,15 +95,6 @@ function me(): User {
 function meTalent(): TalentProfile {
   const u = me();
   return u.kind === "talent" ? u : fail("talentOnly");
-}
-function meCompany(): CompanyProfile {
-  const u = me();
-  return u.kind === "company" ? u : fail("companyOnly");
-}
-function meApprovedCompany(): CompanyProfile {
-  const c = meCompany();
-  if (c.status !== "approved") fail("companyPending");
-  return c;
 }
 function meAdmin(level?: AdminLevel): AdminProfile {
   const u = me();
@@ -324,18 +308,6 @@ const users = {
     return getDb().users.filter((u): u is CompanyProfile => u.kind === "company" && u.status === "approved");
   },
 
-  /** public company page: profile plus its open postings */
-  async company(id: string): Promise<{ company: CompanyProfile; openings: Opportunity[] }> {
-    const c = findUser(id);
-    if (!c || c.kind !== "company" || (c.status !== "approved" && currentUser()?.id !== id && currentUser()?.kind !== "admin")) fail("notFound");
-    const company = c as CompanyProfile;
-    return {
-      company,
-      openings: getDb()
-        .opportunities.filter((o) => o.companyId === id && !o.hidden && !o.closed)
-        .sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
-    };
-  },
 
   /** winners strip: talents with at least one ranked badge */
   async winners(limit = 8): Promise<TalentProfile[]> {
@@ -353,238 +325,14 @@ const users = {
 /** sync stats, so counters can render on the first frame (admins see everything; others see what they may) */
 export function statsNow() {
   const d = getDb();
-  const open = d.opportunities.filter((o) => !o.hidden && !o.closed);
-  const byCat: Record<string, number> = {};
-  for (const o of open) for (const c of o.cats ?? []) byCat[c] = (byCat[c] ?? 0) + 1;
   return {
     talents: d.users.filter((u) => u.kind === "talent").length,
-    verifiedTalents: d.users.filter((u) => u.kind === "talent" && u.verified).length,
     companies: d.users.filter((u) => u.kind === "company" && u.status === "approved").length,
-    pendingCompanies: d.users.filter((u) => u.kind === "company" && u.status === "pending").length,
-    pendingVerifications: d.users.filter((u) => u.kind !== "admin" && u.verification?.level === "pending").length,
-    openOpportunities: open.length,
-    hiddenOpportunities: d.opportunities.filter((o) => o.hidden).length,
-    opportunitiesByCat: byCat,
     events: d.hackathons.filter((h) => h.status !== "draft").length,
     cities: new Set(d.hackathons.filter((h) => h.mode !== "online").map((h) => h.city)).size,
     teams: Object.values(d.teamCounts).reduce((a, b) => a + b, 0),
   };
 }
-
-/* ---------- swiping, matches, chat ---------- */
-
-function matchesFor(userId: string): Match[] {
-  const d = getDb();
-  const liked = (a: string, b: string) => d.swipes.find((s) => s.fromId === a && s.toId === b && s.dir === 1);
-  const out: Match[] = [];
-  for (const s of d.swipes) {
-    if (s.dir !== 1 || s.fromId !== userId) continue;
-    const back = liked(s.toId, userId);
-    if (!back) continue;
-    const u = findUser(userId);
-    const talentId = u?.kind === "talent" ? userId : s.toId;
-    const companyId = u?.kind === "talent" ? s.toId : userId;
-    out.push({ id: matchId(talentId, companyId), talentId, companyId, at: s.at > back.at ? s.at : back.at });
-  }
-  return out.sort((a, b) => b.at.localeCompare(a.at));
-}
-
-const swipe = {
-  async deck(): Promise<(TalentProfile | CompanyProfile)[]> {
-    const u = me();
-    const d = getDb();
-    const seen = new Set(d.swipes.filter((s) => s.fromId === u.id).map((s) => s.toId));
-    if (u.kind === "talent") {
-      return d.users.filter((x): x is CompanyProfile => x.kind === "company" && x.status === "approved" && !seen.has(x.id));
-    }
-    if (u.kind === "company") {
-      return d.users.filter((x): x is TalentProfile => x.kind === "talent" && x.onboarded && !seen.has(x.id));
-    }
-    return fail("adminsNoSwipe");
-  },
-
-  async swipe(toId: string, dir: 1 | -1): Promise<{ match: Match | null }> {
-    const u = me();
-    if (u.kind === "admin") fail("adminsNoSwipe");
-    if (u.kind === "company") meApprovedCompany();
-    const isMatch = await rpc<boolean>("do_swipe", { target: toId, dir });
-    if (!isMatch) return { match: null };
-    const talentId = u.kind === "talent" ? u.id : toId;
-    const companyId = u.kind === "talent" ? toId : u.id;
-    return { match: { id: matchId(talentId, companyId), talentId, companyId, at: now() } };
-  },
-
-  /** clear my own swipes that did not end in a match */
-  async resetDeck() {
-    me();
-    await rpc("reset_deck");
-  },
-
-  async liked(): Promise<User[]> {
-    const u = me();
-    return getDb()
-      .swipes.filter((s) => s.fromId === u.id && s.dir === 1)
-      .map((s) => findUser(s.toId))
-      .filter((x): x is User => !!x);
-  },
-
-  async matches(): Promise<(Match & { other: User; last: Message | null })[]> {
-    const u = me();
-    const d = getDb();
-    return matchesFor(u.id)
-      .map((m) => {
-        const otherId = u.kind === "talent" ? m.companyId : m.talentId;
-        const msgs = d.messages.filter((x) => x.matchId === m.id);
-        return { ...m, other: findUser(otherId)!, last: msgs.at(-1) ?? null };
-      })
-      .filter((m) => m.other);
-  },
-
-  async messages(id: string): Promise<Message[]> {
-    const u = me();
-    if (!matchesFor(u.id).some((m) => m.id === id)) fail("noConversation");
-    return getDb().messages.filter((m) => m.matchId === id);
-  },
-
-  async send(id: string, text: string): Promise<Message> {
-    const u = me();
-    if (!matchesFor(u.id).some((x) => x.id === id)) fail("noConversation");
-    if (!text.trim()) fail("emptyMessage");
-    const mid = await rpc<string>("send_message", { mid: id, body: text });
-    return getDb().messages.find((m) => m.id === mid) ?? { id: mid, matchId: id, fromId: u.id, text: text.trim(), at: now() };
-  },
-};
-
-/* ---------- opportunities and applications ---------- */
-
-export type OpportunityWithCompany = Opportunity & { company: CompanyProfile };
-export type OpportunityDetail = OpportunityWithCompany & { applicants: number; myApplication: Application | null };
-export type ApplicationWithTalent = Application & { talent: TalentProfile; opportunity: Opportunity };
-export type ApplicationWithOpportunity = Application & { opportunity: OpportunityWithCompany };
-export type ApplyInput = { cover: string; answers: string[]; withCv: boolean };
-
-function withCompany(o: Opportunity): OpportunityWithCompany {
-  return { ...o, company: findUser(o.companyId) as CompanyProfile };
-}
-const visible = (o: Opportunity) => !o.hidden && (findUser(o.companyId) as CompanyProfile | undefined)?.status === "approved";
-
-const opportunities = {
-  /** public list: visible postings from approved companies, open first */
-  async list(): Promise<OpportunityWithCompany[]> {
-    return listNow();
-  },
-
-  async get(id: string): Promise<OpportunityDetail> {
-    const d = getDb();
-    const o = d.opportunities.find((x) => x.id === id);
-    const u = currentUser();
-    const own = u?.kind === "company" && o?.companyId === u.id;
-    if (!o || !findUser(o.companyId) || (!visible(o) && !own && u?.kind !== "admin")) fail("notFound");
-    return {
-      ...withCompany(o!),
-      applicants: d.appCounts[id] ?? 0,
-      myApplication: u?.kind === "talent" ? (d.applications.find((a) => a.opportunityId === id && a.talentId === u.id) ?? null) : null,
-    };
-  },
-
-  /** company dashboard: my postings including hidden ones */
-  async mine(): Promise<OpportunityWithCompany[]> {
-    const c = meCompany();
-    return getDb()
-      .opportunities.filter((o) => o.companyId === c.id)
-      .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
-      .map(withCompany);
-  },
-
-  async create(input: OpportunityInput): Promise<Opportunity> {
-    meApprovedCompany();
-    validateOpportunity(input);
-    const id = await rpc<string>("opp_create", { input });
-    return getDb().opportunities.find((o) => o.id === id)!;
-  },
-
-  async update(id: string, patch: Partial<OpportunityInput>): Promise<void> {
-    const c = meCompany();
-    const o = getDb().opportunities.find((x) => x.id === id) ?? fail("postingNotFound");
-    if (o.companyId !== c.id) fail("notYourPosting");
-    validateOpportunity({ ...o, ...patch });
-    await rpc("opp_update", { oid: id, patch });
-  },
-
-  async remove(id: string): Promise<void> {
-    meCompany();
-    await rpc("opp_remove", { oid: id });
-  },
-
-  async apply(opportunityId: string, input: ApplyInput = { cover: "", answers: [], withCv: false }): Promise<Application> {
-    const tal = meTalent();
-    const d0 = getDb();
-    const o = d0.opportunities.find((x) => x.id === opportunityId && !x.hidden) ?? fail("postingGone");
-    if (o.closed || (o.deadline && o.deadline < localNow().slice(0, 10))) fail("postingClosed");
-    if (d0.applications.some((a) => a.opportunityId === opportunityId && a.talentId === tal.id)) fail("alreadyApplied");
-    if (o.questions.some((_, i) => !input.answers[i]?.trim())) fail("answerAll");
-    if (input.withCv && !tal.cv) fail("noCv");
-    const id = await rpc<string>("opp_apply", { oid: opportunityId, input: { ...input, answers: input.answers.map((a) => a.trim()) } });
-    return getDb().applications.find((a) => a.id === id)!;
-  },
-
-  async withdraw(applicationId: string): Promise<void> {
-    meTalent();
-    await rpc("opp_withdraw", { aid: applicationId });
-  },
-
-  async myApplications(): Promise<ApplicationWithOpportunity[]> {
-    const tal = meTalent();
-    const d = getDb();
-    return d.applications
-      .filter((a) => a.talentId === tal.id)
-      .map((a) => {
-        const o = d.opportunities.find((x) => x.id === a.opportunityId);
-        return o ? { ...a, opportunity: withCompany(o) } : null;
-      })
-      .filter((a): a is ApplicationWithOpportunity => !!a && !!a.opportunity.company)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  },
-
-  async applicants(): Promise<ApplicationWithTalent[]> {
-    const c = meCompany();
-    const d = getDb();
-    const mine = new Set(d.opportunities.filter((o) => o.companyId === c.id).map((o) => o.id));
-    return d.applications
-      .filter((a) => mine.has(a.opportunityId))
-      .map((a) => ({
-        ...a,
-        talent: findUser(a.talentId) as TalentProfile,
-        opportunity: d.opportunities.find((o) => o.id === a.opportunityId)!,
-      }))
-      .filter((a) => a.talent)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  },
-
-  async setStatus(applicationId: string, status: ApplicationStatus, note = ""): Promise<void> {
-    meCompany();
-    await rpc("app_set_status", { aid: applicationId, new_status: status, note });
-  },
-};
-
-/** sync list for first paint */
-export function listNow(): OpportunityWithCompany[] {
-  const today = localNow().slice(0, 10);
-  const open = (o: Opportunity) => !o.closed && (!o.deadline || o.deadline >= today);
-  return getDb()
-    .opportunities.filter(visible)
-    .sort((a, b) => Number(open(b)) - Number(open(a)) || b.postedAt.localeCompare(a.postedAt))
-    .map(withCompany);
-}
-
-function validateOpportunity(o: OpportunityInput) {
-  if (!o.title.trim()) fail("noTitle");
-  if (!o.cats.length) fail("noTrack");
-  if (o.salaryMin != null && o.salaryMax != null && o.salaryMax < o.salaryMin) fail("salaryReversed");
-  if (o.openings < 1) fail("noOpenings");
-}
-
-/* ---------- hackathons ---------- */
 
 export type TeamWithLead = TeamRegistration & { lead: TalentProfile | undefined; people: TeamMember[] };
 
@@ -867,25 +615,6 @@ const admin = {
     await rpc("adm_revoke_badge", { tid: talentId, bid: badgeId });
   },
 
-  async opportunities(): Promise<OpportunityWithCompany[]> {
-    meAdmin();
-    return getDb()
-      .opportunities.slice()
-      .sort((a, b) => Number(b.hidden) - Number(a.hidden) || b.postedAt.localeCompare(a.postedAt))
-      .map(withCompany);
-  },
-
-  async setOpportunityHidden(id: string, hidden: boolean, reason = ""): Promise<void> {
-    meAdmin();
-    if (hidden && !reason.trim()) fail("needReason");
-    await rpc("adm_opp_hidden", { oid: id, hide: hidden, reason });
-  },
-
-  async deleteOpportunity(id: string): Promise<void> {
-    meAdmin("super");
-    await rpc("adm_opp_delete", { oid: id });
-  },
-
   async deleteUser(userId: string): Promise<void> {
     const a = meAdmin("super");
     if (userId === a.id) fail("deleteSelf");
@@ -976,8 +705,6 @@ Object.assign(admin, {
 export const api = {
   auth,
   users,
-  swipe,
-  opportunities,
   hackathons,
   notifications,
   admin: admin as typeof admin & {

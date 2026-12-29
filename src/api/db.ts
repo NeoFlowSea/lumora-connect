@@ -1,7 +1,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { finishSocialSignIn } from "./social";
-import type { Application, AuditEntry, DB, Hackathon, Message, Notification, Opportunity, Swipe, TeamMember, TeamRegistration, TelegramLink, User } from "./types";
+import type { AuditEntry, DB, Hackathon, Notification, TeamMember, TeamRegistration, TelegramLink, User } from "./types";
 
 /* What this visitor is allowed to see, kept in memory and fresh.
    The screens read it synchronously (getDb), exactly like they read the old browser mock.
@@ -14,8 +14,6 @@ export type RawNotification = Notification & {
 };
 
 export type Cache = DB & {
-  /** applications per posting, counted by the database (a company cannot see other companies' applicants) */
-  appCounts: Record<string, number>;
   /** registered teams per event, counted by the database */
   teamCounts: Record<string, number>;
   notifications: RawNotification[];
@@ -32,17 +30,12 @@ const empty = (): Cache => ({
   version: 0,
   users: [],
   creds: [],
-  opportunities: [],
-  applications: [],
-  swipes: [],
-  messages: [],
   notifications: [],
   hackathons: [],
   teams: [],
   audit: [],
   tokens: [],
   outbox: [],
-  appCounts: {},
   teamCounts: {},
   teamMembers: [],
   tgLinks: [],
@@ -123,13 +116,9 @@ export function reload(): Promise<void> {
       again = false;
       const signedIn = !!session;
       const none = Promise.resolve([] as never[]);
-      const [profiles, privs, opps, apps, swipes, msgs, notes, events, teams, audit, members, links, usernames] = await Promise.all([
+      const [profiles, privs, notes, events, teams, audit, members, links, usernames] = await Promise.all([
         all<Row>("profiles"),
         signedIn ? all<{ id: string; data: Record<string, unknown> }>("profile_private") : none,
-        all<Row>("opportunities"),
-        signedIn ? all<Row>("applications") : none,
-        signedIn ? all<{ from_id: string; to_id: string; dir: 1 | -1; at: string }>("swipes") : none,
-        signedIn ? all<{ id: string; match_id: string; from_id: string; body: string; at: string }>("messages") : none,
         signedIn ? all<{ id: string; user_id: string; read: boolean; at: string; data: RawNotification["raw"] }>("notifications") : none,
         all<Row>("hackathons"),
         signedIn ? all<Row>("teams") : none,
@@ -141,13 +130,6 @@ export function reload(): Promise<void> {
       const privById = new Map(privs.map((x) => [x.id, x.data]));
       const next = empty();
       next.users = profiles.map((p) => toUser(p, privById.get(p.id as string)));
-      next.opportunities = opps.map((o) => ({ ...(o.data as object), id: o.id, companyId: o.company_id, hidden: o.hidden }) as Opportunity);
-      next.appCounts = Object.fromEntries(opps.map((o) => [o.id as string, o.app_count as number]));
-      next.applications = apps.map((a) => a.data as unknown as Application);
-      next.swipes = swipes.map((s) => ({ fromId: s.from_id, toId: s.to_id, dir: s.dir, at: s.at }) as Swipe);
-      next.messages = msgs
-        .map((m) => ({ id: m.id, matchId: m.match_id, fromId: m.from_id, text: m.body, at: m.at }) as Message)
-        .sort((a, b) => a.at.localeCompare(b.at));
       next.notifications = notes
         .map((n) => ({ id: n.id, userId: n.user_id, read: n.read, at: n.at, kind: n.data.kind, title: "", body: "", link: n.data.link, raw: n.data }) as RawNotification)
         .sort((a, b) => b.at.localeCompare(a.at));
@@ -206,7 +188,7 @@ function listen() {
     timer = window.setTimeout(() => void reload(), 250);
   };
   channel = supabase.channel(`lumora-live-${session ?? "guest"}`);
-  for (const table of ["profiles", "profile_private", "opportunities", "applications", "swipes", "messages", "notifications", "hackathons", "teams", "audit", "team_members", "tg_links"]) {
+  for (const table of ["profiles", "profile_private", "notifications", "hackathons", "teams", "audit", "team_members", "tg_links"]) {
     channel.on("postgres_changes", { event: "*", schema: "public", table }, soon);
   }
   channel.subscribe();

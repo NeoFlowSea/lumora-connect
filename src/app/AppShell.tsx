@@ -3,49 +3,26 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Stable } from "../i18n/Stable";
-import { Briefcase, Home, Layers, LayoutDashboard, LogOut, MessageCircle, Trophy, User as UserIcon } from "lucide-react";
+import { LogOut, Trophy, User as UserIcon } from "lucide-react";
 import { Wordmark } from "../components/Logo";
 import { NotificationBell } from "./Notifications";
 import { api } from "../api";
 import { useSession } from "../api/hooks";
-import type { User } from "../api/types";
 import { go } from "../lib/router";
 import { t, useLang } from "../i18n";
 import { LangSwitch } from "../components/LangSwitch";
-import { CONNECT_LAUNCHED } from "../lib/access";
 
-export type TabDef = { key: string; k: string; label: string; icon: typeof Layers };
+export type TabDef = { key: string; k: string; label: string; icon: typeof Trophy };
 
-/* labels are short on purpose: four of them share a 375px tab bar */
-
-export function tabsFor(user: User): TabDef[] {
-  // until Lumora Connect opens, the app is hackathons and the profile
-  if (!CONNECT_LAUNCHED) {
-    return [
-      { key: "hackathons", k: "common.nav.events", label: t("common.nav.events"), icon: Trophy },
-      { key: "profile", k: "common.nav.profile", label: t("common.nav.profile"), icon: UserIcon },
-    ];
-  }
-  if (user.kind === "company") {
-    return [
-      { key: "swipe", k: "common.nav.swipe", label: t("common.nav.swipe"), icon: Layers },
-      { key: "dashboard", k: "common.nav.dashboard", label: t("common.nav.dashboard"), icon: LayoutDashboard },
-      { key: "hackathons", k: "common.nav.events", label: t("common.nav.events"), icon: Trophy },
-      { key: "profile", k: "common.nav.profile", label: t("common.nav.profile"), icon: UserIcon },
-    ];
-  }
+export function tabsFor(): TabDef[] {
   return [
-    { key: "swipe", k: "common.nav.swipe", label: t("common.nav.swipe"), icon: Layers },
-    { key: "opportunities", k: "common.nav.jobs", label: t("common.nav.jobs"), icon: Briefcase },
     { key: "hackathons", k: "common.nav.events", label: t("common.nav.events"), icon: Trophy },
     { key: "profile", k: "common.nav.profile", label: t("common.nav.profile"), icon: UserIcon },
   ];
 }
 
-export function defaultTab(user: User): string {
-  if (!CONNECT_LAUNCHED) return "hackathons";
-  if (user.kind === "company" && user.status !== "approved") return "dashboard";
-  return "swipe";
+export function defaultTab(): string {
+  return "hackathons";
 }
 
 export function AppShell({ tab, children }: { tab: string; children: ReactNode }) {
@@ -53,7 +30,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
   useLang();
   const hidden = useHideOnScroll();
   if (!user) return null;
-  const tabs = tabsFor(user);
+  const tabs = tabsFor();
 
   async function signOut() {
     await api.auth.logout();
@@ -68,15 +45,6 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
             <Wordmark size={30} />
           </button>
           <nav className="ml-2 hidden items-center gap-1 md:flex">
-            <button
-              onClick={() => go("#/")}
-              title={t("common.nav.lumoraHome")}
-              className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-[14px] font-semibold text-mist transition-colors hover:bg-tint hover:text-ink"
-            >
-              <Home size={16} />
-              Lumora
-            </button>
-            <span aria-hidden className="mx-1 h-5 w-px bg-line" />
             {tabs.map((t) => {
               const on = t.key === tab;
               return (
@@ -93,23 +61,6 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
             })}
           </nav>
           <div className="ml-auto flex items-center gap-1.5 md:gap-2">
-            <button
-              onClick={() => go("#/")}
-              aria-label={t("common.nav.lumoraHome")}
-              title={t("common.nav.lumoraHome")}
-              className="grid h-10 w-10 place-items-center rounded-full text-mist transition-colors hover:bg-tint hover:text-ink md:hidden"
-            >
-              <Home size={19} />
-            </button>
-            {CONNECT_LAUNCHED && (
-            <button
-              onClick={() => go("#/app/inbox")}
-              aria-label={t("common.nav.inbox")}
-              className={`grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-tint ${tab === "inbox" ? "text-accent" : "text-mist hover:text-ink"}`}
-            >
-              <MessageCircle size={19} />
-            </button>
-            )}
             <NotificationBell />
             <ThemeToggle />
             <LangSwitch className="hidden sm:inline-flex" />
@@ -124,13 +75,7 @@ export function AppShell({ tab, children }: { tab: string; children: ReactNode }
         </div>
       </header>
 
-      {user.kind === "company" && user.status !== "approved" && (
-        <div className={`fixed inset-x-0 top-16 z-30 border-b border-accent/30 bg-accent/10 px-5 py-2 text-center text-[12px] text-accent backdrop-blur transition-transform duration-300 ease-out md:text-[13px] ${hidden ? "-translate-y-16" : ""}`}>
-          {user.status === "pending" ? t("app.shell.pending") : t("app.shell.rejected", { note: user.statusNote || "—" })}
-        </div>
-      )}
-
-      <main className={`mx-auto max-w-[1240px] px-5 pb-28 md:px-8 md:pb-16 ${user.kind === "company" && user.status !== "approved" ? "pt-32" : "pt-24"}`}>{children}</main>
+      <main className={`mx-auto max-w-[1240px] px-5 pb-28 pt-24 md:px-8 md:pb-16 md:pt-28`}>{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         <div className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
