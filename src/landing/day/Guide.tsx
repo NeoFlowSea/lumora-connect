@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "../../i18n";
 import { createCompanion, type Companion, type Look } from "./companion";
-import { frame, onTick } from "./ticker";
+import { frame, lamp, onTick } from "./ticker";
 
 const KEY = "lumora-guide";
 const isLook = (v: string | null): v is Look => v === "fairy" || v === "cursor";
@@ -40,6 +40,7 @@ export function Guide() {
         bubble: bubble.current!,
         layer: layer.current!,
         fairy: `${base}guide/fairy.webp`,
+        relief: `${base}guide/fairy-n.webp`,
         wing: `${base}guide/wing.webp`,
         look: firstLook(),
         pokes: () => [1, 2, 3].map((n) => say.current(`home.guide.poke${n}`)),
@@ -47,12 +48,13 @@ export function Guide() {
       });
       pal.current = p;
       if (import.meta.env.DEV) Object.assign(window, { pal: p, frame }); // for checks
-      off = onTick(p.tick, 1);
+      off = onTick((now) => (p.tick(now), void Object.assign(lamp, p.lamp())), 1);
     } catch {
       // no WebGL 2: the page is complete without a companion
     }
     return () => {
       off();
+      lamp.on = 0;
       pal.current?.dispose();
       pal.current = null;
     };

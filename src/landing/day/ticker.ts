@@ -26,3 +26,6 @@ export function onTick(fn: Tick, order: 0 | 1 | 2): () => void {
     }
   };
 }
+
+/** the light the companion carries, on the screen: the companion moves it, the views are lit by it */
+export const lamp: { x: number; y: number; on: number; rgb: [number, number, number] } = { x: 0, y: 0, on: 0, rgb: [1, 0.68, 0.3] };

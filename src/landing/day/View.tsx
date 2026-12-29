@@ -3,7 +3,7 @@ import { UZ, type UzView } from "../../content/uzPhotos";
 import { useLang } from "../../i18n";
 import { useMode } from "../../theme/theme";
 import type { View as Rect, Views } from "./photo3d";
-import { onTick } from "./ticker";
+import { lamp, onTick } from "./ticker";
 
 /* A window onto a real place. The photo is drawn with depth by one canvas behind the page (Stage); until it is
    ready, and without WebGL, the plain picture shows. `spot` is a point the companion shows,
@@ -53,7 +53,7 @@ export function Stage({ root }: { root: RefObject<HTMLElement> }) {
         // a little taller than the window: the opaque pages above and below cover the edge
         list.push({ name: b.dataset.view!, x: r.left, y: r.top - 40, w: r.width, h: r.height + 80, way: Math.min(1, Math.max(0, (h - r.top) / (h + r.height))) });
       }
-      const live = views.render(list, w, h, now / 1000, at, dark.current * 0.6);
+      const live = views.render(list, w, h, now / 1000, at, dark.current * 0.6, lamp);
       for (const b of boxes) if (live.includes(b.dataset.view!)) b.setAttribute("data-live", "");
     };
     const drop = () => {
