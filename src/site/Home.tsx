@@ -4,15 +4,14 @@ import { btn } from "../components/ui";
 import { CASES } from "../content/cases";
 import { lumora } from "../content/lumora";
 import { UZ_REGIONS, UZ_VIEWBOX } from "../content/uzMap";
-import { fmtDate, t, tp, useLang } from "../i18n";
+import { t, tp, useLang } from "../i18n";
 import { onAnchor, Shot, SitePage, turnWall, useFrame, wrap } from "./Site";
-import { cityText, dayText, isOpen, podiumOf, regionsOf, teamsOf, useRounds, type Round } from "./data";
+import { cityText, dayText, isOpen, podiumOf, regionsOf, registerLink, teamsOf, useRounds, type Round } from "./data";
 import { mosaic } from "./mosaic/state";
 import { Standings } from "./Rounds";
 
 const h2 = "text-[clamp(32px,4.4vw,60px)] leading-[1.02]";
 const lead = "mt-4 max-w-[52ch] text-[17px] text-mist md:text-[19px]";
-export const registerLink = (h: Round) => `#/app/hackathons/${h.id}?register=1`;
 
 export function Home({ to }: { to?: string }) {
   useLang();
@@ -53,8 +52,8 @@ function Hero({ next, loading }: { next: Round[]; loading: boolean }) {
     <section className="relative overflow-hidden md:min-h-[100svh]">
       <div data-mosaic="wall" data-erode="left" data-pitch="132" className="absolute bottom-[-70px] left-[47%] right-[-70px] top-[20px] hidden md:block" />
       <div className={`${wrap} pointer-events-none relative flex flex-col justify-center pt-[132px] md:min-h-[100svh] md:pb-10 md:pt-[100px]`}>
-        <div className="pointer-events-auto md:max-w-[47%]">
-          <h1 className="text-[clamp(50px,7.1vw,104px)] leading-[0.93]">{t("site.hero.title")}</h1>
+        <div className="pointer-events-auto md:max-w-[44%]">
+          <h1 className="text-[clamp(50px,7.1vw,104px)] leading-[0.93]">{t("site.hero.title").split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="whitespace-nowrap">{w}</span></span>)}</h1>
           <p className="mt-6 max-w-[40ch] text-[18px] leading-[1.5] text-ink md:text-[20px]">{t("site.hero.text")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={open.length === 1 ? registerLink(open[0]) : open.length ? "#/hackathons" : "#/register"} className={btn.go}>
@@ -242,7 +241,7 @@ function Where({ rounds }: { rounds: Round[] }) {
             {here && (
               <>
                 <span className="block font-display text-[24px] font-bold leading-none tracking-[-0.02em] md:text-[34px]">{t(`home.region.${here.key}`)}</span>
-                <span className="mt-1.5 block text-[15px] text-mist md:text-[16px]">{count[at] ? tp("site.map.count", count[at]) : t("site.map.none")}</span>
+                {count[at] > 0 && <span className="mt-1.5 block text-[15px] text-mist md:text-[16px]">{tp("site.map.count", count[at])}</span>}
               </>
             )}
           </p>
@@ -282,7 +281,7 @@ function Winners({ h }: { h: Round }) {
       <div aria-hidden className="mx-auto mt-6 w-full max-w-[760px] pt-[110px]">
         <div data-mosaic="podium" className="relative" style={{ aspectRatio: "10.8 / 6" }}>
           {cols.map((c) => names[c.n - 1] && (
-            <div key={c.n} className="absolute w-[34%] -translate-x-1/2 px-1 text-center" style={{ left: `${(c.x / 10.8) * 100}%`, bottom: `calc(${c.q * 100}% + 14px)` }}>
+            <div key={c.n} className="when-laid absolute w-[34%] -translate-x-1/2 px-1 text-center" style={{ left: `${(c.x / 10.8) * 100}%`, bottom: `calc(${c.q * 100}% + 14px)` }}>
               <p className="break-words font-display text-[clamp(17px,2.7vw,34px)] font-bold leading-[1.05] tracking-[-0.02em]">{names[c.n - 1]}</p>
               <p className="mt-1 text-[13px] text-mist md:text-[16px]">{prize(c.n) || t("site.round.placeN", { n: c.n })}</p>
             </div>
@@ -358,5 +357,3 @@ function End() {
     </section>
   );
 }
-
-export const shortDate = (h: Round) => fmtDate(`${h.start.slice(0, 10)}T12:00`, { day: "numeric", month: "long" });

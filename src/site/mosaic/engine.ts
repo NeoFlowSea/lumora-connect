@@ -5,8 +5,9 @@ import { mosaic } from "./state";
 
 /* One set of ceramic tiles for the whole page. They hang behind the text on a fixed canvas and are laid into
    the shape that the page asks for: elements with data-mosaic="wall|dial|map|podium|frieze". As the reader
-   scrolls from one such element to the next, the same tiles fly over and are laid again. Everything is a
-   function of the scroll position, so nothing trails behind the text and scrolling back undoes it. */
+   scrolls from one such element to the next, the same tiles fly over and are laid again. The scroll only starts
+   a flight; it then plays to the end by itself, also when the reader has stopped, and scrolling back starts it
+   the other way (owner, 29 Dec 2026). Laid tiles sit on the page, so they never trail behind the text. */
 
 const COUNT = 236; // of each kind
 const COLORS: Record<string, THREE.Color> = Object.fromEntries(
@@ -14,6 +15,8 @@ const COLORS: Record<string, THREE.Color> = Object.fromEntries(
 );
 
 
+/** seconds from one shape to the next */
+const FLIGHT = 1.35;
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -70,6 +73,8 @@ export function createMosaic(canvas: HTMLCanvasElement) {
   });
 
   let vw = 0, vh = 0, dist = 0, anchors: Anchor[] = [], born = -1, still = 0, last = 0, lastKey = "", slow = 0, ratio = 1, dead = false;
+  // where the tiles are on the way through the shapes: 2 is laid into the third one, 2.4 is flying to the fourth
+  let at = -1, want = 0, told = -1;
   const mouse = { x: -9999, y: -9999, on: false, sx: 0, sy: 0 };
   const turn = { side: 0, from: 0, x: 0, y: 0, at: -1, auto: 0 };
   const loader = new THREE.TextureLoader();
@@ -130,6 +135,7 @@ export function createMosaic(canvas: HTMLCanvasElement) {
     const old = new Map(anchors.map((a) => [a.el, a]));
     anchors = [...document.querySelectorAll<HTMLElement>("[data-mosaic]")].filter((el) => el.offsetWidth > 0).map((el) => old.get(el) ?? { el, shape: el.dataset.mosaic as Shape, w: 0, h: 0, sets: [[], []], pitch: 1, rect: el.getBoundingClientRect() });
     lastKey = "";
+    told = -1;
   }
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), c1 = new THREE.Color(), c2 = new THREE.Color();
@@ -173,22 +179,31 @@ export function createMosaic(canvas: HTMLCanvasElement) {
       if (Math.abs(a.rect.width - a.w) > 1 || Math.abs(a.rect.height - a.h) > 1) { a.w = a.rect.width; a.h = a.rect.height; build(a); lastKey = ""; }
       if (a.rect.bottom > -260 && a.rect.top < vh + 260) near = true;
     }
-    const mid = (a: Anchor) => a.rect.top + a.rect.height / 2 - vh / 2;
-    let i = 0;
-    while (i < anchors.length - 1 && mid(anchors[i + 1]) <= 0) i++;
+    // the next shape is called when its top is well on the screen and the one before is on its way out
+    const called = (k: number, slack: number) => {
+      const A = anchors[k - 1].rect, B = anchors[k].rect;
+      return (B.top < vh * (0.74 + slack) && A.top + A.height / 2 < vh * (0.34 + slack)) || B.bottom < vh * (1 + slack);
+    };
+    want = Math.min(want, anchors.length - 1);
+    while (want < anchors.length - 1 && called(want + 1, 0)) want++;
+    while (want > 0 && !called(want, 0.07)) want--;
+    if (at < 0) at = want;
+    if (Math.abs(want - at) > 1) at = want - Math.sign(want - at); // a jump over several shapes plays only the last one
+    at += Math.max(-dt / FLIGHT, Math.min(dt / FLIGHT, want - at));
+    if (Math.abs(want - at) < 1e-4) at = want;
+    const i = Math.min(Math.floor(at), anchors.length - 1), p = at - i;
     const A = anchors[i], B = anchors[Math.min(i + 1, anchors.length - 1)];
-    // the move starts when the first shape is leaving and ends when the next one is well on the screen
-    let p = 0;
-    if (A !== B) {
-      const total = mid(B) - mid(A), gone = -mid(A), from = Math.min(total * 0.3, A.rect.height * 0.3 + vh * 0.08), to = total - Math.min(vh * 0.26, total * 0.3);
-      p = clamp((gone - from) / Math.max(1, to - from));
-    }
+    // a shape far above or below the screen gives and takes its tiles just outside the edge
+    const edge = (a: Anchor) => (a.rect.bottom < -vh * 0.2 ? -vh * 0.2 - a.rect.bottom : a.rect.top > vh * 1.2 ? vh * 1.2 - a.rect.top : 0);
+    const offA = edge(A), offB = edge(B);
+    // the page may show a caption only when its shape stands
+    if (at !== told) { told = at; anchors.forEach((a, k) => a.el.toggleAttribute("data-laid", Math.abs(at - k) < 0.12)); }
     const moving = p > 0 && p < 1;
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 9);
     mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 9);
     const wallOn = (A.shape === "wall" && p < 0.6) || (B.shape === "wall" && p > 0.6);
     const loose = wallOn && near;
-    const key = `${A.rect.top | 0},${B.rect.top | 0},${p.toFixed(4)},${mosaic.minutes.toFixed(1)},${mosaic.region},${mosaic.rounds.length},${mouse.on ? `${mouse.sx | 0},${mouse.sy | 0}` : ""}`;
+    const key = `${A.rect.top | 0},${B.rect.top | 0},${at.toFixed(4)},${mosaic.minutes.toFixed(1)},${mosaic.region},${mosaic.rounds.length},${mouse.on ? `${mouse.sx | 0},${mouse.sy | 0}` : ""}`;
     if (key !== lastKey || age < 3 || loose || (turn.at > 0 && now - turn.at < 3500)) still = 0; else still++;
     lastKey = key;
     if (still > 50) return;
@@ -206,7 +221,7 @@ export function createMosaic(canvas: HTMLCanvasElement) {
       for (let n = 0; n < COUNT; n++) {
         const a = from[n], b = to[n], r = K.seed[n], r2 = K.seed[(n * 7 + 3) % COUNT];
         const t = A === B ? 0 : ease(clamp(p * 1.7 - (r * 0.45 + (n / COUNT) * 0.25)));
-        const ax = A.rect.left + a.x, ay = A.rect.top + a.y, bx = B.rect.left + b.x, by = B.rect.top + b.y;
+        const ax = A.rect.left + a.x, ay = A.rect.top + a.y + offA, bx = B.rect.left + b.x, by = B.rect.top + b.y + offB;
         const arc = Math.sin(Math.PI * t);
         let x = mix(ax, bx, t) + arc * (r2 - 0.5) * vw * 0.12, y = mix(ay, by, t) + arc * (r - 0.5) * vh * 0.16;
         let z = mix(a.z, b.z, t) + arc * (60 + r * 240), s = mix(a.s, b.s, t);

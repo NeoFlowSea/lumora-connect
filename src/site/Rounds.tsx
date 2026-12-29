@@ -6,9 +6,8 @@ import { CASES } from "../content/cases";
 import { UZ_REGIONS } from "../content/uzMap";
 import { locale, t, useLang } from "../i18n";
 import { SitePage, wrap } from "./Site";
-import { cameOf, cityText, dayText, isOpen, podiumOf, regionsOf, teamsOf, useRounds, type Round } from "./data";
+import { cameOf, cityText, dayText, isOpen, podiumOf, regionsOf, registerLink, teamsOf, useRounds, type Round } from "./data";
 import { mosaic } from "./mosaic/state";
-import { registerLink, shortDate } from "./Home";
 
 const big = "text-[clamp(44px,6.6vw,96px)] leading-[0.95]";
 
@@ -65,7 +64,7 @@ function Line({ h, onAt }: { h: Round; onAt: (h: Round) => void }) {
   return (
     <li className="border-b border-line">
       <a href={`#/hackathons/${h.id}`} onPointerEnter={() => onAt(h)} onFocus={() => onAt(h)} className="group grid gap-x-8 gap-y-1 py-4 md:grid-cols-[170px_1fr_minmax(0,300px)] md:items-baseline md:py-5">
-        <span className="text-[16px] text-mist">{shortDate(h)}</span>
+        <span className="text-[16px] text-mist">{dayText(h, false)}</span>
         <span>
           <span className="font-display text-[24px] font-bold leading-tight tracking-[-0.02em] group-hover:text-accent md:text-[28px]">{cityText(h)}</span>
           {h.venue && <span className="block text-[15px] text-mist md:ml-3 md:inline">{h.venue}</span>}

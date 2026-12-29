@@ -1,10 +1,11 @@
 import { ThemeToggle } from "../components/ThemeToggle";
-import { Fragment, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Fragment, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { ExternalLink, Eye, EyeOff, Inbox } from "lucide-react";
 import { api } from "../api";
 import { useApi } from "../api/hooks";
 import { useLang } from "../i18n";
 import { Wordmark } from "../components/Logo";
+import { Tiles } from "../site/Site";
 import { LangSwitch } from "../components/LangSwitch";
 import { Input, ago } from "../components/form";
 
@@ -13,9 +14,13 @@ import { Input, ago } from "../components/form";
 /** page frame: header with logo and language, the form column, and a calm side panel on wide screens */
 export function AuthLayout({ children, side = true }: { children: ReactNode; side?: boolean }) {
   const { t } = useLang();
+  const root = useRef<HTMLDivElement>(null);
+  // the wall is only for screens with room next to the form
+  const [wide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   return (
-    <div className={`min-h-[100svh] bg-paper ${side ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,580px)]" : ""}`}>
-      <div className="flex min-h-[100svh] min-w-0 flex-col">
+    <div ref={root} className={`relative min-h-[100svh] overflow-clip bg-paper ${side ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,580px)]" : ""}`}>
+      {side && wide && <Tiles root={root} />}
+      <div className="relative z-10 flex min-h-[100svh] min-w-0 flex-col">
         <header className="flex h-16 items-center justify-between gap-3 px-4 sm:px-8">
           <a href="#/" aria-label={t("common.nav.home")} className="flex min-h-11 min-w-0 items-center">
             <Wordmark size={28} />
@@ -40,13 +45,14 @@ export function AuthLayout({ children, side = true }: { children: ReactNode; sid
           </a>
         </footer>
       </div>
-      {side && <SidePanel />}
+      {/* the same live tiles as on the first screen of the site: they thin out towards the form, with no edge between them */}
+      {side && (
+        <aside aria-hidden className="sticky top-0 hidden h-[100svh] lg:block">
+          <div data-mosaic="wall" data-erode="left" data-pitch="124" className="absolute bottom-[-70px] left-[-30px] right-[-70px] top-[-60px]" />
+        </aside>
+      )}
     </div>
   );
-}
-
-function SidePanel() {
-  return <aside aria-hidden className="sticky top-0 hidden h-[100svh] bg-cloud bg-cover bg-left lg:block" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}photos/wall.webp)` }} />;
 }
 
 /** password field with a show / hide button */

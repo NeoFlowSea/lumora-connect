@@ -9,7 +9,7 @@ import { lumora, photo } from "../content/lumora";
 import { useLang } from "../i18n";
 import { MOTION_ALWAYS } from "../lib/motion";
 import { go, useRoute } from "../lib/router";
-import { openApp } from "../pages/PublicFrame";
+import { openApp } from "../lib/openApp";
 import { mosaic, type Mosaic } from "./mosaic/state";
 
 /* Frame of the public pages: the header, the canvas with the tiles behind the text, smooth scroll, the footer.
@@ -40,7 +40,7 @@ export function scrollToId(id: string, smooth = true) {
   else window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
 }
 
-function Tiles({ root }: { root: React.RefObject<HTMLElement> }) {
+export function Tiles({ root }: { root: React.RefObject<HTMLElement> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let off = false, raf = 0, m: Mosaic | null = null, seen: MutationObserver | null = null;

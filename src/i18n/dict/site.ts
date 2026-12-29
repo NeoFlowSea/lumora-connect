@@ -43,7 +43,6 @@ const rows: [string, string, string, string][] = [
 
   ["map.title", "Где уже были", "Qayerda bo'ldik", "Where we have been"],
   ["map.lead", "На карте {n} хакатонов с июля 2025 года. Чем темнее плитки, тем больше их прошло в регионе.", "Xaritada 2025-yil iyulidan beri o'tgan {n} ta xakaton. Koshin qancha to'q bo'lsa, hududda shuncha ko'p o'tgan.", "The map shows {n} hackathons since July 2025. The darker the tiles, the more of them the region has had."],
-  ["map.none", "Здесь хакатона ещё не было", "Bu yerda hali xakaton bo'lmagan", "No hackathon here yet"],
   ["map.count_one", "{n} хакатон", "{n} ta xakaton", "{n} hackathon"],
   ["map.count_few", "{n} хакатона", "{n} ta xakaton", "{n} hackathons"],
   ["map.count_many", "{n} хакатонов", "{n} ta xakaton", "{n} hackathons"],

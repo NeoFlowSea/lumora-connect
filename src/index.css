@@ -145,6 +145,14 @@ textarea {
   box-shadow: 0 0 20px 26px var(--color-paper);
 }
 
+/* names on the winners' columns: come in once the columns stand, so no tile flies through them */
+.when-laid {
+  transition: opacity 0.35s;
+}
+[data-tiles="on"] [data-mosaic]:not([data-laid]) > .when-laid {
+  opacity: 0;
+}
+
 /* opens to the height of what is inside */
 .fold {
   display: grid;

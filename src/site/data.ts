@@ -50,3 +50,6 @@ export function useRounds() {
     };
   }, [q.data, q.loading]);
 }
+
+/** opens the event in the account with the team form */
+export const registerLink = (h: Round) => `#/app/hackathons/${h.id}?register=1`;
