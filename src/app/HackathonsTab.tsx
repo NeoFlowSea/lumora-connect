@@ -12,7 +12,7 @@ import { cameOf, cityText, podiumOf } from "../site/data";
 import { cityLabel, fmtDate, getLang, locale, t, tp, trackLabel, useLang } from "../i18n";
 import { go, useRoute } from "../lib/router";
 
-/* #/app/hackathons and #/app/hackathons/:id
+/* #/app/competitions and #/app/competitions/:id
    Upcoming events first, then the archive of real Lumora rounds. Upcoming events and
    the Demo Cup are samples (demo: true) and say so. */
 
@@ -160,7 +160,7 @@ export function HackathonsTab({ focusId }: { focusId?: string } = {}) {
           title={t("app.hack.missingTitle")}
           text={t("app.hack.missingText")}
           action={
-            <button onClick={() => go("#/app/hackathons")} className={btn.ghost}>
+            <button onClick={() => go("#/app/competitions")} className={btn.ghost}>
               {t("app.hack.allEvents")}
             </button>
           }
@@ -337,7 +337,7 @@ function Featured({ h, team, teams, isTalent, onRegister }: { h: Hackathon; team
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             {isTalent && <RegisterAction state={state} team={team} onRegister={onRegister} />}
-            <button onClick={() => go(`#/app/hackathons/${h.id}`)} className={btn.ghost}>
+            <button onClick={() => go(`#/app/competitions/${h.id}`)} className={btn.ghost}>
               {t("app.hack.details")}
             </button>
           </div>
@@ -391,7 +391,7 @@ function RoundPicker({
           <span className="inline-flex w-fit items-center gap-2 rounded-lg bg-good/15 px-4 py-2.5 text-[15px] font-semibold text-good">
             <Check size={16} /> {t("app.hack.round.youreIn", { team: teamBy[mineIn.id].teamName, city: cityLabel(mineIn.city) })}
           </span>
-          <button onClick={() => go(`#/app/hackathons/${mineIn.id}`)} className={`${btn.ghost} w-fit`}>
+          <button onClick={() => go(`#/app/competitions/${mineIn.id}`)} className={`${btn.ghost} w-fit`}>
             {t("app.hack.round.myTeam")}
           </button>
         </div>
@@ -424,7 +424,7 @@ function RoundPicker({
                 {t("app.hack.register")}
               </button>
               {chosen ? (
-                <button type="button" onClick={() => go(`#/app/hackathons/${chosen.id}`)} className={btn.ghost}>
+                <button type="button" onClick={() => go(`#/app/competitions/${chosen.id}`)} className={btn.ghost}>
                   {t("app.hack.details")}
                 </button>
               ) : (
@@ -457,7 +457,7 @@ function UpcomingCard({ h, team, teams }: { h: Hackathon; team?: TeamRegistratio
   const state = regState(h, teams);
   return (
     <button
-      onClick={() => go(`#/app/hackathons/${h.id}`)}
+      onClick={() => go(`#/app/competitions/${h.id}`)}
       className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-sky"
     >
       {h.photo && <EventPhoto name={h.photo} className="aspect-[16/9]" />}
@@ -539,7 +539,7 @@ function Standings({ list }: { list: Standing[] }) {
 function RoundCard({ h }: { h: Hackathon }) {
   return (
     <button
-      onClick={() => go(`#/app/hackathons/${h.id}`)}
+      onClick={() => go(`#/app/competitions/${h.id}`)}
       className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-sky"
     >
       {h.photo && <EventPhoto name={h.photo} className="aspect-[16/8]" />}
@@ -646,7 +646,7 @@ function SampleResults({ h }: { h: Hackathon }) {
           </div>
           <h3 className="mt-2 break-words text-[17px]">{h.title}</h3>
         </div>
-        <button onClick={() => go(`#/app/hackathons/${h.id}`)} className={`${btn.sm} min-h-11 border border-line hover:border-sky md:min-h-9`}>
+        <button onClick={() => go(`#/app/competitions/${h.id}`)} className={`${btn.sm} min-h-11 border border-line hover:border-sky md:min-h-9`}>
           {t("app.hack.details")}
         </button>
       </div>
@@ -686,7 +686,7 @@ function EventDetail({ h, team, teams, isTalent, onRegister }: { h: Hackathon; t
 
   return (
     <div className="min-w-0">
-      <button onClick={() => go("#/app/hackathons")} className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-[14px] font-semibold text-mist hover:text-ink">
+      <button onClick={() => go("#/app/competitions")} className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-[14px] font-semibold text-mist hover:text-ink">
         <ArrowLeft size={16} /> {t("app.hack.allEvents")}
       </button>
 

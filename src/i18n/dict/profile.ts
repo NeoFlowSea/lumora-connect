@@ -6,7 +6,7 @@ export const profile = {
     "page.title": "Your profile",
 
     "sec.about": "About you",
-    "sec.history": "Hackathon history",
+    "sec.history": "Competition history",
     "sec.historyText": "Results are added by Lumora organizers after each event.",
     "sec.account": "Account",
 
@@ -65,7 +65,7 @@ export const profile = {
     "page.title": "Ваш профиль",
 
     "sec.about": "О вас",
-    "sec.history": "История хакатонов",
+    "sec.history": "История чемпионатов",
     "sec.historyText": "Результаты добавляют организаторы Lumora после каждого события.",
     "sec.account": "Аккаунт",
 
@@ -140,7 +140,7 @@ export const profile = {
     "page.title": "Profilingiz",
 
     "sec.about": "Siz haqingizda",
-    "sec.history": "Xakatonlar tarixi",
+    "sec.history": "Musobaqalar tarixi",
     "sec.historyText": "Natijalarni har bir tadbirdan keyin Lumora tashkilotchilari qo'shadi.",
     "sec.account": "Akkaunt",
 

@@ -43,7 +43,7 @@ const FRIENDS_NEEDED = 0;
 const REFERRAL_PASS = false;
 const SITE = "https://lumorahackathon.uz/";
 /** the site as a Telegram Mini App: ?tg=1 tells it to sign in with Telegram; go = the page to open */
-const appUrl = (go = "/app/hackathons") => `${SITE}?tg=1&go=${encodeURIComponent(go)}`;
+const appUrl = (go = "/app/competitions") => `${SITE}?tg=1&go=${encodeURIComponent(go)}`;
 
 const db = createClient(Deno.env.get("SUPABASE_URL") ?? PROJECT_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -89,18 +89,18 @@ const fill = (s: string, v: Vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => Stri
 
 const TEXT: Record<string, Record<Lang, string>> = {
   hello: {
-    ru: "👋 Привет{name}!\n\n🚀 Lumora — однодневные IT case-соревнования для школьников и студентов по всему Узбекистану. Команда получает реальный кейс от компании, за день делает прототип и защищает его перед жюри. Участие бесплатное.\n\nЧто умеет этот бот:\n📝 «Регистрация» — записать команду на хакатон прямо в Telegram\n👥 «Мои команды» — в какой вы команде и что дальше\n✅ за 2–3 дня до хакатона попросит подтвердить участие (нужна подписка на {ch})\n🎟 «Мой пропуск» — QR-пропуск на вход\n🌐 «Открыть сайт» — всё о Lumora",
-    uz: "👋 Salom{name}!\n\n🚀 Lumora — butun O'zbekiston bo'ylab maktab o'quvchilari va talabalar uchun bir kunlik IT case-musobaqalar. Jamoa kompaniyadan haqiqiy keys oladi, bir kunda prototip yaratadi va uni hakamlar oldida himoya qiladi. Ishtirok bepul.\n\nBu bot nima qila oladi:\n📝 «Ro'yxatdan o'tish» — jamoani xakatonga to'g'ridan-to'g'ri Telegramda yozish\n👥 «Jamoalarim» — qaysi jamoadasiz va keyin nima bo'ladi\n✅ xakatondan 2–3 kun oldin qatnashishni tasdiqlashni so'raydi ({ch} ga obuna kerak)\n🎟 «Ruxsatnomam» — kirish uchun QR-ruxsatnoma\n🌐 «Saytni ochish» — Lumora haqida hammasi",
-    en: "👋 Hi{name}!\n\n🚀 Lumora runs one-day IT case competitions for school and university students across Uzbekistan. A team gets a real case from a company, builds a prototype in a day and defends it in front of the jury. Taking part is free.\n\nWhat this bot does:\n📝 \"Register\" — sign your team up for a hackathon right in Telegram\n👥 \"My teams\" — which team you're in and what comes next\n✅ 2–3 days before the hackathon it asks you to confirm (you need to follow {ch})\n🎟 \"My pass\" — your QR pass for the entrance\n🌐 \"Open the site\" — everything about Lumora",
+    ru: "👋 Привет{name}!\n\n🚀 Lumora — однодневные IT-кейс-чемпионаты для школьников и студентов по всему Узбекистану. Команда получает реальный кейс от компании, за день делает прототип и защищает его перед жюри. Участие бесплатное.\n\nЧто умеет этот бот:\n📝 «Регистрация» — записать команду на чемпионат прямо в Telegram\n👥 «Мои команды» — в какой вы команде и что дальше\n✅ за 2–3 дня до чемпионата попросит подтвердить участие (нужна подписка на {ch})\n🎟 «Мой пропуск» — QR-пропуск на вход\n🌐 «Открыть сайт» — всё о Lumora",
+    uz: "👋 Salom{name}!\n\n🚀 Lumora — butun O'zbekiston bo'ylab maktab o'quvchilari va talabalar uchun bir kunlik IT case-musobaqalar. Jamoa kompaniyadan haqiqiy keys oladi, bir kunda prototip yaratadi va uni hakamlar oldida himoya qiladi. Ishtirok bepul.\n\nBu bot nima qila oladi:\n📝 «Ro'yxatdan o'tish» — jamoani musobaqaga to'g'ridan-to'g'ri Telegramda yozish\n👥 «Jamoalarim» — qaysi jamoadasiz va keyin nima bo'ladi\n✅ musobaqadan 2–3 kun oldin qatnashishni tasdiqlashni so'raydi ({ch} ga obuna kerak)\n🎟 «Ruxsatnomam» — kirish uchun QR-ruxsatnoma\n🌐 «Saytni ochish» — Lumora haqida hammasi",
+    en: "👋 Hi{name}!\n\n🚀 Lumora runs one-day IT case competitions for school and university students across Uzbekistan. A team gets a real case from a company, builds a prototype in a day and defends it in front of the jury. Taking part is free.\n\nWhat this bot does:\n📝 \"Register\" — sign your team up for a competition right in Telegram\n👥 \"My teams\" — which team you're in and what comes next\n✅ 2–3 days before the competition it asks you to confirm (you need to follow {ch})\n🎟 \"My pass\" — your QR pass for the entrance\n🌐 \"Open the site\" — everything about Lumora",
   },
   // the bot's profile: "What can this bot do?" in an empty chat, and the short line on its profile and in shares
   about: {
-    ru: "🚀 Бот Lumora — IT case-соревнований для школьников и студентов по всему Узбекистану.\n\n📝 Регистрация команды на хакатон прямо в Telegram\n👥 Статус вашей команды\n✅ Подтверждение участия\n🎟 QR-пропуск на вход\n\nУчастие бесплатное. Нажмите «Старт».",
-    uz: "🚀 Lumora boti — butun O'zbekiston bo'ylab o'quvchilar va talabalar uchun IT case-musobaqalar.\n\n📝 Jamoani xakatonga Telegramda ro'yxatdan o'tkazish\n👥 Jamoangiz holati\n✅ Qatnashishni tasdiqlash\n🎟 Kirish uchun QR-ruxsatnoma\n\nIshtirok bepul. «Boshlash» tugmasini bosing.",
-    en: "🚀 The Lumora bot: IT case competitions for school and university students across Uzbekistan.\n\n📝 Register your team for a hackathon right in Telegram\n👥 Your team's status\n✅ Confirm your place\n🎟 QR pass for the entrance\n\nTaking part is free. Tap \"Start\".",
+    ru: "🚀 Бот Lumora — IT-кейс-чемпионатов для школьников и студентов по всему Узбекистану.\n\n📝 Регистрация команды на чемпионат прямо в Telegram\n👥 Статус вашей команды\n✅ Подтверждение участия\n🎟 QR-пропуск на вход\n\nУчастие бесплатное. Нажмите «Старт».",
+    uz: "🚀 Lumora boti — butun O'zbekiston bo'ylab o'quvchilar va talabalar uchun IT case-musobaqalar.\n\n📝 Jamoani musobaqaga Telegramda ro'yxatdan o'tkazish\n👥 Jamoangiz holati\n✅ Qatnashishni tasdiqlash\n🎟 Kirish uchun QR-ruxsatnoma\n\nIshtirok bepul. «Boshlash» tugmasini bosing.",
+    en: "🚀 The Lumora bot: IT case competitions for school and university students across Uzbekistan.\n\n📝 Register your team for a competition right in Telegram\n👥 Your team's status\n✅ Confirm your place\n🎟 QR pass for the entrance\n\nTaking part is free. Tap \"Start\".",
   },
   aboutShort: {
-    ru: "🚀 Lumora: IT case-соревнования по Узбекистану. 📝 Регистрация команды, 👥 статус, 🎟 QR-пропуск.",
+    ru: "🚀 Lumora: IT-кейс-чемпионаты по Узбекистану. 📝 Регистрация команды, 👥 статус, 🎟 QR-пропуск.",
     uz: "🚀 Lumora: O'zbekiston bo'ylab IT case-musobaqalar. 📝 Jamoani yozish, 👥 holat, 🎟 QR-ruxsatnoma.",
     en: "🚀 Lumora: IT case competitions across Uzbekistan. 📝 Register a team, 👥 its status, 🎟 QR pass.",
   },
@@ -121,14 +121,14 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "This sign-in is already confirmed. To sign in again, tap the button on the site again.",
   },
   inviteText: {
-    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны хакатоны. Друг открывает ссылку и подписывается на {ch}.\n\nДрузей в канале по вашей ссылке: {n}.",
-    uz: "Shaxsiy havolangiz:\n{link}\n\nUni xakatonlarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi.\n\nHavolangiz orqali kanaldagi do'stlar: {n}.",
-    en: "Your personal link:\n{link}\n\nSend it to friends who like hackathons. A friend opens it and subscribes to {ch}.\n\nFriends in the channel with your link: {n}.",
+    ru: "Ваша личная ссылка:\n{link}\n\nОтправьте её друзьям, которым интересны IT-кейсы. Друг открывает ссылку и подписывается на {ch}.\n\nДрузей в канале по вашей ссылке: {n}.",
+    uz: "Shaxsiy havolangiz:\n{link}\n\nUni IT keyslarga qiziqadigan do'stlaringizga yuboring. Do'stingiz havolani ochadi va {ch} ga obuna bo'ladi.\n\nHavolangiz orqali kanaldagi do'stlar: {n}.",
+    en: "Your personal link:\n{link}\n\nSend it to friends who like IT cases. A friend opens it and subscribes to {ch}.\n\nFriends in the channel with your link: {n}.",
   },
   shareText: {
-    ru: "Lumora: IT case-соревнования в Узбекистане. Подписывайся на канал, там анонсы хакатонов",
-    uz: "Lumora: O'zbekistondagi IT case-musobaqalar. Kanalga obuna bo'l, xakaton e'lonlari o'sha yerda",
-    en: "Lumora: IT case competitions in Uzbekistan. Subscribe to the channel for hackathon news",
+    ru: "Lumora: IT-кейс-чемпионаты в Узбекистане. Подписывайся на канал, там анонсы чемпионатов",
+    uz: "Lumora: O'zbekistondagi IT case-musobaqalar. Kanalga obuna bo'l, musobaqa e'lonlari o'sha yerda",
+    en: "Lumora: IT case competitions in Uzbekistan. Subscribe to the channel for competition news",
   },
   shareBtn: { ru: "Отправить друзьям", uz: "Do'stlarga yuborish", en: "Send to friends" },
   inviteBtn: { ru: "Пригласить друзей", uz: "Do'stlarni taklif qilish", en: "Invite friends" },
@@ -149,9 +149,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
   stLead: { ru: "Вы тимлид.", uz: "Siz sardorsiz.", en: "You're the team lead." },
   stMember: { ru: "Вас записал(а) {lead}.", uz: "Sizni {lead} yozgan.", en: "Signed up by {lead}." },
   stRegistered: {
-    ru: "📝 зарегистрирована. За 2–3 дня до хакатона бот попросит подтвердить участие.",
-    uz: "📝 ro'yxatdan o'tgan. Xakatondan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi.",
-    en: "📝 registered. 2–3 days before the hackathon the bot will ask you to confirm.",
+    ru: "📝 зарегистрирована. За 2–3 дня до чемпионата бот попросит подтвердить участие.",
+    uz: "📝 ro'yxatdan o'tgan. Musobaqadan 2–3 kun oldin bot qatnashishni tasdiqlashni so'raydi.",
+    en: "📝 registered. 2–3 days before the competition the bot will ask you to confirm.",
   },
   stAsk: { ru: "⏳ ждём вашего подтверждения, нажмите кнопку ниже.", uz: "⏳ tasdig'ingizni kutyapmiz, quyidagi tugmani bosing.", en: "⏳ waiting for you to confirm, tap the button below." },
   stConfirmed: { ru: "✅ вы подтвердили участие.", uz: "✅ qatnashishni tasdiqladingiz.", en: "✅ you confirmed your place." },
@@ -160,14 +160,14 @@ const TEXT: Record<string, Record<Lang, string>> = {
   stConfirmBtn: { ru: "Подтвердить: «{team}»", uz: "Tasdiqlash: «{team}»", en: "Confirm: \"{team}\"" },
   siteBtn: { ru: "Открыть сайт", uz: "Saytni ochish", en: "Open the site" },
   friendHello: {
-    ru: "{who} приглашает вас в Lumora: однодневные IT case-соревнования по всему Узбекистану.\n\nПодпишитесь на канал {ch}: там анонсы хакатонов, кейсы и результаты. Потом нажмите «Я подписался».",
-    uz: "{who} sizni Lumora'ga taklif qilmoqda: butun O'zbekiston bo'ylab bir kunlik IT case-musobaqalar.\n\n{ch} kanaliga obuna bo'ling: xakaton e'lonlari, keyslar va natijalar o'sha yerda. Keyin «Obuna bo'ldim» tugmasini bosing.",
-    en: "{who} invites you to Lumora: one-day IT case competitions across Uzbekistan.\n\nSubscribe to {ch} for hackathon news, cases and results. Then tap \"I subscribed\".",
+    ru: "{who} приглашает вас в Lumora: однодневные IT-кейс-чемпионаты по всему Узбекистану.\n\nПодпишитесь на канал {ch}: там анонсы чемпионатов, кейсы и результаты. Потом нажмите «Я подписался».",
+    uz: "{who} sizni Lumora'ga taklif qilmoqda: butun O'zbekiston bo'ylab bir kunlik IT case-musobaqalar.\n\n{ch} kanaliga obuna bo'ling: musobaqa e'lonlari, keyslar va natijalar o'sha yerda. Keyin «Obuna bo'ldim» tugmasini bosing.",
+    en: "{who} invites you to Lumora: one-day IT case competitions across Uzbekistan.\n\nSubscribe to {ch} for competition news, cases and results. Then tap \"I subscribed\".",
   },
   friendThanks: {
-    ru: "Спасибо, вы в канале Lumora: там анонсы хакатонов и регистрация. Позвать друзей: /invite",
-    uz: "Rahmat, siz Lumora kanalidasiz: xakaton e'lonlari va ro'yxatdan o'tish o'sha yerda. Do'stlarni chaqirish: /invite",
-    en: "Thanks, you're in the Lumora channel: hackathon news and registration are there. Invite friends: /invite",
+    ru: "Спасибо, вы в канале Lumora: там анонсы чемпионатов и регистрация. Позвать друзей: /invite",
+    uz: "Rahmat, siz Lumora kanalidasiz: musobaqa e'lonlari va ro'yxatdan o'tish o'sha yerda. Do'stlarni chaqirish: /invite",
+    en: "Thanks, you're in the Lumora channel: competition news and registration are there. Invite friends: /invite",
   },
   ownLink: {
     ru: "Это ваша собственная ссылка. Отправьте её друзьям: /invite",
@@ -180,9 +180,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "+1: {friend} joined the Lumora channel with your link. Friends in the channel: {n}.",
   },
   passCaption: {
-    ru: "Ваш QR-пропуск на {event}.\nКод: {code}\n\nПокажите его на входе в день хакатона. Не пересылайте его другим: пропуск именной.",
-    uz: "{event} uchun QR-ruxsatnomangiz.\nKod: {code}\n\nUni xakaton kuni kirishda ko'rsating. Boshqalarga yubormang: ruxsatnoma shaxsiy.",
-    en: "Your QR pass to {event}.\nCode: {code}\n\nShow it at the entrance on the day of the hackathon. Don't forward it: the pass is personal.",
+    ru: "Ваш QR-пропуск на {event}.\nКод: {code}\n\nПокажите его на входе в день чемпионата. Не пересылайте его другим: пропуск именной.",
+    uz: "{event} uchun QR-ruxsatnomangiz.\nKod: {code}\n\nUni musobaqa kuni kirishda ko'rsating. Boshqalarga yubormang: ruxsatnoma shaxsiy.",
+    en: "Your QR pass to {event}.\nCode: {code}\n\nShow it at the entrance on the day of the competition. Don't forward it: the pass is personal.",
   },
   passEarned: {
     ru: "{need} друга в канале, спасибо! Вот ваш пропуск.",
@@ -190,9 +190,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "{need} friends in the channel, thank you! Here is your pass.",
   },
   confirmNotOpen: {
-    ru: "Подтверждение участия в {title} откроется за 2–3 дня до хакатона: организаторы пришлют тимлиду ссылку. Сейчас ничего делать не нужно.",
-    uz: "{title} da qatnashishni tasdiqlash xakatondan 2–3 kun oldin ochiladi: tashkilotchilar sardorga havola yuborishadi. Hozir hech narsa qilish shart emas.",
-    en: "Confirmation for {title} opens 2–3 days before the hackathon: the organizers will send your team lead a link. Nothing to do for now.",
+    ru: "Подтверждение участия в {title} откроется за 2–3 дня до чемпионата: организаторы пришлют тимлиду ссылку. Сейчас ничего делать не нужно.",
+    uz: "{title} da qatnashishni tasdiqlash musobaqadan 2–3 kun oldin ochiladi: tashkilotchilar sardorga havola yuborishadi. Hozir hech narsa qilish shart emas.",
+    en: "Confirmation for {title} opens 2–3 days before the competition: the organizers will send your team lead a link. Nothing to do for now.",
   },
   needFriends: {
     ru: "Последний шаг до QR-пропуска: позовите {need} друзей в канал {ch} по своей личной ссылке. Друг открывает ссылку и подписывается (если уже подписан, тоже засчитается). Сейчас: {n} из {need}.\n\n{link}",
@@ -205,11 +205,11 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "Done: your place is confirmed and you're in the channel. Here is your QR pass.",
   },
   passNotYet: {
-    ru: "Пропуска пока нет. QR-пропуск выдаётся так: за 2–3 дня до хакатона бот попросит вашу команду подтвердить участие. Подтвердите, будучи подписанным на канал {ch}, и пропуск придёт сразу. Где вы сейчас: /status",
-    uz: "Hozircha ruxsatnoma yo'q. QR-ruxsatnoma shunday beriladi: xakatondan 2–3 kun oldin bot jamoangizdan qatnashishni tasdiqlashni so'raydi. {ch} kanaliga obuna bo'lib tasdiqlang, ruxsatnoma darhol keladi. Hozir qayerdasiz: /status",
-    en: "No pass yet. Here is how it works: 2–3 days before the hackathon the bot asks your team to confirm. Confirm while subscribed to {ch} and the pass arrives right away. Where you are now: /status",
+    ru: "Пропуска пока нет. QR-пропуск выдаётся так: за 2–3 дня до чемпионата бот попросит вашу команду подтвердить участие. Подтвердите, будучи подписанным на канал {ch}, и пропуск придёт сразу. Где вы сейчас: /status",
+    uz: "Hozircha ruxsatnoma yo'q. QR-ruxsatnoma shunday beriladi: musobaqadan 2–3 kun oldin bot jamoangizdan qatnashishni tasdiqlashni so'raydi. {ch} kanaliga obuna bo'lib tasdiqlang, ruxsatnoma darhol keladi. Hozir qayerdasiz: /status",
+    en: "No pass yet. Here is how it works: 2–3 days before the competition the bot asks your team to confirm. Confirm while subscribed to {ch} and the pass arrives right away. Where you are now: /status",
   },
-  nextEvent: { ru: "ближайший хакатон Lumora", uz: "eng yaqin Lumora xakatoni", en: "the next Lumora hackathon" },
+  nextEvent: { ru: "ближайший чемпионат Lumora", uz: "eng yaqin Lumora musobaqasi", en: "the next Lumora competition" },
   // messages from the database queue (bot_outbox)
   addedToTeam: {
     ru: "Вас добавили в команду «{team}» на {title} (тимлид: {lead}). Команда видна в вашем аккаунте Lumora. Если это ошибка, на странице события есть кнопка «Выйти из команды».",
@@ -232,15 +232,15 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "{title} results are out. Thank you for taking part!",
   },
   notSelected: {
-    ru: "Спасибо за заявку на {title}. К сожалению, команда «{team}» не прошла отбор на этот раунд: мест меньше, чем желающих. Следите за каналом {ch}, скоро будут новые хакатоны, ждём вашу заявку.",
-    uz: "{title} uchun arizangiz uchun rahmat. Afsuski, «{team}» jamoasi bu raund saralashidan o'tmadi: joylar xohlovchilardan kam. {ch} kanalini kuzatib boring, tez orada yangi xakatonlar bo'ladi, arizangizni kutamiz.",
-    en: "Thank you for applying to {title}. Unfortunately, team \"{team}\" did not pass the selection for this round: there are fewer places than applicants. Follow {ch}: new hackathons are coming soon and we'll be glad to see your application.",
+    ru: "Спасибо за заявку на {title}. К сожалению, команда «{team}» не прошла отбор на этот раунд: мест меньше, чем желающих. Следите за каналом {ch}, скоро будут новые чемпионаты, ждём вашу заявку.",
+    uz: "{title} uchun arizangiz uchun rahmat. Afsuski, «{team}» jamoasi bu raund saralashidan o'tmadi: joylar xohlovchilardan kam. {ch} kanalini kuzatib boring, tez orada yangi musobaqalar bo'ladi, arizangizni kutamiz.",
+    en: "Thank you for applying to {title}. Unfortunately, team \"{team}\" did not pass the selection for this round: there are fewer places than applicants. Follow {ch}: new competitions are coming soon and we'll be glad to see your application.",
   },
   eventBtn: { ru: "Открыть событие", uz: "Tadbirni ochish", en: "Open the event" },
   s1: {
-    ru: "{title} позади. Три коротких вопроса, это займёт 10 секунд.\n\n1. Как вам хакатон в целом?",
-    uz: "{title} ortda qoldi. Uchta qisqa savol, 10 soniya oladi.\n\n1. Xakaton umuman sizga qanday yoqdi?",
-    en: "{title} is over. Three short questions, 10 seconds.\n\n1. How was the hackathon overall?",
+    ru: "{title} позади. Три коротких вопроса, это займёт 10 секунд.\n\n1. Как вам чемпионат в целом?",
+    uz: "{title} ortda qoldi. Uchta qisqa savol, 10 soniya oladi.\n\n1. Musobaqa umuman sizga qanday yoqdi?",
+    en: "{title} is over. Three short questions, 10 seconds.\n\n1. How was the competition overall?",
   },
   s2: {
     ru: "2. Как организация: место, еда, расписание?",
@@ -248,17 +248,17 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "2. How was the organization: venue, food, schedule?",
   },
   s3: {
-    ru: "3. Придёте на следующий хакатон Lumora?",
-    uz: "3. Keyingi Lumora xakatoniga kelasizmi?",
-    en: "3. Will you come to the next Lumora hackathon?",
+    ru: "3. Придёте на следующий чемпионат Lumora?",
+    uz: "3. Keyingi Lumora musobaqasiga kelasizmi?",
+    en: "3. Will you come to the next Lumora competition?",
   },
   sYes: { ru: "Да", uz: "Ha", en: "Yes" },
   sMaybe: { ru: "Возможно", uz: "Balki", en: "Maybe" },
   sNo: { ru: "Нет", uz: "Yo'q", en: "No" },
   sThanks: {
-    ru: "Спасибо! Ваши ответы помогут сделать следующий хакатон лучше.",
-    uz: "Rahmat! Javoblaringiz keyingi xakatonni yaxshiroq qilishga yordam beradi.",
-    en: "Thank you! Your answers help make the next hackathon better.",
+    ru: "Спасибо! Ваши ответы помогут сделать следующий чемпионат лучше.",
+    uz: "Rahmat! Javoblaringiz keyingi musobaqani yaxshiroq qilishga yordam beradi.",
+    en: "Thank you! Your answers help make the next competition better.",
   },
   expired: {
     ru: "Эта ссылка устарела. Вернитесь на сайт и нажмите кнопку ещё раз.",
@@ -296,8 +296,8 @@ const TEXT: Record<string, Record<Lang, string>> = {
     en: "Your Telegram has no username, so we can't find you in team \"{team}\". Set one in Telegram settings and ask your team lead to add it to the registration.",
   },
   needChannel: {
-    ru: "Чтобы подтвердить участие, подпишитесь на канал Lumora: там будут кейс, расписание и все новости в день хакатона. Потом нажмите «Я подписался».",
-    uz: "Qatnashishni tasdiqlash uchun Lumora kanaliga obuna bo'ling: keys, jadval va xakaton kunidagi barcha yangiliklar o'sha yerda bo'ladi. Keyin «Obuna bo'ldim» tugmasini bosing.",
+    ru: "Чтобы подтвердить участие, подпишитесь на канал Lumora: там будут кейс, расписание и все новости в день чемпионата. Потом нажмите «Я подписался».",
+    uz: "Qatnashishni tasdiqlash uchun Lumora kanaliga obuna bo'ling: keys, jadval va musobaqa kunidagi barcha yangiliklar o'sha yerda bo'ladi. Keyin «Obuna bo'ldim» tugmasini bosing.",
     en: "To confirm, subscribe to the Lumora channel: the case, the schedule and all news on the day will be there. Then tap \"I subscribed\".",
   },
   confirmedWaiting: {
@@ -352,9 +352,9 @@ const TEXT: Record<string, Record<Lang, string>> = {
   subscribed: { ru: "Я подписался", uz: "Obuna bo'ldim", en: "I subscribed" },
   // asking everyone to subscribe, with nothing attached to it (owner, 12 Dec 2026)
   chanAsk: {
-    ru: "📢 Подпишитесь на канал Lumora {ch}: там анонсы хакатонов, регистрация и все новости. После подписки нажмите «✅ Проверить подписку».",
-    uz: "📢 Lumora kanaliga obuna bo'ling {ch}: xakaton e'lonlari, ro'yxatdan o'tish va barcha yangiliklar o'sha yerda. Obuna bo'lgach «✅ Obunani tekshirish» tugmasini bosing.",
-    en: "📢 Subscribe to the Lumora channel {ch}: hackathon announcements, registration and all the news are there. Then tap \"✅ Check my subscription\".",
+    ru: "📢 Подпишитесь на канал Lumora {ch}: там анонсы чемпионатов, регистрация и все новости. После подписки нажмите «✅ Проверить подписку».",
+    uz: "📢 Lumora kanaliga obuna bo'ling {ch}: musobaqa e'lonlari, ro'yxatdan o'tish va barcha yangiliklar o'sha yerda. Obuna bo'lgach «✅ Obunani tekshirish» tugmasini bosing.",
+    en: "📢 Subscribe to the Lumora channel {ch}: competition announcements, registration and all the news are there. Then tap \"✅ Check my subscription\".",
   },
   chanCheck: { ru: "✅ Проверить подписку", uz: "✅ Obunani tekshirish", en: "✅ Check my subscription" },
   chanOk: { ru: "✅ Вы подписаны на {ch}. Спасибо!", uz: "✅ Siz {ch} kanaliga obunasiz. Rahmat!", en: "✅ You're subscribed to {ch}. Thank you!" },
@@ -397,7 +397,7 @@ function when(local: string, lang: Lang): string {
 }
 
 const teamLink = (code: string) => `https://t.me/${BOT}?start=t_${code}`;
-const eventUrl = (hid: string) => `${SITE}#/app/hackathons/${hid}`;
+const eventUrl = (hid: string) => `${SITE}#/app/competitions/${hid}`;
 
 /* ---------- connect Telegram to a site account ---------- */
 
@@ -558,7 +558,7 @@ async function confirmMember(code: string, from: From, chatId: number) {
     await db.from("teams").update({ confirmed_at: now }).eq("id", team.id);
     await db.rpc("notify", {
       target: team.lead_id, kind: "event", t_code: "n.teamConfirmedTitle", t_vars: { team: team.data.teamName },
-      b_code: "n.teamConfirmedBody", b_vars: { title: event.data.title }, link: `#/app/hackathons/${event.id}`, body_text: null,
+      b_code: "n.teamConfirmedBody", b_vars: { title: event.data.title }, link: `#/app/competitions/${event.id}`, body_text: null,
     });
   }
   // the pass is personal: everyone who confirmed while subscribed gets theirs at once, without
@@ -594,7 +594,7 @@ async function requestConfirm(hid: string) {
     await db.from("teams").update({ confirm_requested_at: now }).eq("id", team.id);
     await db.rpc("notify", {
       target: team.lead_id, kind: "event", t_code: "n.confirmTitle", t_vars: { title: event.data.title },
-      b_code: "n.confirmBody", b_vars: { team: team.data.teamName }, link: `#/app/hackathons/${hid}`, body_text: null,
+      b_code: "n.confirmBody", b_vars: { team: team.data.teamName }, link: `#/app/competitions/${hid}`, body_text: null,
     });
     if (team.confirmed_at) continue;
     const { data: link } = await db.from("tg_links").select("tg_id").eq("user_id", team.lead_id).maybeSingle();

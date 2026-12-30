@@ -1,8 +1,8 @@
 # Lumora
 
-The site of Lumora, one-day IT hackathons for students in Uzbekistan: https://lumorahackathon.uz
+The site of Lumora, one-day IT case competitions for students in Uzbekistan: https://lumorahackathon.uz
 
-- Public site: home, all hackathons with their programme and results, about, partners, contacts.
+- Public site: home, all competitions with their programme and results, about, partners, contacts.
 - Account: team registration, QR pass, project links, profile. Sign-in with Telegram or Google.
 - Admin: events, teams, check-in, judging, results, users.
 

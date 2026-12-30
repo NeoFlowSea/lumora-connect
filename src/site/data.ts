@@ -52,4 +52,4 @@ export function useRounds() {
 }
 
 /** opens the event in the account with the team form */
-export const registerLink = (h: Round) => `#/app/hackathons/${h.id}?register=1`;
+export const registerLink = (h: Round) => `#/app/competitions/${h.id}?register=1`;

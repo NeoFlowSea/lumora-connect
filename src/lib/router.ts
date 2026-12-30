@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/* Hash router. "#/app/hackathons/r-1?x=1" -> { path: ["app","hackathons","r-1"], query: { x: "1" } }.
+/* Hash router. "#/app/competitions/r-1?x=1" -> { path: ["app","competitions","r-1"], query: { x: "1" } }.
    The routes are listed in src/App.tsx. */
 
 export type Route = { path: string[]; query: Record<string, string> };
@@ -13,10 +13,17 @@ function parse(hash: string): Route {
   return { path, query };
 }
 
+/** addresses said "hackathons" until 30 Dec 2026; links in old messages and notifications still do */
+function current(): Route {
+  const old = window.location.hash, now = old.replace(/^#\/(app\/)?hackathons(?=[/?]|$)/, "#/$1competitions");
+  if (now !== old) history.replaceState(history.state, "", window.location.pathname + window.location.search + now);
+  return parse(now);
+}
+
 export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parse(window.location.hash));
+  const [route, setRoute] = useState(current);
   useEffect(() => {
-    const onHash = () => setRoute(parse(window.location.hash));
+    const onHash = () => setRoute(current());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);

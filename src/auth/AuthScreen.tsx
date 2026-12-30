@@ -261,7 +261,7 @@ function TalentForm() {
       </div>
       <Consent checked={f.consent} onChange={set("consent")} />
       <p className="mt-1 text-[14px] font-semibold">{t("auth.social.finish")}</p>
-      <SocialButtons next="#/app/hackathons" check={check} />
+      <SocialButtons next="#/app/competitions" check={check} />
     </div>
   );
 }

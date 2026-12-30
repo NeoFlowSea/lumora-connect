@@ -1,6 +1,6 @@
 # Lumora
 
-Lumora runs one-day IT hackathons (case competitions) for students in Uzbek cities. The site shows the dates and results, registers teams and takes their projects; the same code holds the participant's account and the admin. It runs on a real backend: Supabase (Postgres, Auth, Realtime, Edge Function `tg-bot` for the Telegram bot `@Lumora_connect_bot`). Notes for later live in `TODO.md`.
+Lumora runs one-day IT case competitions for students in Uzbek cities. Never call them hackathons anywhere people can see it (owner, 30 Dec 2026: it confuses admission officers): "IT case competition" in English, "IT-кейс-чемпионат" in Russian, "IT keys musobaqasi" in Uzbek, then "competition", "чемпионат", "musobaqa". The code and the database keep their old names (`hackathons` table, `hackathonId`). The site shows the dates and results, registers teams and takes their projects; the same code holds the participant's account and the admin. It runs on a real backend: Supabase (Postgres, Auth, Realtime, Edge Function `tg-bot` for the Telegram bot `@Lumora_connect_bot`). Notes for later live in `TODO.md`.
 
 Lumora Connect (jobs, companies, swipes, chat) was removed from the site, the account and the admin on 29 Dec 2026 by the owner: do not bring it back unless asked. Its tables stay in the database untouched; the last version with it is the git tag `archive/site-2026-12`.
 
@@ -10,15 +10,15 @@ Lumora Connect (jobs, companies, swipes, chat) was removed from the site, the ac
 - The database is live and shared by everyone: change it only through a new file in `supabase/migrations/`, adding before removing. There is no separate test database.
 
 ## Structure
-- Public site (`src/site`): home `#/` (`Home.tsx`), all hackathons `#/hackathons` and the page of one `#/hackathons/:id` (`Rounds.tsx`), `#/about`, `#/partners`, `#/contacts` (`About.tsx`). Frame, header, footer and smooth scroll: `Site.tsx`. Texts: `src/i18n/dict/site.ts`, one row per string (ru, uz, en).
-- The hackathons on the site come from the database (`src/site/data.ts`): an event published in the admin, its registration, results and places show up by themselves. `src/content/lumora.ts` only adds what the database does not have; figures and names listed there as `placeholder` are stand-ins and are not shown.
+- Public site (`src/site`): home `#/` (`Home.tsx`), all competitions `#/competitions` and the page of one `#/competitions/:id` (`Rounds.tsx`), `#/about`, `#/partners`, `#/contacts` (`About.tsx`). Frame, header, footer and smooth scroll: `Site.tsx`. Texts: `src/i18n/dict/site.ts`, one row per string (ru, uz, en).
+- The competitions on the site come from the database (`src/site/data.ts`): an event published in the admin, its registration, results and places show up by themselves. `src/content/lumora.ts` only adds what the database does not have; figures and names listed there as `placeholder` are stand-ins and are not shown.
 - The tiles (`src/site/mosaic`): one set of 3D ceramic tiles for the whole page on a fixed canvas behind the text. A page marks where they go with `data-mosaic="wall|dial|map|podium|frieze"`; scrolling to the next shape starts a flight of the same tiles, which then plays to the end by itself, and back when the reader scrolls back (owner). Captions with `.when-laid` show once the shape stands. `tiles.ts` geometry and the glaze shader, `shapes.ts` the layouts, `engine.ts` the movement (loads after the text, Three.js), `state.ts` what the page tells the tiles (time on the dial, rounds per region, region pointed at). `.sheet` in `index.css` keeps flying tiles from passing under text. Without WebGL `public/photos/wall.webp` stands in for the wall.
 - Auth (`src/auth/*`): sign in and a short sign-up through Telegram or Google.
 - Account (`src/app/*`): Events (`HackathonsTab.tsx`: team registration, pass, project links) and Profile (`ProfileTab.tsx`), notifications.
 - Admin (`src/admin/*`, lazy-loaded): overview with system status, users (roles: super, moderator, volunteer, judge), events (editor, teams, results, bot broadcast and survey), form entries, check-in desk `#/admin/checkin`, results, judging, projects, audit. Volunteers see only the desk; the database does not count them as admins (`is_admin()` vs `is_staff()`).
 - Bot messages from the database go through `bot_outbox` (migration 0008): insert a row and the bot sends it; texts live in the bot.
 - GitHub Actions: `deploy.yml` (site), `keepalive.yml` (daily ping so the free Supabase does not pause), `backup.yml` (encrypted daily backup; needs secrets SUPABASE_DB_URL and BACKUP_PASSPHRASE).
-- Hash routes: list and guards in `src/App.tsx`, parsing in `src/lib/router.ts`.
+- Hash routes: list and guards in `src/App.tsx`, parsing in `src/lib/router.ts`, which also turns the old `#/hackathons` addresses into `#/competitions`.
 - Backend (`src/api`): `supabase.ts` client, `db.ts` in-memory cache filled from Supabase and kept fresh by Realtime (`getDb()` reads synchronously), `index.ts` the API (reads from the cache, every write is a database function), `social.ts` sign-in, `hooks.ts`. Database schema, access rules and functions: `supabase/migrations/`. Bot: `supabase/functions/tg-bot/index.ts` (its `CHANNEL` is `@thelumoraa`). Shared primitives in `src/components/form.tsx` and `src/components/ui.tsx`.
 - Real Lumora facts, past rounds, winning projects and photos: `src/content/lumora.ts`, `src/content/cases.ts`, `public/photos`. Never attribute sample people to real rounds.
 
@@ -32,7 +32,7 @@ Vite + React 18 + TypeScript, Tailwind v4 (`@import "tailwindcss"` in `src/index
 - "Koshin" (live since 29 Dec 2026): white plaster and one strong thing, the glazed star-and-cross tiles of Khiva and Samarkand. Everything else stays quiet: no second effect next to the tiles, no decoration for its own sake.
 - Turned down by the owner before: a copy of HackDuke, flat cartoon shapes, a toy 3D city, photo views with a fairy or cursor companion. Do not bring them back.
 - Every shape of the tiles says something true: the dial is the real programme (a star is ten minutes), the map is the real rounds, the columns are the real winners.
-- Colours are tokens in `src/index.css` (light and dark): lapis for actions and links, saffron (`lamp`, `btn.go`) only for signing up for a hackathon, turquoise and white in the tiles. No hex colours in components.
+- Colours are tokens in `src/index.css` (light and dark): lapis for actions and links, saffron (`lamp`, `btn.go`) only for signing up for a competition, turquoise and white in the tiles. No hex colours in components.
 - Fonts: Podkova for headings and big numbers (`font-display`), Golos Text for everything else. Both have Cyrillic and Uzbek letters.
 - Avoid what gives away a generated page: small labels above headings, pill badges, rows of big statistics, three equal cards, gradients, glow, blurred blobs, numbered decoration, fade-in on every block. Lists and tables with thin lines instead of cards on the public site; cards only in the account and admin.
 - Texts: plain and concrete, as a person would say it. No slogans built on contrasts, no invented figures.

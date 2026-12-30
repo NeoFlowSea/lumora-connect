@@ -56,7 +56,7 @@ export async function startMiniApp(): Promise<void> {
 
   // the launch data stays out of the address; open the page the bot asked for
   if (fromHash) {
-    const go = new URLSearchParams(location.search).get("go") || "/app/hackathons";
+    const go = new URLSearchParams(location.search).get("go") || "/app/competitions";
     history.replaceState(null, "", `${location.pathname}?tg=1#${go.startsWith("/") ? go : `/${go}`}`);
   }
 

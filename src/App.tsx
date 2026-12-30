@@ -29,13 +29,13 @@ const AdminApp = lazy(() => import("./admin/AdminApp").then((m) => ({ default: m
 
 /* Routes
    #/                      home
-   #/hackathons, #/hackathons/:id   every hackathon and the page of one, from the database
+   #/competitions, #/competitions/:id   every hackathon and the page of one, from the database
    #/about, #/partners, #/contacts
    #/privacy, #/terms      legal pages
    #/login, #/register
    #/submit, #/submit/:id  a team lead sends the project (signed in; the link the organizers share)
    #/judge/:token[/:event] a judge link: signs in as that judge, opens #/admin/judging[/:event]
-   #/app/hackathons[/:id], #/app/profile, #/app/notifications   the participant's account
+   #/app/competitions[/:id], #/app/profile, #/app/notifications   the participant's account
    #/admin/...             admin (admins only)
    ?to=<id>                open a site page at that section
    Lumora Connect (jobs, companies, swipes) was removed on 29 Dec 2026 by the owner; its old links go home. */
@@ -70,7 +70,7 @@ export default function App() {
   let page;
   if (!section || GONE.includes(section)) {
     page = <Home to={query.to} />;
-  } else if (section === "hackathons") {
+  } else if (section === "competitions") {
     page = sub ? <RoundPage key={sub} id={sub} /> : <RoundsPage to={query.to} />;
   } else if (section === "about" && !sub) {
     page = <AboutPage to={query.to} />;
@@ -112,7 +112,7 @@ export default function App() {
     page = (
       <AppShell tab={tab}>
         <div key={`${tab}/${extra ?? ""}`}>
-          {tab === "hackathons" && <HackathonsTab focusId={extra} />}
+          {tab === "competitions" && <HackathonsTab focusId={extra} />}
           {tab === "profile" && <ProfileTab />}
           {tab === "notifications" && <NotificationsPage />}
         </div>

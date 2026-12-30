@@ -32,7 +32,7 @@ export function HackathonHistory({ u }: { u: TalentProfile }) {
           title={t("profile.history.emptyTitle")}
           text={t("profile.history.empty")}
           action={
-            <button type="button" onClick={() => go("#/app/hackathons")} className={btn.ghost}>
+            <button type="button" onClick={() => go("#/app/competitions")} className={btn.ghost}>
               {t("profile.history.find")}
             </button>
           }
@@ -69,7 +69,7 @@ export function HackathonHistory({ u }: { u: TalentProfile }) {
                   <li key={tm.id}>
                     <button
                       type="button"
-                      onClick={() => go(`#/app/hackathons/${h!.id}`)}
+                      onClick={() => go(`#/app/competitions/${h!.id}`)}
                       className="flex w-full items-center gap-3 rounded-lg border border-line bg-paper/30 px-3 py-2.5 text-left transition-colors hover:border-sky"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-tint text-sky">

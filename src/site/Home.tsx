@@ -53,10 +53,10 @@ function Hero({ next, loading }: { next: Round[]; loading: boolean }) {
       <div data-mosaic="wall" data-erode="left" data-pitch="132" className="absolute bottom-[-70px] left-[47%] right-[-70px] top-[20px] hidden md:block" />
       <div className={`${wrap} pointer-events-none relative flex flex-col justify-center pt-[132px] md:min-h-[100svh] md:pb-10 md:pt-[100px]`}>
         <div className="pointer-events-auto md:max-w-[44%]">
-          <h1 className="text-[clamp(50px,7.1vw,104px)] leading-[0.93]">{t("site.hero.title").split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="whitespace-nowrap">{w}</span></span>)}</h1>
+          <h1 className="text-[clamp(44px,6vw,92px)] leading-[0.95]">{t("site.hero.title").split(" ").map((w, i) => <span key={i}>{i > 0 && " "}<span className="whitespace-nowrap">{w}</span></span>)}</h1>
           <p className="mt-6 max-w-[40ch] text-[18px] leading-[1.5] text-ink md:text-[20px]">{t("site.hero.text")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href={open.length === 1 ? registerLink(open[0]) : open.length ? "#/hackathons" : "#/register"} className={btn.go}>
+            <a href={open.length === 1 ? registerLink(open[0]) : open.length ? "#/competitions" : "#/register"} className={btn.go}>
               {t(open.length ? "site.registerTeam" : "site.register")}
             </a>
             <a href="#/?to=day" onClick={(e) => onAnchor(e, "day")} className={btn.ghost}>
@@ -256,7 +256,7 @@ function Where({ rounds }: { rounds: Round[] }) {
               </li>
             ))}
           </ul>
-          <a href="#/hackathons" className="link mt-5 inline-flex min-h-11 items-center">{t("site.map.all")}</a>
+          <a href="#/competitions" className="link mt-5 inline-flex min-h-11 items-center">{t("site.map.all")}</a>
         </div>
       </div>
     </section>

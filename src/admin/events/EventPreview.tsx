@@ -9,7 +9,7 @@ import { placeTitle } from "../../app/HackathonsTab";
 import { typeLabel } from "./shared";
 
 /* Participant-facing look of the event card, rendered live from the editor form.
-   Mirrors the card on #/app/hackathons. */
+   Mirrors the card on #/app/competitions. */
 export function EventPreview({ ev }: { ev: HackathonInput }) {
   const shown = ev.places.slice(0, 5);
   const more = ev.places.length - shown.length;

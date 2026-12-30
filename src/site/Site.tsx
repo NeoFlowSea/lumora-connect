@@ -111,7 +111,7 @@ export function Header() {
   const user = useSession();
   const page = useRoute().path[0] ?? "";
   const links: [string, string, string][] = [
-    ["hackathons", "#/hackathons", "site.nav.rounds"],
+    ["competitions", "#/competitions", "site.nav.rounds"],
     ["about", "#/about", "site.nav.about"],
     ["partners", "#/partners", "site.nav.partners"],
     ["contacts", "#/contacts", "site.nav.contacts"],
@@ -166,7 +166,7 @@ export function Footer() {
           <p className="mt-2 max-w-[34ch] text-[15px] text-white/80">{t("site.foot.text")}</p>
         </div>
         <nav className={col} aria-label={t("site.nav.label")}>
-          <a className={a} href="#/hackathons">{t("site.nav.rounds")}</a>
+          <a className={a} href="#/competitions">{t("site.nav.rounds")}</a>
           <a className={a} href="#/about">{t("site.nav.about")}</a>
           <a className={a} href="#/partners">{t("site.nav.partners")}</a>
           <a className={a} href="#/contacts">{t("site.nav.contacts")}</a>

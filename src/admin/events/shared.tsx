@@ -6,7 +6,7 @@ import { t } from "../../i18n";
 
 /* Helpers shared by the event list, editor and teams screens. */
 
-export const EVENT_TYPE_KEYS: EventType[] = ["hackathon", "case", "meetup", "workshop"];
+export const EVENT_TYPE_KEYS: EventType[] = ["case", "meetup", "workshop"];
 export const eventTypeOptions = () => EVENT_TYPE_KEYS.map((value) => ({ value, label: typeLabel(value) }));
 export const typeLabel = (x: EventType) => t(`app.hack.type.${x}`);
 

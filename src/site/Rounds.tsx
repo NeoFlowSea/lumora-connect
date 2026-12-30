@@ -11,7 +11,7 @@ import { mosaic } from "./mosaic/state";
 
 const big = "text-[clamp(44px,6.6vw,96px)] leading-[0.95]";
 
-/* #/hackathons: what is coming and every past hackathon, by year */
+/* #/competitions: what is coming and every past hackathon, by year */
 export function RoundsPage({ to }: { to?: string }) {
   useLang();
   const { next, past, loading } = useRounds();
@@ -63,7 +63,7 @@ function Line({ h, onAt }: { h: Round; onAt: (h: Round) => void }) {
   const won = podiumOf(h)[0], over = h.status === "finished";
   return (
     <li className="border-b border-line">
-      <a href={`#/hackathons/${h.id}`} onPointerEnter={() => onAt(h)} onFocus={() => onAt(h)} className="group grid gap-x-8 gap-y-1 py-4 md:grid-cols-[170px_1fr_minmax(0,300px)] md:items-baseline md:py-5">
+      <a href={`#/competitions/${h.id}`} onPointerEnter={() => onAt(h)} onFocus={() => onAt(h)} className="group grid gap-x-8 gap-y-1 py-4 md:grid-cols-[170px_1fr_minmax(0,300px)] md:items-baseline md:py-5">
         <span className="text-[16px] text-mist">{dayText(h, false)}</span>
         <span>
           <span className="font-display text-[24px] font-bold leading-tight tracking-[-0.02em] group-hover:text-accent md:text-[28px]">{cityText(h)}</span>
@@ -102,7 +102,7 @@ export function Standings({ h }: { h: Round }) {
   );
 }
 
-/* #/hackathons/:id: everything about one hackathon, open to everyone */
+/* #/competitions/:id: everything about one hackathon, open to everyone */
 export function RoundPage({ id }: { id: string }) {
   const { lang } = useLang();
   const { all, loading } = useRounds();
@@ -115,7 +115,7 @@ export function RoundPage({ id }: { id: string }) {
             <>
               <h1 className={big}>{t("site.round.missing")}</h1>
               <p className="mt-5 text-[18px] text-mist">{t("site.round.missingText")}</p>
-              <a href="#/hackathons" className={`${btn.ghost} mt-7`}>{t("site.round.back")}</a>
+              <a href="#/competitions" className={`${btn.ghost} mt-7`}>{t("site.round.back")}</a>
             </>
           )}
         </section>
@@ -137,7 +137,7 @@ export function RoundPage({ id }: { id: string }) {
     <SitePage>
       <div data-mosaic="frieze" data-pitch="72" className="mt-[97px] h-[108px] md:h-[144px] lg:mt-[69px]" />
       <article className={`${wrap} pb-24 pt-8 md:pb-32`}>
-        <a href="#/hackathons" className="inline-flex min-h-11 items-center gap-2 text-[16px] font-medium text-mist hover:text-ink">
+        <a href="#/competitions" className="inline-flex min-h-11 items-center gap-2 text-[16px] font-medium text-mist hover:text-ink">
           <ArrowLeft size={17} aria-hidden /> {t("site.round.back")}
         </a>
         <h1 className={`${big} mt-3 max-w-[16ch]`}>{cityText(h)}</h1>

@@ -16,13 +16,13 @@ export type TabDef = { key: string; k: string; label: string; icon: typeof Troph
 
 export function tabsFor(): TabDef[] {
   return [
-    { key: "hackathons", k: "common.nav.events", label: t("common.nav.events"), icon: Trophy },
+    { key: "competitions", k: "common.nav.events", label: t("common.nav.events"), icon: Trophy },
     { key: "profile", k: "common.nav.profile", label: t("common.nav.profile"), icon: UserIcon },
   ];
 }
 
 export function defaultTab(): string {
-  return "hackathons";
+  return "competitions";
 }
 
 export function AppShell({ tab, children }: { tab: string; children: ReactNode }) {
